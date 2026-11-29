@@ -150,6 +150,7 @@ namespace ECafe.Infrastructure
             services.AddScoped<IRecipeRepository, RecipeRepository>();
             services.AddScoped<IUnitRepository, UnitRepository>();
             services.AddScoped<IUserSessionStateCache, UserSessionStateCache>();
+            services.AddScoped<IRealtimeSessionValidator, Services.DatabaseRealtimeSessionValidator>();
             services.AddScoped<IUserRestaurantAccessCache, UserRestaurantAccessCache>();
             services.AddScoped<IReservationRepository,ReservationRepository>();
             services.AddScoped<IReservationPaymentInstructionRepository, ReservationPaymentInstructionRepository>();

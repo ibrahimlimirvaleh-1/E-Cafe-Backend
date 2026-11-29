@@ -251,7 +251,7 @@ public sealed class RealtimeConnectionHubTests
     }
 
     /// <summary>Long-polling bağlantısında ayrıca HTTP POST-un yeni məntiqi bağlantı yaratmadığını yoxlamaq üçün kadr göndərir.</summary>
-    private static async Task PostFrameAsync(HttpClient http, string path, string frame)
+    internal static async Task PostFrameAsync(HttpClient http, string path, string frame)
     {
         using var body = new StringContent(frame + '\u001e', Encoding.UTF8, "application/json");
         using var response = await http.PostAsync(path, body);
@@ -268,20 +268,20 @@ public sealed class RealtimeConnectionHubTests
         await store.ReleaseAsync(userId, probe);
     }
 
-    private sealed class Client : IAsyncDisposable
+    internal sealed class Client : IAsyncDisposable
     {
         private readonly ClientWebSocket _socket = new();
         private string _buffer = "";
         public bool Accepted { get; private set; }
 
         /// <summary>JSON handshake-dən sonra mövcud olmayan metodun completion-unu gözləyərək hub qəbulunun bitməsini təsdiqləyir.</summary>
-        public static async Task<Client> ConnectAsync(WebApplication app, int userId, string protocol = "json")
+        public static async Task<Client> ConnectAsync(WebApplication app, int userId, string protocol = "json", string? accessToken = null)
         {
             var client = new Client();
             try
             {
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
-                var token = Token(userId);
+                var token = accessToken ?? Token(userId);
                 var address = app.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
                 var uri = new UriBuilder(address) { Scheme = "ws", Path = "/hubs/user-events", Query = "access_token=" + Uri.EscapeDataString(token) }.Uri;
                 await client._socket.ConnectAsync(uri, timeout.Token);
@@ -306,6 +306,22 @@ public sealed class RealtimeConnectionHubTests
 
         /// <summary>Test müştərisinin Redis bərpasını gözləyərkən adi brauzer kimi transport ping-i göndərməsini təmin edir.</summary>
         public Task KeepAliveAsync(CancellationToken token) => SendAsync("{\"type\":6}", token);
+
+        /// <summary>Müştəri logout etmədən serverin bağlantını bağladığını gözləyir; bağlanana qədər biznes hadisəsi gəlməsini xəta sayır.</summary>
+        public async Task WaitForCloseAsync()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+            try
+            {
+                while (await FrameAsync(timeout.Token) is { } frame)
+                {
+                    if (!frame.TryGetProperty("type", out var type)) continue;
+                    Assert.NotEqual(1, type.GetInt32());
+                    if (type.GetInt32() == 7) return;
+                }
+            }
+            catch (WebSocketException) { }
+        }
 
         /// <summary>Ping-ləri keçib notifier hadisəsini məhdud vaxtda gözləyir; Redis bərpa sınağı daha uzun, yenə sonlu limit seçə bilər.</summary>
         public async Task<JsonElement> InvocationAsync(CancellationToken token = default, int timeoutSeconds = 10)
