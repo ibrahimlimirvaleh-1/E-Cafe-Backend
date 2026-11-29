@@ -4,6 +4,7 @@ using System.Net.Mime;
 using ECafe.Api.Middlewares;
 using ECafe.Api.Monitoring;
 using ECafe.Api.Realtime;
+using ECafe.Api.Realtime.Sessions;
 using ECafe.Api.Security;
 using ECafe.Api.Services.Realtime;
 using ECafe.Api.Swagger;
@@ -199,9 +200,11 @@ builder.Services.AddApplication();
 builder.Services.AddSingleton<ICriticalEventReporter, SentryCriticalEventReporter>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRealtimeConnectionLimits(builder.Configuration);
+builder.Services.AddRealtimeSessionSecurity(builder.Configuration);
 var signalRBuilder = builder.Services.AddSignalR(options =>
 {
     options.AddFilter<RealtimeConnectionLimitFilter>();
+    options.AddFilter<RealtimeSessionFilter>();
     options.EnableDetailedErrors = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Local");
     options.KeepAliveInterval = TimeSpan.FromSeconds(15);
     options.ClientTimeoutInterval = TimeSpan.FromSeconds(60);
@@ -341,7 +344,7 @@ app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHub<UserEventsHub>(ApiRoutes.Realtime.UserEvents);
+app.MapHub<UserEventsHub>(ApiRoutes.Realtime.UserEvents, options => options.CloseOnAuthenticationExpiration = true);
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "Healthy",
