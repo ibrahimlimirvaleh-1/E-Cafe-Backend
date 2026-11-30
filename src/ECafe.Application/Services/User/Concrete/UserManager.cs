@@ -32,6 +32,7 @@ using ECafe.Shared.Services.Jwt.Abstract;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using ECafe.Application.Common.Security;
+using ECafe.Application.Common.Http;
 
 namespace ECafe.Application.Services.User.Concrete
 {
@@ -714,7 +715,7 @@ namespace ECafe.Application.Services.User.Concrete
                 SessionId = sessionId,
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
                 CreatedByIp = HttpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString(),
-                UserAgent = HttpContextAccessor.HttpContext?.Request.Headers[HeaderNames.UserAgent].ToString()
+                UserAgent = SessionDeviceMetadata.Capture(HttpContextAccessor.HttpContext?.Request)
             }));
             await _refreshTokenRepository.SaveChangesAsync();
 

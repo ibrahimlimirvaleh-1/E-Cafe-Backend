@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using ECafe.Application.Common.Security;
 using ECafe.Application.Common.Audit;
+using ECafe.Application.Common.Http;
 
 namespace ECafe.Application.Services.Auth.Concrete
 {
@@ -331,7 +332,7 @@ namespace ECafe.Application.Services.Auth.Concrete
             return refreshToken;
         }
 
-        /// <summary>Hazır refresh token hash-ini cihaz sessiyasına bağlayır; əvvəlki müddət, IP və User-Agent metadatasını saxlayır.</summary>
+        /// <summary>Hazır refresh token hash-ini cihaz sessiyasına bağlayır; müddət və IP-ni qoruyub Brave məlumatlı brauzer metadatasını saxlayır.</summary>
         private async Task AddRefreshTokenAsync(
             Domain.Entities.User user,
             string refreshTokenHash,
@@ -344,7 +345,7 @@ namespace ECafe.Application.Services.Auth.Concrete
                 SessionId = sessionId,
                 ExpiresAt = DateTime.UtcNow.AddDays(7),
                 CreatedByIp = GetRequestIp(),
-                UserAgent = HttpContextAccessor.HttpContext?.Request.Headers[HeaderNames.UserAgent].ToString()
+                UserAgent = SessionDeviceMetadata.Capture(HttpContextAccessor.HttpContext?.Request)
             });
 
             await _refreshTokenRepository.Add(refreshToken);

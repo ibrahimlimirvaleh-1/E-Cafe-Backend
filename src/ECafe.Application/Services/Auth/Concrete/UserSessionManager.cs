@@ -1,4 +1,5 @@
 using AutoMapper;
+using ECafe.Application.Common.Http;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repository;
@@ -93,12 +94,13 @@ public sealed class UserSessionManager : BaseManager, IUserSessionService
         await _userSessionStateCache.InvalidateSessionAsync(userId, normalizedSessionId);
     }
 
+    /// <summary>Saxlanmis brauzer metadatasini gosterir; Brave-in Chrome tokeninden evvel oz adini secir, platforma qaydalarini saxlayir.</summary>
     private string BuildDeviceLabel(string? userAgent)
     {
         if (string.IsNullOrWhiteSpace(userAgent))
             return _deviceLabelOptions.UnknownDeviceLabel ?? string.Empty;
 
-        var browser = ResolveLabel(
+        var browser = SessionDeviceMetadata.IsBrave(userAgent) ? "Brave" : ResolveLabel(
             userAgent,
             _deviceLabelOptions.Browsers,
             _deviceLabelOptions.UnknownBrowserLabel);
