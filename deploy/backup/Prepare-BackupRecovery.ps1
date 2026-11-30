@@ -2,11 +2,11 @@ param([string] $PythonPath)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'Rotate-BackupUploadKey.ps1')
+. (Join-Path $PSScriptRoot 'Rotate-BackupUploadKey.ps1') -PythonPath $PythonPath
 
 # Repo ve OneDrive xaricinde yeni qovlugu birbasa yalniz cari istifadeci/SYSTEM DACL ile yaradir.
-function New-PrivateRecoveryDirectory {
-    $name = 'ECafe-Recovery-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 6)
+function New-PrivateRecoveryDirectory([ValidateSet('ECafe-Recovery', 'ECafe-RestoreTest')][string] $Prefix = 'ECafe-Recovery') {
+    $name = $Prefix + '-' + [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 6)
     $path = Join-Path $env:USERPROFILE $name
     if (Test-Path -LiteralPath $path) { throw 'Existing directory not allowed.' }
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
