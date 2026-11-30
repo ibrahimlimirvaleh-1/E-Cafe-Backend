@@ -24,6 +24,23 @@ EXPECTED_RECIPIENT_DIGEST = "3d373d60f448646259e72165d9099fbec69b2816844d964dc5e
 MAX_ARCHIVE = 2 * 1024**3
 RESERVE = 3 * 1024**3
 PG_COMMAND = 'exec psql -XqAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+SERVICES = ("ecafe-api", "ecafe-postgres", "ecafe-minio", "ecafe-redis", "ecafe-caddy", "ecafe-frontend")
+CONFIG_FILES = ("api.env", "docker-compose.yml", "docker-compose.override.yml", "Caddyfile", "frontend-nginx-private.conf")
+
+
+# Deploy/restart ve konfiqurasiya deyisikliyi backup ile ust-uste duserse qarisiq nuxseni ugurlu saymir.
+def source_stamp():
+    containers = {}
+    for name in SERVICES:
+        data = inspect(name)
+        if not data["State"].get("Running"): raise ValueError("required_service_not_running")
+        containers[name] = (data["Id"], data["State"]["StartedAt"])
+    files = {}
+    for name in CONFIG_FILES:
+        path = Path("/opt/ecafe") / name
+        if not path.is_file() or path.is_symlink(): raise ValueError("required_config_unavailable")
+        files[name] = digest(path)
+    return containers, files
 
 
 # Yalniz sirrsiz merhele ve saylari cixarir; ham process/API xetalarini capa vermir.
@@ -207,8 +224,9 @@ def upload_ciphertext(path, object_name, auth):
 
 
 # Tam backup-i bir defe yaradir; kohne nuxseleri silmir, cedvel veya servis restarti etmir.
-def execute():
+def execute(kind="manual"):
     import fcntl
+    if kind not in {"manual", "daily"}: raise ValueError("invalid_backup_kind")
     os.umask(0o077)
     root = Path.home() / ".config" / "ecafe-backup"
     crypto.private_directory(root)
@@ -236,6 +254,7 @@ def execute():
         report("collecting_database_and_objects", run_id=run_id)
         with tempfile.TemporaryDirectory(prefix=".stage-", dir=destination) as folder:
             stage = Path(folder)
+            original_stamp = source_stamp()
             api = inspect("ecafe-api")
             client, bucket = minio_client(api)
             with DatabaseSnapshot() as snapshot:
@@ -253,10 +272,10 @@ def execute():
             key_count = validate_tar(stage / "data-protection-keys.tar")
             process_file(["docker", "cp", "ecafe-api:/var/lib/ecafe/private-releases/.", "-"], stage / "private-releases.tar", timeout=300)
             release_count = validate_tar(stage / "private-releases.tar")
-            runtime = {name: inspect(name) for name in ["ecafe-api", "ecafe-postgres", "ecafe-minio", "ecafe-redis", "ecafe-caddy", "ecafe-frontend"]}
+            runtime = {name: inspect(name) for name in SERVICES}
             crypto.write_new(stage / "runtime-private.json", (json.dumps(runtime) + "\n").encode())
             (stage / "config").mkdir(mode=0o700)
-            for name in ["api.env", "docker-compose.yml", "docker-compose.override.yml", "Caddyfile", "frontend-nginx-private.conf"]:
+            for name in CONFIG_FILES:
                 source = Path("/opt/ecafe") / name
                 if not source.is_file() or source.is_symlink(): raise ValueError("required_config_unavailable")
                 crypto.write_new(stage / "config" / name, source.read_bytes())
@@ -276,6 +295,9 @@ def execute():
             with tarfile.open(archive, "x:gz", compresslevel=1) as target:
                 for path in sorted(stage.iterdir()):
                     if path != archive: target.add(path, arcname=path.name, recursive=True)
+            if source_stamp() != original_stamp: raise ValueError("backup_source_changed")
+            if any(digest(stage / "config" / name) != original_stamp[1][name] for name in CONFIG_FILES):
+                raise ValueError("backup_source_changed")
             if not 0 < archive.stat().st_size <= MAX_ARCHIVE: raise ValueError("archive_budget_exceeded")
             if shutil.disk_usage(root).free < RESERVE + archive.stat().st_size: raise ValueError("encryption_space_insufficient")
             report("encrypting", run_id=run_id)
@@ -283,12 +305,12 @@ def execute():
             crypto.encrypt_file(age, recipient, archive, cipher)
         # Plaintext staging artiq temizlenib; yalniz ciphertext bundan sonra serverden cixir.
         report("uploading_encrypted_archive", run_id=run_id, bytes=cipher.stat().st_size)
-        upload = upload_ciphertext(cipher, b2.PREFIX + "manual/" + run_id + "/backup.tar.gz.age", auth)
+        upload = upload_ciphertext(cipher, b2.PREFIX + kind + "/" + run_id + "/backup.tar.gz.age", auth)
         receipt = {"status": "uploaded_readback_pending", "run_id": run_id, "started_at_utc": started,
             "finished_at_utc": datetime.now(timezone.utc).isoformat(), "recipient_sha256": EXPECTED_RECIPIENT_DIGEST,
             "object_count": object_count, "active_file_references": referenced, "data_protection_files": key_count,
             "private_release_files": release_count, "readback_verified": False, "restore_verified": False,
-            "scheduled": False, "plaintext_staging_removed": True, **upload}
+            "scheduled": kind == "daily", "plaintext_staging_removed": True, **upload}
         crypto.write_new(destination / "receipt.json", (json.dumps(receipt) + "\n").encode())
         report("uploaded", **receipt)
         return receipt

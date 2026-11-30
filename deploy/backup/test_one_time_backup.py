@@ -13,6 +13,22 @@ import one_time_backup as backup
 
 
 class BackupGuardTests(unittest.TestCase):
+    # Online nuxse muddetinde konfiqurasiya ve container deyisikliyi signature-da tutulur.
+    def test_source_signature_detects_config_and_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in backup.CONFIG_FILES: (root / name).write_bytes(b"synthetic-config")
+            item = {"Id": "synthetic-id", "State": {"Running": True, "StartedAt": "synthetic-start"}}
+            with patch.object(backup, "Path", return_value=root), patch.object(backup, "inspect", return_value=item):
+                first = backup.source_stamp()
+                (root / backup.CONFIG_FILES[0]).write_bytes(b"synthetic-changed")
+                self.assertNotEqual(backup.source_stamp(), first)
+                second = backup.source_stamp()
+                item["State"]["StartedAt"] = "synthetic-restart"
+                self.assertNotEqual(backup.source_stamp(), second)
+                item["State"]["Running"] = False
+                with self.assertRaises(ValueError): backup.source_stamp()
+
     # Resmi HTTPS endpoint qebul edilir, tokeni basqa hosta dasiyan URL redd edilir.
     def test_upload_urls(self):
         backup.validate_upload_url("https://pod-050-001.backblazeb2.com/b2api/v4/b2_upload_file/a/b?bucket=test")
