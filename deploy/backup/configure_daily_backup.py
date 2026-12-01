@@ -1,4 +1,4 @@
-"""Local controller: send only source code/email over verified SSH, never credentials."""
+"""Owner controller: source/config via verified SSH stdin, never secrets in argv/output."""
 
 import argparse
 import base64
@@ -14,7 +14,7 @@ try:
  raw=sys.stdin.buffer.read(2097153)
  if len(raw)>2097152: raise ValueError()
  payload=json.loads(raw)
- for name in ("backup_crypto","rotate_upload_key","one_time_backup","backup_retention","daily_backup","install_daily_schedule"):
+ for name in ("backup_crypto","rotate_upload_key","one_time_backup","backup_retention","backup_heartbeat","daily_backup","install_daily_schedule"):
   module=types.ModuleType(name);module.__file__="<trusted-ssh-source>/"+name+".py"
   sys.modules[name]=module
   exec(compile(payload["files"][name+".py"],module.__file__,"exec"),module.__dict__)
@@ -56,7 +56,8 @@ def invoke(operation, recipient):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=("prepare", "alert-test", "run-now", "check", "enable", "disable", "status",
-        "disk-prepare", "disk-check", "disk-clean-now", "disk-alert-test", "disk-enable", "disk-disable", "disk-status"))
+        "disk-prepare", "disk-check", "disk-clean-now", "disk-alert-test", "disk-enable", "disk-disable", "disk-status",
+        "heartbeat-prepare", "heartbeat-status", "heartbeat-check"))
     parser.add_argument("--recipient")
     args = parser.parse_args()
     try: raise SystemExit(invoke(args.operation, args.recipient))
