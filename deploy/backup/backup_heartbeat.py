@@ -9,6 +9,7 @@ import urllib.request
 CONFIG_NAME = "backup-heartbeat.json"
 RETRY_DELAY = timedelta(minutes=10)
 MAX_RECEIPT_AGE = timedelta(hours=1)
+USER_AGENT = "ECafe-BackupHeartbeat/1.0"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -24,12 +25,13 @@ def validate_url(value):
     return value
 
 
-# URL yalniz TLS ile resmi hosta gedir; proxy/netrc, redirect ve cavab logu istifade olunmur.
+# Sabit proqram adi provider-in Python blokunu asir; TLS/proxy/redirect qorumalari deyismir.
 def send_success(url):
     validate_url(url)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
         urllib.request.HTTPSHandler(context=ssl.create_default_context()))
-    with opener.open(url, timeout=10) as response:
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method="GET")
+    with opener.open(request, timeout=10) as response:
         if not 200 <= response.status < 300:
             raise ValueError("heartbeat_not_accepted")
 

@@ -57,7 +57,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=("prepare", "alert-test", "run-now", "check", "enable", "disable", "status",
         "disk-prepare", "disk-check", "disk-clean-now", "disk-alert-test", "disk-enable", "disk-disable", "disk-status",
-        "heartbeat-prepare", "heartbeat-status", "heartbeat-check"))
+        "heartbeat-prepare", "heartbeat-status", "heartbeat-check", "heartbeat-upgrade"))
     parser.add_argument("--recipient")
     args = parser.parse_args()
     try: raise SystemExit(invoke(args.operation, args.recipient))
