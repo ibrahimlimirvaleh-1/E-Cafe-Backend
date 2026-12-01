@@ -16,9 +16,11 @@ import daily_backup as daily
 
 BEGIN = "# BEGIN ECAFE DAILY BACKUP v1"
 END = "# END ECAFE DAILY BACKUP v1"
+DISK_BEGIN = "# BEGIN ECAFE DISK MAINTENANCE v1"
+DISK_END = "# END ECAFE DISK MAINTENANCE v1"
 RUNTIME = {"backup_crypto.py", "rotate_upload_key.py", "one_time_backup.py", "daily_backup.py",
            "backup_retention.py", "install_daily_schedule.py", "test_daily_backup.py", "test_one_time_backup.py",
-           "test_backup_retention.py", "retention_policy.py"}
+           "test_backup_retention.py", "retention_policy.py", "disk_maintenance.py", "test_disk_maintenance.py"}
 
 
 # Email bashliga/cron-a daxil edilmir; sadelik ucun bir normal mailbox qebul edilir.
@@ -28,15 +30,25 @@ def validate_recipient(value):
 
 
 # Movcud crontab tam qorunur; yalniz bir exact marker bloku evezlenir ve ya silinir.
-def crontab_text(original, command=None):
+def _managed_cron_text(original, command, begin, end, schedule):
     lines = original.splitlines(keepends=True)
-    starts = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == BEGIN]
-    ends = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == END]
+    starts = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == begin]
+    ends = [i for i, line in enumerate(lines) if line.rstrip("\r\n") == end]
     if len(starts) != len(ends) or len(starts) > 1 or (starts and starts[0] >= ends[0]):
         raise ValueError("ambiguous_crontab_markers")
-    block = BEGIN + "\n*/15 * * * * " + command + "\n" + END + "\n" if command else ""
+    block = begin + "\n" + schedule + " " + command + "\n" + end + "\n" if command else ""
     if starts: return "".join(lines[:starts[0]]) + block + "".join(lines[ends[0] + 1:])
     return original + ("\n" if original and not original.endswith("\n") else "") + block
+
+
+# Movcud backup cron-unu eyni marker/periodla saxlayir; disk bloku hec deyismir.
+def crontab_text(original, command=None):
+    return _managed_cron_text(original, command, BEGIN, END, "*/15 * * * *")
+
+
+# Disk monitoru ayri marker ve offset alir; backup ve diger cron setirleri byte-for-byte qalir.
+def disk_crontab_text(original, command=None):
+    return _managed_cron_text(original, command, DISK_BEGIN, DISK_END, "5,20,35,50 * * * *")
 
 
 # Crontab oxuma xetasi bos cedvel kimi yozulmur; raw setirler hec vaxt capa verilmir.
@@ -108,7 +120,7 @@ def prepare_release(files):
 # Cron baslatmadan modul ve sintetik unit testleri yeni release qovlugunda yoxlanir.
 def test_release(release):
     for name in ("boto3", "requests"): importlib.import_module(name)
-    result = subprocess.run(["/usr/bin/python3", "-B", "-m", "unittest", "test_daily_backup", "test_one_time_backup", "test_backup_retention"],
+    result = subprocess.run(["/usr/bin/python3", "-B", "-m", "unittest", "test_daily_backup", "test_one_time_backup", "test_backup_retention", "test_disk_maintenance"],
         cwd=release, capture_output=True, timeout=90)
     if result.returncode: raise ValueError("runtime_tests_failed")
 
@@ -119,6 +131,23 @@ def cron_command(release):
         raise ValueError("unexpected_runtime_path")
     return ("PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/nice -n 10 /usr/bin/timeout --signal=TERM --kill-after=60s 1950s "
             "/usr/bin/python3 -B " + (release / "daily_backup.py").as_posix() + " tick >/dev/null 2>&1")
+
+
+# Ayri disk komandasi hard timeout ve nice ile isleyir; backup prosesi/cron-u restart edilmir.
+def disk_cron_command(release):
+    if not re.fullmatch(r"/home/deploy/\.local/lib/ecafe-backup/[0-9a-f]{64}", release.as_posix()):
+        raise ValueError("unexpected_runtime_path")
+    return ("PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/nice -n 10 /usr/bin/timeout --signal=TERM --kill-after=30s 360s "
+            "/usr/bin/python3 -B " + (release / "disk_maintenance.py").as_posix() + " tick >/dev/null 2>&1")
+
+
+# Disk cron ilk real dar-scope cleanup ve test SMTP tesdiqinden sonra acilir; backup sinagi istemir.
+def ensure_disk_ready(state, now):
+    if (state.get("cleanup_status") != "completed" or state.get("inventory_unchanged") is not True or
+        not state.get("cleanup_attempted_at") or now - daily.timestamp(state["cleanup_attempted_at"]) > timedelta(hours=2)):
+        raise ValueError("recent_safe_cleanup_required")
+    if not state.get("last_disk_alert_test_at") or now - daily.timestamp(state["last_disk_alert_test_at"]) > timedelta(hours=2):
+        raise ValueError("recent_disk_alert_test_required")
 
 
 # Ilk real upload ve test-mail yaxin vaxtda ugurlu olmayibsa avtomatika acilmir.
@@ -143,6 +172,40 @@ def execute(payload):
     root = Path.home() / ".config/ecafe-backup"; crypto.private_directory(root)
     release = prepare_release(payload["files"])
     operation = payload["operation"]
+    if operation in {"disk-check", "disk-clean-now", "disk-alert-test"}:
+        mode = operation.removeprefix("disk-")
+        result = subprocess.run(["/usr/bin/python3", "-B", str(release / "disk_maintenance.py"), mode],
+            capture_output=True, timeout=330)
+        try: safe = json.loads(result.stdout)
+        except Exception: raise ValueError("invalid_disk_receipt") from None
+        if result.returncode: raise ValueError("disk_operation_not_confirmed")
+        return safe
+    if operation in {"disk-prepare", "disk-enable", "disk-disable", "disk-status"}:
+        original = read_crontab()
+        if operation == "disk-status":
+            state = daily.private_json(root / "disk-maintenance-state.json") if (root / "disk-maintenance-state.json").exists() else {}
+            return {"enabled": DISK_BEGIN in original, "last_sample_at": state.get("last_sample_at"),
+                "disk_level": state.get("disk_level"), "cleanup_status": state.get("cleanup_status"),
+                "free_gib": round(state["sample"]["free_bytes"] / 1024**3, 2) if state.get("sample") else None,
+                "last_alert_status": state.get("last_alert_status"),
+                "last_disk_alert_test_at": state.get("last_disk_alert_test_at"),
+                "inventory_unchanged": state.get("inventory_unchanged"),
+                "monitor_interval_minutes": 15, "cleanup_time": "03:50 Asia/Baku"}
+        if operation == "disk-disable":
+            replace_crontab(original, disk_crontab_text(original))
+            return {"status": "disk_monitor_disabled", "backup_schedule_unchanged": True}
+        test_release(release); verify_cron_daemon()
+        checked = subprocess.run(["/usr/bin/python3", "-B", str(release / "disk_maintenance.py"), "check"],
+            capture_output=True, timeout=60)
+        if checked.returncode or json.loads(checked.stdout).get("status") != "checked_no_cleanup":
+            raise ValueError("disk_preflight_failed")
+        if operation == "disk-prepare":
+            return {"status": "disk_prepared_not_enabled", "linux_tests_passed": True,
+                    "backup_schedule_unchanged": True, "cleanup_started": False}
+        ensure_disk_ready(daily.private_json(root / "disk-maintenance-state.json"), datetime.now(timezone.utc))
+        replace_crontab(original, disk_crontab_text(original, disk_cron_command(release)))
+        return {"status": "disk_monitor_enabled", "backup_schedule_unchanged": True,
+            "monitor_interval_minutes": 15, "cleanup_time": "03:50 Asia/Baku", "minimum_cache_age_hours": 168}
     if operation == "retention-account":
         credentials, _ = daily.backup.b2.read_private_record(root)
         auth = daily.backup.b2.authorize(credentials["key_id"], credentials["application_key"])
