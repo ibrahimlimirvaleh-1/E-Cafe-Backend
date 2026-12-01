@@ -18,6 +18,7 @@ import tempfile
 import backup_crypto as crypto
 import one_time_backup as backup
 import backup_retention as retention
+import backup_heartbeat as heartbeat
 
 UTC = timezone.utc
 HOUR, MINUTE = 0, 15  # 04:15 Asia/Baku; UTC avoids host/DST ambiguity.
@@ -207,6 +208,8 @@ def tick(root, config, state, now, force=False, check_only=False, executor=None)
         notify(config, state, "backup_interrupted", state["attempted_slot"], now)
     if force or (not check_only and slot_time >= timestamp(config["enabled_at"]) and state.get("attempted_slot") != slot):
         run_slot(root, config, state, slot, now, executor)
+    # Backup uzun cekende yeni real vaxtdan istifade olunur; failed/manual/kohne run siqnal yaratmir.
+    heartbeat_result = heartbeat.deliver_latest(root, state, datetime.now(UTC))
     if state.get("status") == "failed":
         event = "backup_interrupted" if state.get("error_code") == "previous_run_interrupted" else "backup_failed"
         notify(config, state, event, state["attempted_slot"], now)
@@ -234,6 +237,7 @@ def tick(root, config, state, now, force=False, check_only=False, executor=None)
     save_state(root, state)
     return {"status": state.get("status", "waiting"), "last_alert_status": state.get("last_alert_status", "ok"),
             "monthly_status": state.get("monthly_status"), "retention_status": state.get("retention_status"),
+            "heartbeat_status": heartbeat_result["status"],
             "scheduled_time": "04:15 Asia/Baku", "production_restarted": False}
 
 
@@ -259,6 +263,9 @@ def main(command):
         config = private_json(root / "schedule-config.json")
         state = private_json(root / "schedule-state.json") if (root / "schedule-state.json").exists() else {}
         now = datetime.now(UTC)
+        if command == "heartbeat-check":
+            outcome = heartbeat.deliver_latest(root, state, now)
+            return {"status": outcome["status"], "backup_started": False}
         if command == "alert-test":
             send_alert(config, "alert_test", now)
             state["last_alert_test_at"] = now.isoformat()
@@ -273,7 +280,7 @@ def main(command):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("tick", "check", "run-now", "alert-test"))
+    parser.add_argument("command", choices=("tick", "check", "run-now", "alert-test", "heartbeat-check"))
     args = parser.parse_args()
     os.umask(0o077)
     try:

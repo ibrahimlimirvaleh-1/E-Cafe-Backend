@@ -20,7 +20,8 @@ DISK_BEGIN = "# BEGIN ECAFE DISK MAINTENANCE v1"
 DISK_END = "# END ECAFE DISK MAINTENANCE v1"
 RUNTIME = {"backup_crypto.py", "rotate_upload_key.py", "one_time_backup.py", "daily_backup.py",
            "backup_retention.py", "install_daily_schedule.py", "test_daily_backup.py", "test_one_time_backup.py",
-           "test_backup_retention.py", "retention_policy.py", "disk_maintenance.py", "test_disk_maintenance.py"}
+           "test_backup_retention.py", "retention_policy.py", "disk_maintenance.py", "test_disk_maintenance.py",
+           "backup_heartbeat.py", "test_backup_heartbeat.py"}
 
 
 # Email bashliga/cron-a daxil edilmir; sadelik ucun bir normal mailbox qebul edilir.
@@ -120,7 +121,7 @@ def prepare_release(files):
 # Cron baslatmadan modul ve sintetik unit testleri yeni release qovlugunda yoxlanir.
 def test_release(release):
     for name in ("boto3", "requests"): importlib.import_module(name)
-    result = subprocess.run(["/usr/bin/python3", "-B", "-m", "unittest", "test_daily_backup", "test_one_time_backup", "test_backup_retention", "test_disk_maintenance"],
+    result = subprocess.run(["/usr/bin/python3", "-B", "-m", "unittest", "test_daily_backup", "test_one_time_backup", "test_backup_retention", "test_disk_maintenance", "test_backup_heartbeat"],
         cwd=release, capture_output=True, timeout=90)
     if result.returncode: raise ValueError("runtime_tests_failed")
 
@@ -165,6 +166,30 @@ def verify_cron_daemon():
         if result.returncode: raise ValueError("cron_daemon_not_ready")
 
 
+# Gizli URL-ni testlerden sonra yazir; schedule lock altinda yalniz backup runtime-i yenilenir.
+def install_heartbeat(root, release, url):
+    daily.heartbeat.validate_url(url)
+    test_release(release)
+    verify_cron_daemon()
+    with daily.schedule_lock(root):
+        original = read_crontab()
+        if BEGIN not in original:
+            raise ValueError("active_daily_schedule_required")
+        updated = crontab_text(original, cron_command(release))
+        path = root / daily.heartbeat.CONFIG_NAME
+        config = {"version": 1, "url": url, "enabled_at": datetime.now(timezone.utc).isoformat()}
+        if path.exists() or path.is_symlink():
+            previous = daily.private_json(path)
+            if previous.get("url") != url or previous.get("version") != 1:
+                raise ValueError("existing_heartbeat_requires_review")
+            daily.timestamp(previous["enabled_at"])
+        else:
+            crypto.write_new(path, (json.dumps(config) + "\n").encode())
+        replace_crontab(original, updated)
+    return {"status": "heartbeat_installed_waiting_for_fresh_upload", "backup_started": False,
+            "signal_sent": False, "runtime_tests_passed": True, "application_restarted": False}
+
+
 # Hazirlama, test, yoxlama ve aktivlesdirme ayridir; ilk iki test kecmeden cron acilmir.
 def execute(payload):
     if os.name != "posix" or Path.home() != Path("/home/deploy"): raise ValueError("deploy_linux_required")
@@ -172,6 +197,34 @@ def execute(payload):
     root = Path.home() / ".config/ecafe-backup"; crypto.private_directory(root)
     release = prepare_release(payload["files"])
     operation = payload["operation"]
+    if operation == "heartbeat-prepare":
+        test_release(release)
+        return {"status": "heartbeat_prepared_not_enabled", "runtime_tests_passed": True,
+                "backup_started": False, "signal_sent": False, "cron_changed": False}
+    if operation == "heartbeat-install":
+        return install_heartbeat(root, release, payload["credentials"]["url"])
+    if operation == "heartbeat-status":
+        with daily.schedule_lock(root):
+            path = root / daily.heartbeat.CONFIG_NAME
+            configured = path.exists()
+            if configured:
+                daily.heartbeat.validate_url(daily.private_json(path)["url"])
+            state = daily.private_json(root / "schedule-state.json") if (root / "schedule-state.json").exists() else {}
+            record = state.get("heartbeat", {})
+            cron = read_crontab()
+            return {"configured": configured, "runtime_active": cron_command(release) in cron,
+                    "last_signal_status": record.get("status"), "last_signal_at": record.get("accepted_at"),
+                    "backup_started": False}
+    if operation == "heartbeat-check":
+        result = subprocess.run(["/usr/bin/python3", "-B", str(release / "daily_backup.py"), operation],
+                                capture_output=True, timeout=30)
+        if result.returncode:
+            raise ValueError("heartbeat_check_not_confirmed")
+        safe = json.loads(result.stdout)
+        if safe.get("status") not in {"not_configured", "waiting_for_fresh_daily_upload", "accepted",
+                                      "already_accepted", "retry_deferred", "delivery_failed", "busy_existing_job"}:
+            raise ValueError("invalid_heartbeat_receipt")
+        return safe
     if operation in {"disk-check", "disk-clean-now", "disk-alert-test"}:
         mode = operation.removeprefix("disk-")
         result = subprocess.run(["/usr/bin/python3", "-B", str(release / "disk_maintenance.py"), mode],
