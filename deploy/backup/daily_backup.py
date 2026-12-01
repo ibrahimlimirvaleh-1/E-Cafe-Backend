@@ -24,6 +24,8 @@ HOUR, MINUTE = 0, 15  # 04:15 Asia/Baku; UTC avoids host/DST ambiguity.
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}")
 EVENTS = {"backup_failed", "backup_interrupted", "backup_stale", "upload_key_expiring", "backup_recovered", "alert_test",
           "monthly_backup_failed", "monthly_retention_failed", "monthly_key_expiring"}
+EVENTS.update({"disk_space_warning", "disk_space_critical", "disk_space_recovered",
+               "docker_cache_cleanup_failed", "disk_maintenance_test"})
 
 
 # Vaxtlar yalniz timezone-li UTC formatinda oxunur; yanlis state fail-closed olur.
@@ -54,9 +56,10 @@ def private_json(path):
 
 
 # State-i atomik 0600 yazir; yarim fayl, symlink ve basqa hesabin qovluguna yazmir.
-def save_state(root, state):
+def save_state(root, state, name="schedule-state.json"):
+    if name not in {"schedule-state.json", "disk-maintenance-state.json"}: raise ValueError("invalid_state_name")
     crypto.private_directory(root)
-    target = root / "schedule-state.json"
+    target = root / name
     if target.exists() or target.is_symlink(): private_json(target)
     fd, temporary = tempfile.mkstemp(prefix=".schedule-", dir=root)
     try:
@@ -95,7 +98,14 @@ def notify(config, state, event, slot, now, sender=None):
 
 
 # TLS mecburidir; login yalniz sertifikat yoxlanisindan sonra, proqramdan ayri SMTP ile edilir.
-def send_alert(config, event, now):
+def send_alert(config, event, now, details=None):
+    if event not in EVENTS: raise ValueError("invalid_alert_event")
+    detail_text = ""
+    if details is not None:
+        allowed = {"free_bytes", "total_bytes", "warning_bytes", "critical_bytes", "recovery_bytes"}
+        if set(details) - allowed or any(type(value) is not int or not 0 <= value < 2**63 for value in details.values()):
+            raise ValueError("invalid_alert_details")
+        detail_text = "\n" + "\n".join(key + ": " + format(value / 1024**3, ".2f") + " GiB" for key, value in details.items()) + "\n"
     smtp = config["smtp"]
     message = EmailMessage()
     message["From"] = smtp["from"]
@@ -104,8 +114,8 @@ def send_alert(config, event, now):
     message.set_content("Event: " + event + "\nTime (UTC): " + now.isoformat() +
         "\nDaily schedule: 04:15 Asia/Baku.\n" +
         "No passwords, database rows or private configuration are included.\n" +
-        ("This is a deliberate notification test; no backup failure occurred.\n" if event == "alert_test" else
-         "Review the private server backup status. Upload acknowledgement is not a restore test.\n"))
+        ("This is a deliberate notification test; no backup failure occurred.\n" if event in {"alert_test", "disk_maintenance_test"} else
+         "Review the private server backup status. Upload acknowledgement is not a restore test.\n") + detail_text)
     context = ssl.create_default_context()
     if smtp["tls"] == "SslOnConnect":
         client = smtplib.SMTP_SSL(smtp["host"], smtp["port"], timeout=20, context=context)
@@ -229,9 +239,10 @@ def tick(root, config, state, now, force=False, check_only=False, executor=None)
 
 # POSIX lock faylinin sahibi/tipi/icazesi yoxlanir; basqa proses isleyirse yeni backup baslamir.
 @contextlib.contextmanager
-def schedule_lock(root):
+def schedule_lock(root, name="schedule.lock"):
+    if name not in {"schedule.lock", "backup.lock", "disk-maintenance.lock"}: raise ValueError("invalid_lock_name")
     import fcntl
-    fd = os.open(root / "schedule.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    fd = os.open(root / name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "wb") as lock:
         info = os.fstat(lock.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) != 0o600:

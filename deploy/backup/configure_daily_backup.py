@@ -39,7 +39,8 @@ def remote_result(operation, recipient=None, credentials=None):
     command = "python3 -c 'import base64;exec(base64.b64decode(\"" + encoded + "\"))'"
     result = subprocess.run([str(ssh), "-i", str(identity), "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
         "-o", "ConnectTimeout=15", "deploy@2.28.52.34", command], input=json.dumps(payload).encode(),
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=2100 if operation == "run-now" else 180)
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        timeout=2100 if operation == "run-now" else (420 if operation.startswith("disk-") else 180))
     if len(result.stdout) > 8192: raise ValueError("oversized_setup_response")
     safe = json.loads(result.stdout)
     if result.returncode: raise ValueError("remote_operation_not_confirmed")
@@ -54,7 +55,8 @@ def invoke(operation, recipient):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("prepare", "alert-test", "run-now", "check", "enable", "disable", "status"))
+    parser.add_argument("operation", choices=("prepare", "alert-test", "run-now", "check", "enable", "disable", "status",
+        "disk-prepare", "disk-check", "disk-clean-now", "disk-alert-test", "disk-enable", "disk-disable", "disk-status"))
     parser.add_argument("--recipient")
     args = parser.parse_args()
     try: raise SystemExit(invoke(args.operation, args.recipient))
