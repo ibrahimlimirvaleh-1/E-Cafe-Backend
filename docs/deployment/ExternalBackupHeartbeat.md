@@ -82,6 +82,8 @@ Do not assume the cron changed or the monitor is armed after an error.
   backup, or pre-installation backup cannot keep the monitor artificially healthy.
 - Only `https://sm.hetrixtools.net/hb/?s=<32 lowercase hex>` is accepted. TLS
   verification is mandatory. No redirects, environment proxy or netrc auth.
+  A fixed `ECafe-BackupHeartbeat/1.0` User-Agent identifies the client; the provider
+  can reject the default Python User-Agent with HTTP 403. No user data goes in headers.
   Timeout is 10 seconds, no body/log output, only 2xx responses count as accepted.
 - Persist attempt and run before sending. A successful run is not resent.
   Failed deliveries retry no more than once per ten minutes on the normal
@@ -123,6 +125,13 @@ not proof of a Telegram message or successful restore.
 cron/config or making a provider request. `heartbeat-check` starts no backup and
 will send only when a new, fresh validated receipt is eligible. Its expected
 initial result is `waiting_for_fresh_daily_upload`.
+
+After a reviewed runtime fix, `heartbeat-upgrade` activates the tested new daily
+runtime using the existing protected URL entirely on the server. It preserves
+the config bytes/enabled time, SMTP settings, backup state and unrelated cron;
+it neither pings the provider nor starts backup. Then use `heartbeat-check` to
+retry an eligible receipt, respecting the ten-minute retry cooldown. Do not
+reset its timestamp or weaken the freshness guard just to obtain a green status.
 
 After an authorized real upload or the next scheduled one:
 

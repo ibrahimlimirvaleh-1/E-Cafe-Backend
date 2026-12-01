@@ -190,6 +190,16 @@ def install_heartbeat(root, release, url):
             "signal_sent": False, "runtime_tests_passed": True, "application_restarted": False}
 
 
+# Movcud 0600 URL-ni server daxilinde tekrar istifade edir; sirr ve ilk enabled_at deyismir.
+def upgrade_heartbeat(root, release):
+    config = daily.private_json(root / daily.heartbeat.CONFIG_NAME)
+    if config.get("version") != 1:
+        raise ValueError("invalid_heartbeat_config")
+    result = install_heartbeat(root, release, config["url"])
+    result["status"] = "heartbeat_runtime_upgraded"
+    return result
+
+
 # Hazirlama, test, yoxlama ve aktivlesdirme ayridir; ilk iki test kecmeden cron acilmir.
 def execute(payload):
     if os.name != "posix" or Path.home() != Path("/home/deploy"): raise ValueError("deploy_linux_required")
@@ -203,6 +213,8 @@ def execute(payload):
                 "backup_started": False, "signal_sent": False, "cron_changed": False}
     if operation == "heartbeat-install":
         return install_heartbeat(root, release, payload["credentials"]["url"])
+    if operation == "heartbeat-upgrade":
+        return upgrade_heartbeat(root, release)
     if operation == "heartbeat-status":
         with daily.schedule_lock(root):
             path = root / daily.heartbeat.CONFIG_NAME

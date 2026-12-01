@@ -65,8 +65,27 @@ class HeartbeatTests(unittest.TestCase):
         self.assertIsNone(redirect.redirect_request(None, None, 302, None, None, "https://evil.example"))
         self.assertTrue(https._context.check_hostname)
         self.assertEqual(https._context.verify_mode, heartbeat.ssl.CERT_REQUIRED)
-        opener.open.assert_called_with(URL, timeout=10)
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.full_url, URL)
+        self.assertEqual(request.get_method(), "GET")
+        self.assertIsNone(request.data)
+        self.assertEqual(dict(request.header_items()), {"User-agent": "ECafe-BackupHeartbeat/1.0"})
+        self.assertEqual(opener.open.call_args.kwargs, {"timeout": 10})
         response.read.assert_not_called()
+
+    # Standart urllib adi provider-de 403 alir; yalniz aciq sabit proqram adi ugurlu sorgu yaradir.
+    def test_provider_requires_explicit_user_agent(self):
+        opener = MagicMock()
+        response = MagicMock(); response.__enter__.return_value = response; response.status = 200
+        # Sintetik provider standart client adini redd edir, sirrsiz sabit proqram adini qebul edir.
+        def provider_reply(request, **kwargs):
+            if request.get_header("User-agent") != heartbeat.USER_AGENT:
+                raise ValueError("http_403")
+            return response
+        opener.open.side_effect = provider_reply
+        with patch.object(heartbeat.urllib.request, "build_opener", return_value=opener):
+            heartbeat.send_success(URL)
+        self.assertNotIn("Python-urllib", str(opener.open.call_args.args[0].header_items()))
 
     # Konfiqurasiya yoxdursa yeni davranis yoxdur; hec bir sirr/URL CLI-a verilmeye ehtiyac yoxdur.
     def test_disabled_by_default(self):
@@ -232,6 +251,23 @@ class InstallationTests(unittest.TestCase):
         installer.install_heartbeat(self.root, self.release, URL)
         self.assertEqual(before, (self.root / heartbeat.CONFIG_NAME).read_bytes())
         self.network.assert_not_called()
+
+    # Runtime upgrade movcud URL-ni lokal stdin-e cixarmir ve config/backup state-i eyni saxlayir.
+    def test_upgrade_preserves_private_config_and_does_not_ping(self):
+        installer.install_heartbeat(self.root, self.release, URL)
+        before = (self.root / heartbeat.CONFIG_NAME).read_bytes()
+        result = installer.upgrade_heartbeat(self.root, self.release)
+        self.assertEqual(result["status"], "heartbeat_runtime_upgraded")
+        self.assertFalse(result["signal_sent"])
+        self.assertFalse(result["backup_started"])
+        self.assertEqual(before, (self.root / heartbeat.CONFIG_NAME).read_bytes())
+        self.assertNotIn(URL, json.dumps(result))
+        self.network.assert_not_called()
+
+    # Konfiqurasiya yoxdursa upgrade sirri texmin etmir ve yeni cron yaratmir.
+    def test_upgrade_without_configuration_is_refused(self):
+        with self.assertRaises(FileNotFoundError): installer.upgrade_heartbeat(self.root, self.release)
+        self.replace_crontab.assert_not_called()
 
     # Movcud sirr basqa linkle ezilmir; ayrica rotasiya raziligi lazimdir.
     def test_different_url_is_refused(self):
