@@ -4,6 +4,7 @@ using Sentry;
 using Sentry.Extensions.Logging;
 using ECafe.Api.Middlewares;
 using ECafe.Shared.Diagnostics;
+using ECafe.Api.Realtime.Sessions;
 
 namespace ECafe.Api.Monitoring;
 
@@ -58,9 +59,23 @@ public static class SentryPrivacy
                 }
                 output["exception"] = new JsonObject { ["values"] = values };
             }
+            ClassifyExpectedSessionRejection(source, output);
             return SentryEvent.FromJson(JsonSerializer.SerializeToElement(output));
         }
         catch { return null; }
+    }
+
+    /// <summary>Yalniz serverin typed sessiya reddini Warning qrupuna ayirir; metn, basqa HubException ve inner xetalarla qerar vermir.</summary>
+    private static void ClassifyExpectedSessionRejection(SentryEvent source, JsonObject target)
+    {
+        if (source.Exception is not ExpectedSessionInvalidException) return;
+        target["level"] = "warning";
+        var tags = target["tags"] as JsonObject ?? new JsonObject();
+        if (target["tags"] is null) target["tags"] = tags;
+        tags["category"] = "realtime";
+        tags["event"] = "SessionInvalid";
+        tags["severity"] = "warning";
+        target["fingerprint"] = new JsonArray("ecafe-expected-session-v1", "SessionInvalid");
     }
 
     /// <summary>Trace vaxtlarını və span ID-lərini qoruyur; SQL/HTTP təsviri, request payload-u və sərbəst span datası göndərilmir.</summary>

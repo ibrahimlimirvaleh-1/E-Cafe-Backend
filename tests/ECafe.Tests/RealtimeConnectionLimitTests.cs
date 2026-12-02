@@ -2,6 +2,7 @@ using ECafe.Api.Realtime;
 using ECafe.Api.Realtime.Connections;
 using ECafe.Api.Realtime.Connections.Abstract;
 using ECafe.Api.Realtime.Connections.Concrete;
+using ECafe.Api.Realtime.Sessions;
 using ECafe.Application.Common.Errors;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
@@ -92,7 +93,7 @@ public sealed class RealtimeConnectionLimitTests
     public async Task InvalidIdentityCannotReserveAConnection(string? userId)
     {
         var store = new Mock<IRealtimeConnectionLeaseStore>(MockBehavior.Strict);
-        await Assert.ThrowsAsync<HubException>(() => Filter(store.Object).OnConnectedAsync(Context(userId), _ => Task.CompletedTask));
+        await Assert.ThrowsAsync<ExpectedSessionInvalidException>(() => Filter(store.Object).OnConnectedAsync(Context(userId), _ => Task.CompletedTask));
         store.VerifyNoOtherCalls();
     }
 
