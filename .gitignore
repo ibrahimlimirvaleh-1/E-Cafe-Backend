@@ -36,6 +36,10 @@ project.assets.json
 # Logs
 *.log
 
+# Private alert credentials/state (examples remain tracked)
+**/relay.json
+**/alerts.db*
+
 # OS
 .DS_Store
 Thumbs.db

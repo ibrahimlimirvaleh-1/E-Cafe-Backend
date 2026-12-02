@@ -1,0 +1,11 @@
+{
+  "SigningSecret": "",
+  "TelegramToken": "",
+  "ChatId": 0,
+  "ProjectId": "",
+  "Organization": "",
+  "Environment": "Production",
+  "ListenUrl": "http://0.0.0.0:8080",
+  "DataDirectory": "/data",
+  "EnableDelivery": true
+}

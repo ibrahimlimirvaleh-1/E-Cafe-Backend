@@ -1,0 +1,30 @@
+services:
+  alert-relay:
+    build:
+      context: ../..
+      dockerfile: deploy/alerts/Dockerfile
+    user: "${ALERT_UID:?set deploy uid}:${ALERT_GID:?set deploy gid}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 192m
+    cpus: 0.5
+    ports:
+      - "127.0.0.1:8095:8080"
+    volumes:
+      - "${ALERT_CONFIG_FILE:?protected config required}:/run/secrets/relay.json:ro"
+      - "${ALERT_DATA_DIRECTORY:?private state directory required}:/data"
+    tmpfs:
+      - /tmp:size=8m,mode=1777,noexec,nosuid,nodev
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks: [proxy]
+networks:
+  proxy:
+    external: true
+    name: "${ALERT_PROXY_NETWORK:?existing proxy network required}"
