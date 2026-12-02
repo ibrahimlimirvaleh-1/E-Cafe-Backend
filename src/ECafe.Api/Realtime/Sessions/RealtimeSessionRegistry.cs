@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using ECafe.Application.Services.Auth.Abstract;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
+using ECafe.Shared.Diagnostics;
 
 namespace ECafe.Api.Realtime.Sessions;
 
@@ -11,6 +12,7 @@ public sealed class RealtimeSessionRegistry(IServiceScopeFactory scopes, IOption
     private readonly ConcurrentDictionary<string, Connection> _connections = new(StringComparer.Ordinal);
 
     /// <summary>Bağlantını yoxlamadan əvvəl qeyd edir ki, admission ilə eyni vaxtda gələn logout siqnalı itməsin.</summary>
+    /// <exception cref="RealtimeSessionValidationException">Baza/timeout ugursuzlugu normal sessiya reddinden ayri qaytarilir.</exception>
     public async Task<bool> RegisterAsync(HubCallerContext context)
     {
         var identity = RealtimeSessionIdentity.Read(context.User);
@@ -18,7 +20,11 @@ public sealed class RealtimeSessionRegistry(IServiceScopeFactory scopes, IOption
             return false;
         var connection = new Connection(identity, context.Abort, context.ConnectionAborted);
         if (!_connections.TryAdd(context.ConnectionId, connection)) return false;
-        if (await CheckAsync(connection, context.ConnectionAborted)) return true;
+        try
+        {
+            if (await CheckAsync(connection, context.ConnectionAborted, throwOnUnavailable: true)) return true;
+        }
+        catch { Remove(context.ConnectionId); throw; }
         Remove(context.ConnectionId);
         return false;
     }
@@ -27,9 +33,10 @@ public sealed class RealtimeSessionRegistry(IServiceScopeFactory scopes, IOption
     public void Remove(string connectionId) => _connections.TryRemove(connectionId, out _);
 
     /// <summary>Gələcək hub metodlarında da ləğv olunmuş və ya vaxtı bitmiş sessiya ilə əməliyyata yol vermir.</summary>
+    /// <exception cref="RealtimeSessionValidationException">Infrastruktur yoxlamasi alinmadiqda client ucun temporary-unavailable secilir.</exception>
     public Task<bool> ValidateAsync(string connectionId, CancellationToken cancellationToken)
         => _connections.TryGetValue(connectionId, out var connection)
-            ? CheckAsync(connection, cancellationToken) : Task.FromResult(false);
+            ? CheckAsync(connection, cancellationToken, throwOnUnavailable: true) : Task.FromResult(false);
 
     /// <summary>Commitdən sonrakı lokal siqnalı gözləyərək uyğun cihazları yoxlayır; başqa cihaz və yeni etibarlı token qorunur.</summary>
     public Task RevalidateAsync(int userId, string? sessionId = null)
@@ -60,8 +67,8 @@ public sealed class RealtimeSessionRegistry(IServiceScopeFactory scopes, IOption
         => Parallel.ForEachAsync(connections, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancellationToken },
             async (connection, token) => { await CheckAsync(connection, token); });
 
-    /// <summary>Yeni DI scope-da canlı bazanı timeout ilə yoxlayır; xəta və qeyri-müəyyən vəziyyətdə fail-closed bağlayır.</summary>
-    private async Task<bool> CheckAsync(Connection connection, CancellationToken cancellationToken)
+    /// <summary>Fail-closed baglayir; admission/metod ucun infrastrukturu ayri xeta edir, arxa planda sirrsiz Error loglayir.</summary>
+    private async Task<bool> CheckAsync(Connection connection, CancellationToken cancellationToken, bool throwOnUnavailable = false)
     {
         if (connection.IsAborted || connection.Closed.IsCancellationRequested) return false;
         if (connection.Identity.ExpiresAt <= clock.GetUtcNow()) { connection.Abort(); return false; }
@@ -80,11 +87,13 @@ public sealed class RealtimeSessionRegistry(IServiceScopeFactory scopes, IOption
             }
             return !connection.Closed.IsCancellationRequested;
         }
-        catch (OperationCanceledException) when (connection.Closed.IsCancellationRequested) { return false; }
+        catch (OperationCanceledException) when (connection.Closed.IsCancellationRequested || cancellationToken.IsCancellationRequested) { return false; }
         catch (Exception error)
         {
-            logger.LogWarning("Realtime session validation unavailable ({ErrorType}); closing connection.", error.GetType().Name);
             connection.Abort();
+            if (throwOnUnavailable) throw new RealtimeSessionValidationException(error);
+            logger.LogError(SafeDiagnosticException.ForLogging(error),
+                "Realtime session validation unavailable ({ErrorType}); closing connection.", error.GetType().Name);
             return false;
         }
     }

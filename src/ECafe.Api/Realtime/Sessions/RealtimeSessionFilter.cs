@@ -13,9 +13,14 @@ public sealed class RealtimeSessionFilter(RealtimeSessionRegistry sessions, IErr
             if (!await sessions.RegisterAsync(context.Context))
             {
                 context.Context.Abort();
-                throw new HubException(messages.GetMessage(ErrorCode.SessionInvalid));
+                throw new ExpectedSessionInvalidException(messages.GetMessage(ErrorCode.SessionInvalid));
             }
             await next(context);
+        }
+        catch (RealtimeSessionValidationException error)
+        {
+            sessions.Remove(context.Context.ConnectionId);
+            throw new HubException(messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable), error);
         }
         catch { sessions.Remove(context.Context.ConnectionId); throw; }
     }
@@ -31,8 +36,12 @@ public sealed class RealtimeSessionFilter(RealtimeSessionRegistry sessions, IErr
     /// <summary>Client metodu çağırışı canlı icazə yoxlamasını keçmədən növbəti handler-ə çatmır.</summary>
     public async ValueTask<object?> InvokeMethodAsync(HubInvocationContext context, Func<HubInvocationContext, ValueTask<object?>> next)
     {
-        if (!await sessions.ValidateAsync(context.Context.ConnectionId, context.Context.ConnectionAborted))
-            throw new HubException(messages.GetMessage(ErrorCode.SessionInvalid));
+        bool valid;
+        try { valid = await sessions.ValidateAsync(context.Context.ConnectionId, context.Context.ConnectionAborted); }
+        catch (RealtimeSessionValidationException error)
+        { throw new HubException(messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable), error); }
+        if (!valid)
+            throw new ExpectedSessionInvalidException(messages.GetMessage(ErrorCode.SessionInvalid));
         return await next(context);
     }
 }
