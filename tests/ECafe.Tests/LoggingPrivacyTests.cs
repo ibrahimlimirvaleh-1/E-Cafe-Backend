@@ -122,6 +122,24 @@ public sealed class LoggingPrivacyTests
         Assert.False(SentryPrivacy.SuppressMiddlewareLogger("ECafe.Api.BackgroundServices.EmailOutboxWorker", LogLevel.Error, default, new Exception()));
     }
 
+    [Fact]
+    public void RedactedCriticalMessagesKeepStableSeparatePrivacySafeGroups()
+    {
+        // Eyni event-in trace ID-si deyisse de issue eynidir; basqa kritik event ayri qruplasdirilir.
+        string Fingerprint(string name, string trace)
+        {
+            var source = new JsonObject { ["level"] = "error", ["message"] = Secret,
+                ["fingerprint"] = new JsonArray(Secret), ["tags"] = new JsonObject {
+                    ["category"] = "storage", ["event"] = name, ["traceId"] = trace } };
+            var clean = SentryPrivacy.FilterEvent(SentryEvent.FromJson(JsonSerializer.SerializeToElement(source)))!;
+            var output = Snapshot(writer => clean.WriteTo(writer, null));
+            Assert.DoesNotContain(Secret, output);
+            return JsonNode.Parse(output)!["fingerprint"]!.ToJsonString();
+        }
+        Assert.Equal(Fingerprint("StorageUnavailable", "first"), Fingerprint("StorageUnavailable", "second"));
+        Assert.NotEqual(Fingerprint("StorageUnavailable", "first"), Fingerprint("OtherCriticalEvent", "first"));
+    }
+
     [Theory]
     [InlineData("password")]
     [InlineData("access_token")]

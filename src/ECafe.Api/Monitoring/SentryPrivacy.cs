@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Security.Cryptography;
+using System.Text;
 using Sentry;
 using Sentry.Extensions.Logging;
 using ECafe.Api.Middlewares;
@@ -38,6 +40,7 @@ public static class SentryPrivacy
             var output = Pick(input, EventFields);
             output["message"] = new JsonObject { ["formatted"] = "ECafe diagnostic event" };
             AddContext(input, output);
+            AddCriticalMessageFingerprint(input, output);
             if (input["exception"]?["values"] is JsonArray exceptions)
             {
                 var values = new JsonArray();
@@ -63,6 +66,17 @@ public static class SentryPrivacy
             return SentryEvent.FromJson(JsonSerializer.SerializeToElement(output));
         }
         catch { return null; }
+    }
+
+    /// <summary>Mexfi mesaj silinse de ferqli kritik event-ler bir issue-ya qarisdirilmir; trace ID qruplasmaya daxil deyil.</summary>
+    private static void AddCriticalMessageFingerprint(JsonObject source, JsonObject target)
+    {
+        if (source["exception"]?["values"] is JsonArray { Count: > 0 } || target["tags"] is not JsonObject tags
+            || tags["category"]?.GetValue<string>() is not { Length: > 0 } category
+            || tags["event"]?.GetValue<string>() is not { Length: > 0 } eventName)
+            return;
+        var digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(category + ":" + eventName)));
+        target["fingerprint"] = new JsonArray("ecafe-critical-v1", digest);
     }
 
     /// <summary>Yalniz serverin typed sessiya reddini Warning qrupuna ayirir; metn, basqa HubException ve inner xetalarla qerar vermir.</summary>
