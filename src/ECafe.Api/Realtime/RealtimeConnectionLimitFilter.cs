@@ -5,6 +5,8 @@ using ECafe.Api.Realtime.Connections.Concrete;
 using ECafe.Domain.Exceptions;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Options;
+using ECafe.Api.Realtime.Sessions;
+using ECafe.Shared.Diagnostics;
 
 namespace ECafe.Api.Realtime;
 
@@ -18,7 +20,7 @@ public sealed class RealtimeConnectionLimitFilter(IRealtimeConnectionLeaseStore 
     public async Task OnConnectedAsync(HubLifetimeContext context, Func<HubLifetimeContext, Task> next)
     {
         if (!int.TryParse(context.Context.UserIdentifier, NumberStyles.None, CultureInfo.InvariantCulture, out var userId) || userId <= 0)
-            throw new HubException(messages.GetMessage(ErrorCode.SessionInvalid));
+            throw new ExpectedSessionInvalidException(messages.GetMessage(ErrorCode.SessionInvalid));
 
         var leaseId = Guid.NewGuid().ToString("N");
         var acquiredAt = clock.GetTimestamp();
@@ -28,7 +30,7 @@ public sealed class RealtimeConnectionLimitFilter(IRealtimeConnectionLeaseStore 
         catch (Exception error)
         {
             logger.LogWarning("Realtime admission unavailable ({ErrorType}).", error.GetType().Name);
-            throw new HubException(messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable));
+            throw new HubException(messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable), SafeDiagnosticException.ForLogging(error));
         }
         if (!acquired) throw new HubException(messages.GetMessage(ErrorCode.RealtimeConnectionLimitExceeded));
 
