@@ -31,13 +31,27 @@ namespace ECafe.Api.Controllers
         }
 
         [HttpPost(ApiRoutes.Auth.Login)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [Consumes(MediaTypeNames.Application.Json)]
         [EnableRateLimiting(RateLimitPolicyNames.AuthLogin)]
         public async Task<IActionResult> Login([FromBody] LoginUserCommand command)
         {
             var auth = await Mediator.Send(command);
-            SetRefreshTokenCookie(auth.RefreshToken);
+            if (!auth.MfaRequired) SetRefreshTokenCookie(auth.RefreshToken);
 
+            return Ok(ToClientAuthResponse(auth));
+        }
+
+        [HttpPost(ApiRoutes.Mfa.Verify)]
+        [Consumes(MediaTypeNames.Application.Json)]
+        [RequestSizeLimit(4096)]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [EnableRateLimiting(RateLimitPolicyNames.AuthLogin)]
+        public async Task<IActionResult> VerifyMfa([FromBody] MfaVerifyRequestDto request,
+            [FromServices] ECafe.Application.Services.Auth.Abstract.IAuthService authService)
+        {
+            var auth = await authService.VerifyMfaAsync(request);
+            SetRefreshTokenCookie(auth.RefreshToken);
             return Ok(ToClientAuthResponse(auth));
         }
 
@@ -120,11 +134,11 @@ namespace ECafe.Api.Controllers
             return NoContent();
         }
 
+        /// <summary>MFA merhelesinde yalniz challenge verir; refresh token hec vaxt web JSON cavabina cixmir.</summary>
         private object ToClientAuthResponse(AuthResponseDto auth)
-            => new
-            {
-                auth.AccessToken
-            };
+            => auth.MfaRequired
+                ? new { mfaRequired = true, auth.ChallengeToken, auth.ExpiresAt }
+                : (object)new { auth.AccessToken };
 
         private string ResolveRefreshToken(string? requestRefreshToken)
         {

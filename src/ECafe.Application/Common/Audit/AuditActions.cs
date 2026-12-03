@@ -2,6 +2,8 @@ namespace ECafe.Application.Common.Audit
 {
     public static class AuditActions
     {
+        public const string MfaEnabled = "MfaEnabled";
+        public const string MfaRecoveryCodesRegenerated = "MfaRecoveryCodesRegenerated";
         public const string RestaurantCreated = "RestaurantCreated";
         public const string RestaurantUpdated = "RestaurantUpdated";
         public const string RestaurantDeactivated = "RestaurantDeactivated";

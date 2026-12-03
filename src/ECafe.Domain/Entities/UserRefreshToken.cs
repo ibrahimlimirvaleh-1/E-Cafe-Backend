@@ -10,6 +10,8 @@ namespace ECafe.Domain.Entities
 
         public string SessionId { get; set; } = null!;
 
+        public bool MfaVerified { get; set; }
+
         public DateTime ExpiresAt { get; set; }
 
         public DateTime? RevokedAt { get; set; }

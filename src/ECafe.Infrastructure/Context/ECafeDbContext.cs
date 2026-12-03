@@ -60,6 +60,7 @@ public partial class ECafeDbContext : DbContext
     public virtual DbSet<Table> Tables { get; set; } = null!;
     public virtual DbSet<TableSession> TableSessions { get; set; } = null!;
     public virtual DbSet<User> Users { get; set; } = null!;
+    public DbSet<UserMfa> UserMfa { get; set; } = null!;
     public virtual DbSet<UserPasswordSetupToken> UserPasswordSetupTokens { get; set; } = null!;
     public virtual DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
     public DbSet<EmailChangeRequest> EmailChangeRequests { get; set; } = null!;

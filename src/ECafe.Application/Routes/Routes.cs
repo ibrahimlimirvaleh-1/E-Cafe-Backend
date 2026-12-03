@@ -2,6 +2,15 @@ namespace ECafe.Application.Routes;
 
 public static class Routes
 {
+    public static class Mfa
+    {
+        public const string Root = Base + "/user/mfa";
+        public const string Verify = Root + "/verify";
+        public const string Status = Root + "/status";
+        public const string Enrollment = Root + "/enrollment";
+        public const string ConfirmEnrollment = Enrollment + "/confirm";
+        public const string RecoveryCodes = Root + "/recovery-codes";
+    }
     public static class Realtime
     {
         public const string UserEvents = "/hubs/user-events";
