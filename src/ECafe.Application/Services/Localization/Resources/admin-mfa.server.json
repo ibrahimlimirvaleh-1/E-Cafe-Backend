@@ -1,0 +1,247 @@
+{
+  "ui.mfa.title": {
+    "az": "İki mərhələli doğrulama",
+    "en": "Two-step verification",
+    "ru": "Двухэтапная проверка"
+  },
+  "ui.mfa.description": {
+    "az": "Admin hesabınızı şifrədən əlavə autentifikator kodu ilə qoruyun.",
+    "en": "Protect your admin account with an authenticator code in addition to your password.",
+    "ru": "Защитите аккаунт администратора кодом из приложения в дополнение к паролю."
+  },
+  "ui.mfa.enabled": {
+    "az": "Aktivdir",
+    "en": "Enabled",
+    "ru": "Включена"
+  },
+  "ui.mfa.notEnabled": {
+    "az": "Aktiv deyil",
+    "en": "Not enabled",
+    "ru": "Не включена"
+  },
+  "ui.mfa.enable": {
+    "az": "MFA-nı aktivləşdir",
+    "en": "Enable MFA",
+    "ru": "Включить MFA"
+  },
+  "ui.mfa.regenerate": {
+    "az": "Recovery kodlarını yenilə",
+    "en": "Replace recovery codes",
+    "ru": "Заменить резервные коды"
+  },
+  "ui.mfa.remaining": {
+    "az": "Qalan recovery kodları: {{count}}",
+    "en": "Recovery codes remaining: {{count}}",
+    "ru": "Осталось резервных кодов: {{count}}"
+  },
+  "ui.mfa.required": {
+    "az": "Bu admin hesabında MFA tələb olunur. Girişdən əvvəl aktivləşdirməni tamamlayın.",
+    "en": "MFA is required for this admin account. Complete setup before signing in again.",
+    "ru": "Для этого аккаунта требуется MFA. Завершите настройку перед следующим входом."
+  },
+  "ui.mfa.loading": {
+    "az": "Təhlükəsizlik məlumatları yoxlanılır…",
+    "en": "Checking security settings…",
+    "ru": "Проверка настроек безопасности…"
+  },
+  "ui.mfa.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить снова"
+  },
+  "ui.mfa.verifyTitle": {
+    "az": "Girişi təsdiqləyin",
+    "en": "Verify your sign-in",
+    "ru": "Подтвердите вход"
+  },
+  "ui.mfa.verifyDescription": {
+    "az": "Autentifikator tətbiqinizdəki kodu və ya birdəfəlik recovery kodunu daxil edin.",
+    "en": "Enter a code from your authenticator app or a single-use recovery code.",
+    "ru": "Введите код из приложения-аутентификатора или одноразовый резервный код."
+  },
+  "ui.mfa.codeMethod": {
+    "az": "Doğrulama üsulu",
+    "en": "Verification method",
+    "ru": "Способ проверки"
+  },
+  "ui.mfa.authenticator": {
+    "az": "Autentifikator",
+    "en": "Authenticator",
+    "ru": "Аутентификатор"
+  },
+  "ui.mfa.recoveryCode": {
+    "az": "Recovery kodu",
+    "en": "Recovery code",
+    "ru": "Резервный код"
+  },
+  "ui.mfa.code": {
+    "az": "6 rəqəmli kod",
+    "en": "6-digit code",
+    "ru": "Код из 6 цифр"
+  },
+  "ui.mfa.verify": {
+    "az": "Təsdiqlə və daxil ol",
+    "en": "Verify and sign in",
+    "ru": "Подтвердить и войти"
+  },
+  "ui.mfa.verifying": {
+    "az": "Yoxlanılır…",
+    "en": "Verifying…",
+    "ru": "Проверка…"
+  },
+  "ui.mfa.backToLogin": {
+    "az": "Girişə qayıt",
+    "en": "Back to sign-in",
+    "ru": "Вернуться ко входу"
+  },
+  "ui.mfa.enrollDescription": {
+    "az": "Cari şifrənizi təsdiqləyin. Sonra autentifikator tətbiqinizi bu hesaba bağlayın.",
+    "en": "Confirm your current password, then connect your authenticator app to this account.",
+    "ru": "Подтвердите текущий пароль, затем подключите приложение-аутентификатор к аккаунту."
+  },
+  "ui.mfa.regenerateDescription": {
+    "az": "Cari şifrənizi və autentifikator tətbiqindəki yeni kodu daxil edin. Girişdə istifadə edilmiş kodu təkrar istifadə etməyin. Əvvəlki recovery kodları etibarsız olacaq.",
+    "en": "Enter your current password and a new authenticator code. Do not reuse the code used to sign in. All previous recovery codes will become invalid.",
+    "ru": "Введите текущий пароль и новый код аутентификатора. Не используйте код, с которым вошли в аккаунт. Все прежние резервные коды станут недействительными."
+  },
+  "ui.mfa.password": {
+    "az": "Cari şifrə",
+    "en": "Current password",
+    "ru": "Текущий пароль"
+  },
+  "ui.mfa.sharedKey": {
+    "az": "Quraşdırma açarı",
+    "en": "Setup key",
+    "ru": "Ключ настройки"
+  },
+  "ui.mfa.scan": {
+    "az": "QR kodu autentifikator tətbiqində skan edin və ya quraşdırma açarını əl ilə əlavə edin.",
+    "en": "Scan the QR code in your authenticator app or add the setup key manually.",
+    "ru": "Отсканируйте QR-код в приложении-аутентификаторе или добавьте ключ вручную."
+  },
+  "ui.mfa.qrLabel": {
+    "az": "Autentifikator üçün quraşdırma QR kodu",
+    "en": "Authenticator setup QR code",
+    "ru": "QR-код настройки аутентификатора"
+  },
+  "ui.mfa.sessionWarning": {
+    "az": "Uğurlu dəyişiklik bütün əvvəlki sessiyaları bağlayacaq. MFA ilə yenidən giriş tələb olunacaq.",
+    "en": "A successful change will end all existing sessions. You will need to sign in again with MFA.",
+    "ru": "Успешное изменение завершит все текущие сеансы. Потребуется повторный вход с MFA."
+  },
+  "ui.mfa.confirmEnable": {
+    "az": "Aktivləşdirməni təsdiqlə",
+    "en": "Confirm activation",
+    "ru": "Подтвердить включение"
+  },
+  "ui.mfa.continue": {
+    "az": "Davam et",
+    "en": "Continue",
+    "ru": "Продолжить"
+  },
+  "ui.mfa.recoveryTitle": {
+    "az": "Recovery kodlarını saxlayın",
+    "en": "Save your recovery codes",
+    "ru": "Сохраните резервные коды"
+  },
+  "ui.mfa.recoveryDescription": {
+    "az": "Bu kodlar yalnız bir dəfə göstərilir. Hər kod bir giriş üçündür. Onları təhlükəsiz yerdə saxlayın və heç kimlə paylaşmayın.",
+    "en": "These codes are shown only once. Each code works for one sign-in. Keep them somewhere safe and do not share them.",
+    "ru": "Эти коды показываются только один раз. Каждый код действует для одного входа. Храните их в безопасном месте и никому не передавайте."
+  },
+  "ui.mfa.download": {
+    "az": "Kodları yüklə",
+    "en": "Download codes",
+    "ru": "Скачать коды"
+  },
+  "ui.mfa.saved": {
+    "az": "Recovery kodlarını təhlükəsiz yerdə saxladım.",
+    "en": "I have saved my recovery codes somewhere safe.",
+    "ru": "Я сохранил резервные коды в безопасном месте."
+  },
+  "ui.mfa.updated": {
+    "az": "MFA təhlükəsizliyi yeniləndi. Hesabınıza yenidən daxil olun.",
+    "en": "MFA security updated. Please sign in again.",
+    "ru": "Настройки MFA обновлены. Войдите в аккаунт снова."
+  },
+  "ui.mfa.invalidCode": {
+    "az": "Kod yanlışdır, vaxtı bitib və ya artıq istifadə edilib. Yeni kod daxil edin.",
+    "en": "The code is incorrect, expired or already used. Enter a new code.",
+    "ru": "Код неверный, просрочен или уже использован. Введите новый код."
+  },
+  "ui.mfa.expired": {
+    "az": "Bu giriş sorğusunun vaxtı bitib və ya etibarsızdır. Girişə yenidən başlayın.",
+    "en": "This sign-in challenge has expired or is invalid. Start signing in again.",
+    "ru": "Запрос на вход просрочен или недействителен. Начните вход заново."
+  },
+  "ui.mfa.enrollmentExpired": {
+    "az": "Quraşdırma açarının vaxtı bitib. Ekranı bağlayıb aktivləşdirməyə yenidən başlayın.",
+    "en": "The setup key has expired. Close this screen and start setup again.",
+    "ru": "Срок действия ключа истёк. Закройте это окно и начните настройку заново."
+  },
+  "ui.mfa.enrollmentRequired": {
+    "az": "Bu admin hesabında MFA quraşdırılması tələb olunur. Quraşdırmanı tamamlamaq üçün platforma administratoru ilə əlaqə saxlayın.",
+    "en": "This admin account needs MFA setup. Contact your platform administrator to complete enrollment.",
+    "ru": "Для этого аккаунта нужна настройка MFA. Обратитесь к администратору платформы для её завершения."
+  },
+  "ui.mfa.alreadyEnabled": {
+    "az": "MFA artıq aktivdir. Bu ekranı bağlayıb təhlükəsizlik məlumatlarını yenidən yoxlayın.",
+    "en": "MFA is already enabled. Close this screen and check your security settings again.",
+    "ru": "MFA уже включена. Закройте это окно и проверьте настройки безопасности снова."
+  },
+  "ui.mfa.invalidPassword": {
+    "az": "Cari şifrə yanlışdır.",
+    "en": "Your current password is incorrect.",
+    "ru": "Текущий пароль неверен."
+  },
+  "ui.mfa.rateLimited": {
+    "az": "Çox sayda cəhd edildi. Bir qədər gözləyib yenidən cəhd edin.",
+    "en": "Too many attempts. Please wait before trying again.",
+    "ru": "Слишком много попыток. Подождите перед повторной попыткой."
+  },
+  "ui.mfa.sessionExpired": {
+    "az": "Sessiya dəyişib və ya başa çatıb. Girişə yenidən başlayın.",
+    "en": "The session has changed or ended. Please sign in again.",
+    "ru": "Сеанс изменился или завершён. Войдите снова."
+  },
+  "ui.mfa.denied": {
+    "az": "Bu əməliyyat üçün admin icazəsi yoxdur.",
+    "en": "Administrator access is required for this operation.",
+    "ru": "Для этой операции нужны права администратора."
+  },
+  "ui.mfa.failed": {
+    "az": "Əməliyyat tamamlanmadı. Bağlantını yoxlayıb yenidən cəhd edin.",
+    "en": "The operation could not be completed. Check your connection and try again.",
+    "ru": "Не удалось завершить операцию. Проверьте соединение и попробуйте снова."
+  },
+  "api.error.MfaEnrollmentRequired": {
+    "az": "Admin üçün Authenticator quraşdırılması tələb olunur. Platforma məsulu ilə əlaqə saxlayın.",
+    "en": "Admin authenticator setup is required. Contact the platform operator.",
+    "ru": "Для администратора требуется настройка аутентификатора. Обратитесь к администратору платформы."
+  },
+  "api.error.MfaInvalidCode": {
+    "az": "Authenticator və ya bərpa kodu yanlışdır, vaxtı bitib və ya artıq istifadə edilib.",
+    "en": "The authenticator or recovery code is invalid or already used.",
+    "ru": "Код аутентификатора или резервный код неверен, просрочен или уже использован."
+  },
+  "api.error.MfaChallengeInvalid": {
+    "az": "Təsdiq sorğusu etibarsızdır və ya vaxtı bitib. Girişə yenidən başlayın.",
+    "en": "The verification request is invalid or expired. Sign in again.",
+    "ru": "Запрос подтверждения недействителен или просрочен. Войдите заново."
+  },
+  "api.error.MfaAlreadyEnabled": {
+    "az": "İki mərhələli doğrulama artıq aktivdir.",
+    "en": "Two-factor authentication is already enabled.",
+    "ru": "Двухэтапная проверка уже включена."
+  },
+  "email.mfa.changedSubject": {
+    "az": "ECafe: hesabın təhlükəsizlik ayarları dəyişdi",
+    "en": "ECafe account security update",
+    "ru": "ECafe: изменены настройки безопасности"
+  },
+  "email.mfa.changedBody": {
+    "az": "İki mərhələli doğrulama ayarlarınız dəyişdirildi. Əvvəlki bütün sessiyalar bağlandı. Bu əməliyyatı siz etməmisinizsə, platforma məsulu ilə əlaqə saxlayın.",
+    "en": "Two-factor authentication settings changed. All previous sessions were closed. If this was not you, contact the platform operator.",
+    "ru": "Настройки двухэтапной проверки изменены. Все прежние сеансы завершены. Если это были не вы, обратитесь к администратору платформы."
+  }
+}

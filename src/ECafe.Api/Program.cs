@@ -340,6 +340,7 @@ app.UseRouting();
 app.UseCors("EcafeCors");
 app.UseAuthentication();
 app.UseMiddleware<ActiveUserMiddleware>();
+app.UseMiddleware<AdminMfaMiddleware>();
 app.UseRateLimiter();
 app.UseAuthorization();
 

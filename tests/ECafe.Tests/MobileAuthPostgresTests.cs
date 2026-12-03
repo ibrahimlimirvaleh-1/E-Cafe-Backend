@@ -311,7 +311,7 @@ public sealed partial class MobileAuthPostgresTests
         return new(accessor, mapper, configuration, new UserRepository(db), new UserRefreshTokenRepository(db), jwt,
             Mock.Of<IMinioService>(), Mock.Of<IFileRepository>(), Mock.Of<ILoginAttemptService>(),
             Mock.Of<IEmailOutboxService>(), Mock.Of<ICriticalEventReporter>(), new Transactions(db),
-            cache ?? Mock.Of<IUserSessionStateCache>());
+            cache ?? Mock.Of<IUserSessionStateCache>(), Mock.Of<IMfaService>());
     }
 
     /// <summary>Saxta refresh tokeni istehsaldakı SHA-256 formatında saxlayır; açıq token DB-yə yazılmır.</summary>

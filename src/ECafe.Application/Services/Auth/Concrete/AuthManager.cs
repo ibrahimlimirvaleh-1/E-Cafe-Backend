@@ -34,6 +34,7 @@ namespace ECafe.Application.Services.Auth.Concrete
         private readonly ICriticalEventReporter _criticalEventReporter;
         private readonly IApplicationDbTransactionFactory _transactionFactory;
         private readonly IUserSessionStateCache _userSessionStateCache;
+        private readonly IMfaService _mfaService;
         public AuthManager(IHttpContextAccessor httpContextAccessor,
                            IMapper mapper,
                            IConfiguration configuration,
@@ -46,7 +47,8 @@ namespace ECafe.Application.Services.Auth.Concrete
                            IEmailOutboxService emailOutboxService,
                            ICriticalEventReporter criticalEventReporter,
                            IApplicationDbTransactionFactory transactionFactory,
-                           IUserSessionStateCache userSessionStateCache)
+                           IUserSessionStateCache userSessionStateCache,
+                           IMfaService mfaService)
                            : base(httpContextAccessor, mapper, configuration)
         {
             _userRepository = userRepository;
@@ -59,6 +61,7 @@ namespace ECafe.Application.Services.Auth.Concrete
             _criticalEventReporter = criticalEventReporter;
             _transactionFactory = transactionFactory;
             _userSessionStateCache = userSessionStateCache;
+            _mfaService = mfaService;
         }
 
         public async Task<AuthResponseDto> LoginAsync(LoginRequestDto request)
@@ -117,6 +120,15 @@ namespace ECafe.Application.Services.Auth.Concrete
                 throw new UnauthorizedException(ErrorCode.StaffProfileInactive);
             }
 
+            var challenge = await _mfaService.BeginLoginAsync(user);
+            if (challenge != null)
+            {
+                await transaction.CommitAsync();
+                return new AuthResponseDto
+                {
+                    MfaRequired = true, ChallengeToken = challenge.ChallengeToken, ExpiresAt = challenge.ExpiresAt
+                };
+            }
             await _loginAttemptService.RecordSuccessAsync(user, normalizedEmail);
             var response = await CreateAndStoreTokenResponseAsync(user);
             await transaction.CommitAsync();
@@ -153,6 +165,33 @@ namespace ECafe.Application.Services.Auth.Concrete
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        /// <summary>Parol merhelesinin challenge-ini eyni user kilidi altinda bir defe isledir; MFA-dan evvel token vermir.</summary>
+        public async Task<AuthResponseDto> VerifyMfaAsync(MfaVerifyRequestDto request)
+        {
+            if (request == null || request.Code is not { Length: > 0 and <= 64 })
+                throw new BusinessRuleException(ErrorCode.MfaInvalidCode);
+            var userId = await _mfaService.FindChallengeUserAsync(request.ChallengeToken);
+            if (!userId.HasValue) throw new BusinessRuleException(ErrorCode.MfaChallengeInvalid);
+            await using var transaction = await _transactionFactory.BeginTransactionAsync();
+            await _refreshTokenRepository.AcquireUserLockAsync(userId.Value);
+            var user = await _userRepository.GetByIdWithAuthDetailsTrackedAsync(userId.Value);
+            if (user == null || !user.IsActive || user.IsDeleted)
+                throw new UnauthorizedException(ErrorCode.SessionInvalid);
+            UserProfileAccessPolicy.EnsureHasRequiredStaffProfile(user);
+            await _loginAttemptService.EnsureNotLockedOutAsync(user.Email);
+            if (!await _mfaService.VerifyLoginAsync(user, request))
+            {
+                await _loginAttemptService.RecordFailureAsync(user, user.Email, nameof(ErrorCode.MfaInvalidCode));
+                await _userRepository.SaveChangesAsync();
+                await transaction.CommitAsync();
+                throw new BusinessRuleException(ErrorCode.MfaInvalidCode);
+            }
+            await _loginAttemptService.RecordSuccessAsync(user, user.Email);
+            var response = await CreateAndStoreTokenResponseAsync(user, mfaVerified: true);
+            await transaction.CommitAsync();
+            return response;
         }
 
         /// <summary>Tokeni istifadəçi kilidi altında təzədən oxuyub rotasiya edir; təkrar istifadənin sessiya ləğvini ayrıca commit edir.</summary>
@@ -193,6 +232,8 @@ namespace ECafe.Application.Services.Auth.Concrete
                 throw new ForbiddenException("User account is inactive.");
 
             UserProfileAccessPolicy.EnsureHasRequiredStaffProfile(storedToken.User);
+            if (!storedToken.MfaVerified && await _mfaService.RequiresMfaAsync(storedToken.User))
+                throw new UnauthorizedException(ErrorCode.SessionInvalid);
             var response = await RotateRefreshTokenAsync(storedToken);
             await transaction.CommitAsync();
             return response;
@@ -277,7 +318,8 @@ namespace ECafe.Application.Services.Auth.Concrete
             return file;
         }
 
-        private async Task<AuthResponseDto> CreateAndStoreTokenResponseAsync(Domain.Entities.User user)
+        /// <summary>Yalniz tamamlanmis girisden sonra cihaz sessiyasi yaradir; MFA tesdiqini DB token ailese baglayir.</summary>
+        private async Task<AuthResponseDto> CreateAndStoreTokenResponseAsync(Domain.Entities.User user, bool mfaVerified = false)
         {
             string? fileUrl = null;
 
@@ -285,7 +327,7 @@ namespace ECafe.Application.Services.Auth.Concrete
                 fileUrl = await _minioService.GenerateFileUrl(user.File.Token);
 
             var sessionId = CreateSessionId();
-            var refreshToken = await AddRefreshTokenAsync(user, sessionId);
+            var refreshToken = await AddRefreshTokenAsync(user, sessionId, mfaVerified);
 
             await _refreshTokenRepository.SaveChangesAsync();
 
@@ -296,7 +338,7 @@ namespace ECafe.Application.Services.Auth.Concrete
             });
         }
 
-        /// <summary>Cari sessiyanı qoruyaraq refresh tokeni rotasiya edir; bazaya ortaq helper-in əvvəlki formatdakı hash-i yazılır.</summary>
+        /// <summary>Cari sessiya ve MFA tesdiqini qoruyaraq refresh tokeni rotasiya edir; bazaya yalniz yeni hash yazilir.</summary>
         private async Task<AuthResponseDto> RotateRefreshTokenAsync(Domain.Entities.UserRefreshToken storedToken)
         {
             string? fileUrl = null;
@@ -314,7 +356,7 @@ namespace ECafe.Application.Services.Auth.Concrete
             storedToken.RevokedByIp = GetRequestIp();
             storedToken.ReplacedByTokenHash = refreshTokenHash;
 
-            await AddRefreshTokenAsync(storedToken.User, refreshTokenHash, sessionId);
+            await AddRefreshTokenAsync(storedToken.User, refreshTokenHash, sessionId, storedToken.MfaVerified);
             await _refreshTokenRepository.SaveChangesAsync();
 
             return Mapper.Map<AuthResponseDto>(new AuthTokenMapData
@@ -324,19 +366,20 @@ namespace ECafe.Application.Services.Auth.Concrete
             });
         }
 
-        /// <summary>Yeni refresh token yaradır və yalnız hash-ini verilmiş sessiyaya bağlayır; açıq token yalnız cavab üçün qaytarılır.</summary>
-        private async Task<string> AddRefreshTokenAsync(Domain.Entities.User user, string sessionId)
+        /// <summary>Yeni refresh tokenin hash-ini ve serverde tamamlanmis MFA tesdiqini cihaz sessiyasina baglayir.</summary>
+        private async Task<string> AddRefreshTokenAsync(Domain.Entities.User user, string sessionId, bool mfaVerified)
         {
             var refreshToken = _jwtService.GenerateRefreshToken();
-            await AddRefreshTokenAsync(user, AuthenticationTokenHelper.HashToken(refreshToken), sessionId);
+            await AddRefreshTokenAsync(user, AuthenticationTokenHelper.HashToken(refreshToken), sessionId, mfaVerified);
             return refreshToken;
         }
 
-        /// <summary>Hazır refresh token hash-ini cihaz sessiyasına bağlayır; müddət və IP-ni qoruyub Brave məlumatlı brauzer metadatasını saxlayır.</summary>
+        /// <summary>Hazir hash-i ve MFA tesdiqini eyni sessiya ailesine yazir; muddet, IP ve Brave metadatasini saxlayir.</summary>
         private async Task AddRefreshTokenAsync(
             Domain.Entities.User user,
             string refreshTokenHash,
-            string sessionId)
+            string sessionId,
+            bool mfaVerified)
         {
             var refreshToken = Mapper.Map<Domain.Entities.UserRefreshToken>(new RefreshTokenMapData
             {
@@ -348,6 +391,7 @@ namespace ECafe.Application.Services.Auth.Concrete
                 UserAgent = SessionDeviceMetadata.Capture(HttpContextAccessor.HttpContext?.Request)
             });
 
+            refreshToken.MfaVerified = mfaVerified;
             await _refreshTokenRepository.Add(refreshToken);
         }
 
