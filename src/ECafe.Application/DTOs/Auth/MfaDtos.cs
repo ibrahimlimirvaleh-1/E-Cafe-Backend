@@ -1,6 +1,7 @@
 namespace ECafe.Application.DTOs.Auth;
 
-public sealed record MfaStatusDto(bool Enabled, bool Required, int RecoveryCodesRemaining);
+public sealed record MfaStatusDto(bool Enabled, bool Required, int RecoveryCodesRemaining,
+    bool CanReplaceAuthenticator = false, DateTime? RecoveryAuthorizationExpiresAt = null);
 public sealed record MfaChallengeDto(string ChallengeToken, DateTime ExpiresAt);
 public sealed record MfaEnrollmentDto(string SharedKey, string AuthenticatorUri, DateTime ExpiresAt);
 public sealed record MfaRecoveryCodesDto(IReadOnlyList<string> RecoveryCodes);

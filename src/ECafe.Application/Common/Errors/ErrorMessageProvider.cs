@@ -14,6 +14,7 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
         [ErrorCode.MfaInvalidCode] = "The authenticator or recovery code is invalid or already used.",
         [ErrorCode.MfaChallengeInvalid] = "The verification request is invalid or expired. Sign in again.",
         [ErrorCode.MfaAlreadyEnabled] = "Two-factor authentication is already enabled.",
+        [ErrorCode.MfaRecoveryAuthorizationInvalid] = "Sign in again using an unused recovery code to replace your authenticator.",
         [ErrorCode.RealtimeConnectionLimitExceeded] = "Bu hesab üçün canlı bağlantı limiti dolub. Digər tabı və ya cihazı bağlayıb yenidən cəhd edin.",
         [ErrorCode.RealtimeTemporarilyUnavailable] = "Canlı bağlantı müvəqqəti əlçatan deyil. Bir qədər sonra yenidən cəhd edin.",
         [ErrorCode.DashboardFilterInvalid] = "Dashboard filtri düzgün deyil. Tarix aralığı 1–92 gün, ödəniş rejimi real və ya test olmalıdır.",

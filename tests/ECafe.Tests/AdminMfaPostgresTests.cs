@@ -40,12 +40,15 @@ public sealed partial class MobileAuthPostgresTests
         await using var fixture = await Database.CreateAsync();
         await using var db = fixture.Context();
         var migrations = db.GetService<IMigrationsAssembly>();
-        var migration = migrations.CreateMigration(migrations.Migrations.Single(x => x.Key.EndsWith("_AdminMfa", StringComparison.Ordinal)).Value,
-            db.Database.ProviderName!);
+        var changes = migrations.Migrations.Where(x => x.Key.EndsWith("_AdminMfa", StringComparison.Ordinal)
+            || x.Key.EndsWith("_MfaAuthenticatorRecovery", StringComparison.Ordinal)).OrderBy(x => x.Key)
+            .Select(x => migrations.CreateMigration(x.Value, db.Database.ProviderName!)).ToArray();
         var sql = db.GetService<IMigrationsSqlGenerator>();
         // Yalniz bu GUID-li yeni test bazasinda MFA migration-inin Down/Up emrlerini yoxlayir.
-        foreach (var command in sql.Generate(migration.DownOperations)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
-        foreach (var command in sql.Generate(migration.UpOperations)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var migration in changes.Reverse())
+            foreach (var command in sql.Generate(migration.DownOperations)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var migration in changes)
+            foreach (var command in sql.Generate(migration.UpOperations)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         Assert.Equal(2, await db.UserRefreshTokens.CountAsync());
         Assert.All(await db.UserRefreshTokens.ToListAsync(), token => Assert.False(token.MfaVerified));
         Assert.Empty(await db.UserMfa.ToListAsync());
@@ -171,19 +174,20 @@ public sealed partial class MobileAuthPostgresTests
     }
 
     /// <summary>Real repository, transaction ve user kilidini saxlayir; yalniz xarici xidmetler sintetikdir.</summary>
-    private static (AuthManager Auth, MfaManager Mfa) MfaServices(ECafeDbContext db, TimeProvider clock, IEmailOutboxService? email = null)
+    private static (AuthManager Auth, MfaManager Mfa) MfaServices(ECafeDbContext db, TimeProvider clock,
+        IEmailOutboxService? email = null, string? session = null, IUserSessionStateCache? sessionCache = null)
     {
         var http = new Mock<IHttpContextAccessor>();
         http.SetupGet(x => x.HttpContext).Returns(new DefaultHttpContext
-            { User = AdminMfaTests.Harness.Principal(Session) });
+            { User = AdminMfaTests.Harness.Principal(session ?? Session) });
         var users = new UserRepository(db);
         var tokens = new UserRefreshTokenRepository(db);
         var transactions = new Transactions(db);
         var attempts = Mock.Of<ILoginAttemptService>();
-        var sessions = Mock.Of<IUserSessionStateCache>();
+        var sessions = sessionCache ?? Mock.Of<IUserSessionStateCache>();
         var outbox = email ?? Mock.Of<IEmailOutboxService>();
-        var mfa = new MfaManager(new BaseRepository<UserMfa>(db), users, tokens, transactions, attempts, sessions,
-            http.Object, Options.Create(new MfaOptions()), clock, new MfaCredentialService(MfaTestProtection),
+        var mfa = new MfaManager(new BaseRepository<UserMfa>(db), tokens, transactions, attempts, sessions,
+            new MfaSessionGuard(users, tokens, http.Object, clock), Options.Create(new MfaOptions()), clock, new MfaCredentialService(MfaTestProtection),
             new MfaSecurityNotifier(new BaseRepository<Domain.Entities.AuditLog>(db), outbox,
                 new ECafe.Application.Services.Localization.TranslationBootstrap()));
         var mapper = new MapperConfiguration(c => c.AddProfile<AuthProfile>(), NullLoggerFactory.Instance).CreateMapper();
