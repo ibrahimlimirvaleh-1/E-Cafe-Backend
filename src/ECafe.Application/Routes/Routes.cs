@@ -10,6 +10,8 @@ public static class Routes
         public const string Enrollment = Root + "/enrollment";
         public const string ConfirmEnrollment = Enrollment + "/confirm";
         public const string RecoveryCodes = Root + "/recovery-codes";
+        public const string Replacement = Root + "/replacement";
+        public const string ConfirmReplacement = Replacement + "/confirm";
     }
     public static class Realtime
     {

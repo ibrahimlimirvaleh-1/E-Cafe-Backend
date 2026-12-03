@@ -4,6 +4,7 @@ namespace ECafe.Application.Common.Audit
     {
         public const string MfaEnabled = "MfaEnabled";
         public const string MfaRecoveryCodesRegenerated = "MfaRecoveryCodesRegenerated";
+        public const string MfaAuthenticatorReplaced = "MfaAuthenticatorReplaced";
         public const string RestaurantCreated = "RestaurantCreated";
         public const string RestaurantUpdated = "RestaurantUpdated";
         public const string RestaurantDeactivated = "RestaurantDeactivated";

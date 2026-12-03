@@ -58,6 +58,7 @@ public enum ErrorCode
     MfaInvalidCode = 1145,
     MfaChallengeInvalid = 1146,
     MfaAlreadyEnabled = 1147,
+    MfaRecoveryAuthorizationInvalid = 1148,
     AnnouncementNotFound = 5200,
     AnnouncementInvalid = 5201,
     AnnouncementChanged = 5202,

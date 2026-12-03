@@ -35,4 +35,16 @@ public sealed class MfaController(IMfaService service) : BaseController
     [EnableRateLimiting(RateLimitPolicyNames.AuthLogin)]
     public async Task<IActionResult> RegenerateRecoveryCodes([FromBody] MfaRecoveryCodesRequestDto request, CancellationToken cancellationToken)
         => Ok(await service.RegenerateRecoveryCodesAsync(request, cancellationToken));
+
+    [HttpPost(ApiRoutes.Mfa.Replacement)]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [EnableRateLimiting(RateLimitPolicyNames.AuthLogin)]
+    public async Task<IActionResult> BeginReplacement([FromBody] MfaEnrollmentRequestDto request, CancellationToken cancellationToken)
+        => Ok(await service.BeginReplacementAsync(request, cancellationToken));
+
+    [HttpPost(ApiRoutes.Mfa.ConfirmReplacement)]
+    [Consumes(MediaTypeNames.Application.Json)]
+    [EnableRateLimiting(RateLimitPolicyNames.AuthLogin)]
+    public async Task<IActionResult> ConfirmReplacement([FromBody] MfaCodeRequestDto request, CancellationToken cancellationToken)
+        => Ok(await service.ConfirmReplacementAsync(request, cancellationToken));
 }

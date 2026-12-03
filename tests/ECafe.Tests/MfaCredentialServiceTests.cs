@@ -1,12 +1,16 @@
 using ECafe.Application;
 using ECafe.Application.Common.Audit;
+using ECafe.Application.DTOs.Auth;
 using ECafe.Application.Repository;
+using ECafe.Application.Repositories.User;
+using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Services;
 using ECafe.Application.Services.Auth.Abstract;
 using ECafe.Application.Services.Auth.Concrete;
 using ECafe.Application.Services.Localization;
 using ECafe.Domain.Entities;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using OtpNet;
@@ -43,17 +47,17 @@ public sealed class MfaCredentialServiceTests
         var credential = new UserMfa();
         var enrollment = service.CreateEnrollment(credential, "admin@example.test", "device", 7, Now);
         var pending = credential.PendingProtectedSecret;
-        Assert.False(service.TryConfirmEnrollment(credential, "invalid", Now));
+        Assert.False(service.TryActivatePendingSecret(credential, "invalid", Now));
         Assert.Equal(pending, credential.PendingProtectedSecret);
         Assert.Null(credential.EnabledAt);
         var code = Code(enrollment.SharedKey);
-        Assert.True(service.TryConfirmEnrollment(credential, code, Now));
+        Assert.True(service.TryActivatePendingSecret(credential, code, Now));
         Assert.Equal(pending, credential.ProtectedSecret);
         Assert.Null(credential.PendingProtectedSecret);
         Assert.Null(credential.PendingExpiresAt);
         Assert.Null(credential.PendingSessionId);
         Assert.Equal(Now, credential.EnabledAt);
-        Assert.False(service.TryUseLoginCode(credential, code, Now));
+        Assert.Equal(MfaVerificationKind.Invalid, service.VerifyLoginCode(credential, code, Now));
     }
 
     [Fact]
@@ -64,9 +68,9 @@ public sealed class MfaCredentialServiceTests
         Assert.Equal(10, service.CountRecoveryCodes(credential));
         Assert.False(service.TryUseAuthenticatorCode(credential, recovery, Now));
         Assert.Equal(10, service.CountRecoveryCodes(credential));
-        Assert.True(service.TryUseLoginCode(credential, recovery.ToLowerInvariant(), Now));
+        Assert.Equal(MfaVerificationKind.Recovery, service.VerifyLoginCode(credential, recovery.ToLowerInvariant(), Now));
         Assert.Equal(9, service.CountRecoveryCodes(credential));
-        Assert.False(service.TryUseLoginCode(credential, recovery, Now));
+        Assert.Equal(MfaVerificationKind.Invalid, service.VerifyLoginCode(credential, recovery, Now));
         Assert.Equal(9, service.CountRecoveryCodes(credential));
     }
 
@@ -76,7 +80,7 @@ public sealed class MfaCredentialServiceTests
         var service = new MfaCredentialService(new EphemeralDataProtectionProvider());
         var credential = new UserMfa();
         var recovery = service.ReplaceRecoveryCodes(credential)[0];
-        Assert.False(service.TryUseLoginCode(credential, recovery, Now));
+        Assert.Equal(MfaVerificationKind.Invalid, service.VerifyLoginCode(credential, recovery, Now));
         Assert.Equal(10, service.CountRecoveryCodes(credential));
     }
 
@@ -89,8 +93,8 @@ public sealed class MfaCredentialServiceTests
         Assert.Equal(10, replacements.Distinct().Count());
         Assert.DoesNotContain(MfaSecrets.Hash(old), credential.RecoveryCodeHashes);
         Assert.All(replacements, code => Assert.DoesNotContain(code, credential.RecoveryCodeHashes));
-        Assert.False(service.TryUseLoginCode(credential, old, Now));
-        Assert.True(service.TryUseLoginCode(credential, replacements[0], Now));
+        Assert.Equal(MfaVerificationKind.Invalid, service.VerifyLoginCode(credential, old, Now));
+        Assert.Equal(MfaVerificationKind.Recovery, service.VerifyLoginCode(credential, replacements[0], Now));
     }
 
     [Theory]
@@ -105,7 +109,7 @@ public sealed class MfaCredentialServiceTests
         service.ReplaceRecoveryCodes(credential);
         var hashes = credential.RecoveryCodeHashes;
         var step = credential.LastUsedStep;
-        Assert.False(service.TryUseLoginCode(credential, code!, Now));
+        Assert.Equal(MfaVerificationKind.Invalid, service.VerifyLoginCode(credential, code!, Now));
         Assert.Equal(hashes, credential.RecoveryCodeHashes);
         Assert.Equal(step, credential.LastUsedStep);
     }
@@ -127,22 +131,28 @@ public sealed class MfaCredentialServiceTests
     }
 
     [Fact]
-    public void ApplicationRegistersBothExtractedResponsibilitiesAsScopedServices()
+    public void ApplicationRegistersMfaResponsibilitiesAsScopedServices()
     {
         var services = new ServiceCollection();
         services.AddApplication();
         services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
         services.AddSingleton(Mock.Of<IBaseRepository<AuditLog>>());
         services.AddSingleton(Mock.Of<IEmailOutboxService>());
+        services.AddSingleton(Mock.Of<IUserRepository>());
+        services.AddSingleton(Mock.Of<IUserRefreshTokenRepository>());
+        services.AddSingleton(Mock.Of<IHttpContextAccessor>());
         using var provider = services.BuildServiceProvider();
         using var first = provider.CreateScope();
         using var second = provider.CreateScope();
         Assert.IsType<MfaCredentialService>(first.ServiceProvider.GetRequiredService<IMfaCredentialService>());
         Assert.IsType<MfaSecurityNotifier>(first.ServiceProvider.GetRequiredService<IMfaSecurityNotifier>());
+        Assert.IsType<MfaSessionGuard>(first.ServiceProvider.GetRequiredService<IMfaSessionGuard>());
         Assert.Same(first.ServiceProvider.GetRequiredService<IMfaCredentialService>(), first.ServiceProvider.GetRequiredService<IMfaCredentialService>());
         Assert.Same(first.ServiceProvider.GetRequiredService<IMfaSecurityNotifier>(), first.ServiceProvider.GetRequiredService<IMfaSecurityNotifier>());
         Assert.NotSame(first.ServiceProvider.GetRequiredService<IMfaCredentialService>(), second.ServiceProvider.GetRequiredService<IMfaCredentialService>());
         Assert.NotSame(first.ServiceProvider.GetRequiredService<IMfaSecurityNotifier>(), second.ServiceProvider.GetRequiredService<IMfaSecurityNotifier>());
+        Assert.Same(first.ServiceProvider.GetRequiredService<IMfaSessionGuard>(), first.ServiceProvider.GetRequiredService<IMfaSessionGuard>());
+        Assert.NotSame(first.ServiceProvider.GetRequiredService<IMfaSessionGuard>(), second.ServiceProvider.GetRequiredService<IMfaSessionGuard>());
     }
 
     /// <summary>Birdefelik kodun tekrar yoxlanmasi ucun yalniz sintetik sifreli MFA qeydini hazirlayir.</summary>

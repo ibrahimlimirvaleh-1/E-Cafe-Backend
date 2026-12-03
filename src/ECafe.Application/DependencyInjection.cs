@@ -91,6 +91,7 @@ namespace ECafe.Application
             services.AddScoped<IAuditOutboxProcessor>(provider => provider.GetRequiredService<AuditLogManager>());
             services.AddScoped<IAuthService, AuthManager>();
             services.AddScoped<IMfaService, MfaManager>();
+            services.AddScoped<IMfaSessionGuard, MfaSessionGuard>();
             services.AddScoped<IMfaCredentialService, MfaCredentialService>();
             services.AddScoped<IMfaSecurityNotifier, MfaSecurityNotifier>();
             services.AddOptions<MfaOptions>().Configure<IConfiguration>((options, configuration) =>

@@ -15,6 +15,8 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.Id).HasColumnName("id");
             builder.Property(e => e.UserId).HasColumnName("user_id");
             builder.Property(e => e.MfaVerified).HasDefaultValue(false).HasColumnName("mfa_verified");
+            builder.Property(e => e.MfaRecoveryAuthorizationExpiresAt).HasColumnName("mfa_recovery_authorization_expires_at");
+            builder.Property(e => e.MfaRecoveryAuthorizationUsedAt).HasColumnName("mfa_recovery_authorization_used_at");
             builder.Property(e => e.TokenHash)
                 .HasMaxLength(64)
                 .HasColumnName("token_hash");

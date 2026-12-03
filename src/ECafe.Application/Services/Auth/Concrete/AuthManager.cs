@@ -181,7 +181,8 @@ namespace ECafe.Application.Services.Auth.Concrete
                 throw new UnauthorizedException(ErrorCode.SessionInvalid);
             UserProfileAccessPolicy.EnsureHasRequiredStaffProfile(user);
             await _loginAttemptService.EnsureNotLockedOutAsync(user.Email);
-            if (!await _mfaService.VerifyLoginAsync(user, request))
+            var verification = await _mfaService.VerifyLoginAsync(user, request);
+            if (!verification.IsValid)
             {
                 await _loginAttemptService.RecordFailureAsync(user, user.Email, nameof(ErrorCode.MfaInvalidCode));
                 await _userRepository.SaveChangesAsync();
@@ -189,7 +190,8 @@ namespace ECafe.Application.Services.Auth.Concrete
                 throw new BusinessRuleException(ErrorCode.MfaInvalidCode);
             }
             await _loginAttemptService.RecordSuccessAsync(user, user.Email);
-            var response = await CreateAndStoreTokenResponseAsync(user, mfaVerified: true);
+            var response = await CreateAndStoreTokenResponseAsync(user, mfaVerified: true,
+                verification.RecoveryAuthorizationExpiresAt);
             await transaction.CommitAsync();
             return response;
         }
@@ -318,8 +320,9 @@ namespace ECafe.Application.Services.Auth.Concrete
             return file;
         }
 
-        /// <summary>Yalniz tamamlanmis girisden sonra cihaz sessiyasi yaradir; MFA tesdiqini DB token ailese baglayir.</summary>
-        private async Task<AuthResponseDto> CreateAndStoreTokenResponseAsync(Domain.Entities.User user, bool mfaVerified = false)
+        /// <summary>Tamamlanmis giris ucun sessiya yaradir; berpa icazesini yalniz serverin MFA neticesinden alir.</summary>
+        private async Task<AuthResponseDto> CreateAndStoreTokenResponseAsync(Domain.Entities.User user, bool mfaVerified = false,
+            DateTime? recoveryAuthorizationExpiresAt = null)
         {
             string? fileUrl = null;
 
@@ -327,7 +330,7 @@ namespace ECafe.Application.Services.Auth.Concrete
                 fileUrl = await _minioService.GenerateFileUrl(user.File.Token);
 
             var sessionId = CreateSessionId();
-            var refreshToken = await AddRefreshTokenAsync(user, sessionId, mfaVerified);
+            var refreshToken = await AddRefreshTokenAsync(user, sessionId, mfaVerified, recoveryAuthorizationExpiresAt);
 
             await _refreshTokenRepository.SaveChangesAsync();
 
@@ -338,7 +341,7 @@ namespace ECafe.Application.Services.Auth.Concrete
             });
         }
 
-        /// <summary>Cari sessiya ve MFA tesdiqini qoruyaraq refresh tokeni rotasiya edir; bazaya yalniz yeni hash yazilir.</summary>
+        /// <summary>Cari sessiya ve MFA tesdiqini rotasiya edir; berpa icazesinin ilkin muddetini ve islenme veziyyetini uzatmadan saxlayir.</summary>
         private async Task<AuthResponseDto> RotateRefreshTokenAsync(Domain.Entities.UserRefreshToken storedToken)
         {
             string? fileUrl = null;
@@ -356,7 +359,8 @@ namespace ECafe.Application.Services.Auth.Concrete
             storedToken.RevokedByIp = GetRequestIp();
             storedToken.ReplacedByTokenHash = refreshTokenHash;
 
-            await AddRefreshTokenAsync(storedToken.User, refreshTokenHash, sessionId, storedToken.MfaVerified);
+            await AddRefreshTokenAsync(storedToken.User, refreshTokenHash, sessionId, storedToken.MfaVerified,
+                storedToken.MfaRecoveryAuthorizationExpiresAt, storedToken.MfaRecoveryAuthorizationUsedAt);
             await _refreshTokenRepository.SaveChangesAsync();
 
             return Mapper.Map<AuthResponseDto>(new AuthTokenMapData
@@ -366,20 +370,24 @@ namespace ECafe.Application.Services.Auth.Concrete
             });
         }
 
-        /// <summary>Yeni refresh tokenin hash-ini ve serverde tamamlanmis MFA tesdiqini cihaz sessiyasina baglayir.</summary>
-        private async Task<string> AddRefreshTokenAsync(Domain.Entities.User user, string sessionId, bool mfaVerified)
+        /// <summary>Yeni token hash-ini, MFA tesdiqini ve varsa qisaomurlu berpa icazesini yalniz cari cihaza baglayir.</summary>
+        private async Task<string> AddRefreshTokenAsync(Domain.Entities.User user, string sessionId, bool mfaVerified,
+            DateTime? recoveryAuthorizationExpiresAt)
         {
             var refreshToken = _jwtService.GenerateRefreshToken();
-            await AddRefreshTokenAsync(user, AuthenticationTokenHelper.HashToken(refreshToken), sessionId, mfaVerified);
+            await AddRefreshTokenAsync(user, AuthenticationTokenHelper.HashToken(refreshToken), sessionId, mfaVerified,
+                recoveryAuthorizationExpiresAt);
             return refreshToken;
         }
 
-        /// <summary>Hazir hash-i ve MFA tesdiqini eyni sessiya ailesine yazir; muddet, IP ve Brave metadatasini saxlayir.</summary>
+        /// <summary>Hazir hash ve MFA/berpa veziyyetini eyni sessiya ailesine yazir; IP, muddet ve Brave metadatasini saxlayir.</summary>
         private async Task AddRefreshTokenAsync(
             Domain.Entities.User user,
             string refreshTokenHash,
             string sessionId,
-            bool mfaVerified)
+            bool mfaVerified,
+            DateTime? recoveryAuthorizationExpiresAt = null,
+            DateTime? recoveryAuthorizationUsedAt = null)
         {
             var refreshToken = Mapper.Map<Domain.Entities.UserRefreshToken>(new RefreshTokenMapData
             {
@@ -392,6 +400,8 @@ namespace ECafe.Application.Services.Auth.Concrete
             });
 
             refreshToken.MfaVerified = mfaVerified;
+            refreshToken.MfaRecoveryAuthorizationExpiresAt = recoveryAuthorizationExpiresAt;
+            refreshToken.MfaRecoveryAuthorizationUsedAt = recoveryAuthorizationUsedAt;
             await _refreshTokenRepository.Add(refreshToken);
         }
 

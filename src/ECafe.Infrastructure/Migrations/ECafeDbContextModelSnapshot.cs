@@ -6109,6 +6109,12 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<DateTime?>("PendingExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("PendingFailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("PendingIsReplacement")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("PendingProtectedSecret")
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)");
@@ -6241,6 +6247,14 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("MfaRecoveryAuthorizationExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("mfa_recovery_authorization_expires_at");
+
+                    b.Property<DateTime?>("MfaRecoveryAuthorizationUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("mfa_recovery_authorization_used_at");
 
                     b.Property<bool>("MfaVerified")
                         .ValueGeneratedOnAdd()

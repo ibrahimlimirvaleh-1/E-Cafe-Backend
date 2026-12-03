@@ -13,6 +13,8 @@ public sealed class UserMfa : AuditableSoftDeletableEntity<int>
     public DateTime? PendingExpiresAt { get; set; }
     public string? PendingSessionId { get; set; }
     public int PendingSessionVersion { get; set; }
+    public bool PendingIsReplacement { get; set; }
+    public int PendingFailedAttempts { get; set; }
     public string? ChallengeHash { get; set; }
     public DateTime? ChallengeExpiresAt { get; set; }
     public int ChallengeSessionVersion { get; set; }

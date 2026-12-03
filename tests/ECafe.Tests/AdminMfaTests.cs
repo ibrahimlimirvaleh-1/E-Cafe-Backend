@@ -365,6 +365,7 @@ public sealed class AdminMfaTests
         public Mock<ILoginAttemptService> Attempts { get; } = new();
         public Mock<IUserSessionStateCache> Sessions { get; } = new();
         public MfaManager Mfa { get; }
+        public MfaSessionGuard Guard { get; }
         public AuthManager Auth { get; }
         public string Secret { get; } = MfaSecrets.CreateSecret();
         public string Code => new Totp(Base32Encoding.ToBytes(Secret)).ComputeTotp(Clock.GetUtcNow().UtcDateTime);
@@ -379,6 +380,9 @@ public sealed class AdminMfaTests
             tokens.Setup(x => x.Query(It.IsAny<System.Linq.Expressions.Expression<Func<UserRefreshToken, bool>>?>()))
                 .Returns((System.Linq.Expressions.Expression<Func<UserRefreshToken, bool>>? predicate) => predicate == null
                     ? Db.UserRefreshTokens : Db.UserRefreshTokens.Where(predicate));
+            tokens.Setup(x => x.QueryTracked(It.IsAny<System.Linq.Expressions.Expression<Func<UserRefreshToken, bool>>?>()))
+                .Returns((System.Linq.Expressions.Expression<Func<UserRefreshToken, bool>>? predicate) => predicate == null
+                    ? Db.UserRefreshTokens : Db.UserRefreshTokens.Where(predicate));
             tokens.Setup(x => x.GetActiveByUserIdTrackedAsync(It.IsAny<int>(), It.IsAny<DateTime>()))
                 .Returns((int id, DateTime now) => Db.UserRefreshTokens.Where(x => x.UserId == id && x.RevokedAt == null && x.ExpiresAt > now).ToListAsync());
             tokens.Setup(x => x.GetUserIdByTokenHashAsync(It.IsAny<string>()))
@@ -391,8 +395,9 @@ public sealed class AdminMfaTests
                 == Task.FromResult(Mock.Of<IApplicationDbTransaction>()));
             var http = new Mock<IHttpContextAccessor>();
             http.SetupGet(x => x.HttpContext).Returns(() => Http);
-            Mfa = new(new BaseRepository<UserMfa>(Db), users, tokens.Object, transactions, Attempts.Object,
-                Sessions.Object, http.Object, Options.Create(options), Clock, new MfaCredentialService(protection),
+            Guard = new(users, tokens.Object, http.Object, Clock);
+            Mfa = new(new BaseRepository<UserMfa>(Db), tokens.Object, transactions, Attempts.Object,
+                Sessions.Object, Guard, Options.Create(options), Clock, new MfaCredentialService(protection),
                 new MfaSecurityNotifier(new BaseRepository<Domain.Entities.AuditLog>(Db), Mock.Of<IEmailOutboxService>(),
                     new ECafe.Application.Services.Localization.TranslationBootstrap()));
             var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
