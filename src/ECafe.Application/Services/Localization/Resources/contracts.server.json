@@ -1,0 +1,50 @@
+{
+  "notification.contractPendingApproval.title": {
+    "az": "Müqavilə təsdiqinizi gözləyir", "en": "Contract awaiting your approval", "ru": "Договор ожидает вашего подтверждения"
+  },
+  "notification.contractPendingApproval.message": {
+    "az": "{contractNumber} nömrəli müqavilə təsdiq üçün sizə göndərildi.",
+    "en": "Contract {contractNumber} has been sent to you for approval.",
+    "ru": "Договор {contractNumber} отправлен вам на подтверждение."
+  },
+  "notification.contractOwnerApproved.title": {
+    "az": "Müqavilə sahibkar tərəfindən təsdiqləndi", "en": "Contract approved by the owner", "ru": "Договор подтверждён владельцем"
+  },
+  "notification.contractOwnerApproved.message": {
+    "az": "{contractNumber} nömrəli müqavilə {ownerName} tərəfindən təsdiqləndi. Təsdiq mətni: {acceptanceText}",
+    "en": "Contract {contractNumber} was approved by {ownerName}. Acceptance text: {acceptanceText}",
+    "ru": "Договор {contractNumber} подтверждён владельцем {ownerName}. Текст подтверждения: {acceptanceText}"
+  },
+  "notification.contractActivated.title": {
+    "az": "Müqavilə aktivləşdirildi", "en": "Contract activated", "ru": "Договор активирован"
+  },
+  "notification.contractActivated.message": {
+    "az": "{contractNumber} nömrəli müqaviləniz aktivləşdirildi.",
+    "en": "Your contract {contractNumber} has been activated.",
+    "ru": "Ваш договор {contractNumber} активирован."
+  },
+  "notification.contractTerminated.title": {
+    "az": "Müqavilə ləğv edildi", "en": "Contract terminated", "ru": "Договор расторгнут"
+  },
+  "notification.contractTerminated.message": {
+    "az": "{contractNumber} nömrəli müqaviləniz ləğv edildi.",
+    "en": "Your contract {contractNumber} has been terminated.",
+    "ru": "Ваш договор {contractNumber} расторгнут."
+  },
+  "notification.contractExpired.title": {
+    "az": "Müqavilənin müddəti bitdi", "en": "Contract expired", "ru": "Срок договора истёк"
+  },
+  "notification.contractExpired.message": {
+    "az": "{contractNumber} nömrəli müqavilənizin müddəti bitdi.",
+    "en": "Your contract {contractNumber} has expired.",
+    "ru": "Срок действия вашего договора {contractNumber} истёк."
+  },
+  "notification.contractExpiryReminder.title": {
+    "az": "Müqavilənin müddəti bitmək üzrədir", "en": "Contract expiring soon", "ru": "Срок договора скоро истекает"
+  },
+  "notification.contractExpiryReminder.message": {
+    "az": "{contractNumber} nömrəli müqavilənin bitməsinə {remainingDays} gün qalıb. Bitmə vaxtı: {endDate}. Məbləğ: {amount}.",
+    "en": "Contract {contractNumber} expires in {remainingDays} days. Expiry: {endDate}. Amount: {amount}.",
+    "ru": "До окончания договора {contractNumber} осталось {remainingDays} дн. Дата окончания: {endDate}. Сумма: {amount}."
+  }
+}

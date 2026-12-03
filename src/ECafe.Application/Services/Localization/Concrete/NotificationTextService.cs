@@ -29,10 +29,18 @@ public sealed class NotificationTextService(ITranslationService translations, IT
         if (message != null) notification.Message = Limit(TextLocalizer.Render(dictionary, message.Key, notification.Message, message.Arguments), 1000);
     }
 
-    /// <summary>Açarlı bildirişi cari dildə göstərir; qismən açarlı qeydin çatışmayan hissəsini yalnız tanınmış sistem bildirişi ilə tamamlayır, DB mətnini dəyişmir.</summary>
+    /// <summary>Acarli bildiris ve metadata ile tam taninan kohne muqavile bildirisini cari dilde gosterir; DB ve serbest metn deyismir.</summary>
     public void LocalizeForReader(NotificationEntity notification, NotificationResponse response)
     {
-        if (notification.TranslationArgumentsJson == null || (notification.TitleKey == null && notification.MessageKey == null)) return;
+        if (notification.TitleKey == null && notification.MessageKey == null)
+        {
+            var legacy = LegacyContractNotificationMatcher.Match(notification, text);
+            if (legacy == null) return;
+            response.Title = LocalizePart(legacy.Value.Title.Key, notification.Title, legacy.Value.Title.Arguments, 200);
+            response.Message = LocalizePart(legacy.Value.Message.Key, notification.Message, legacy.Value.Message.Arguments, 1000);
+            return;
+        }
+        if (notification.TranslationArgumentsJson == null) return;
         var arguments = JsonSerializer.Deserialize<Arguments>(notification.TranslationArgumentsJson);
         response.Title = LocalizePart(notification.TitleKey, notification.Title, arguments?.Title, 200);
         response.Message = LocalizePart(notification.MessageKey, notification.Message, arguments?.Message, 1000);
