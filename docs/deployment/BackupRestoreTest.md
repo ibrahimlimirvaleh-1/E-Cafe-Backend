@@ -14,6 +14,57 @@ database modification was performed by the restore script.
 
 ## What This Tests
 
+### A New Explicitly Approved Backup
+
+The legacy default below still identifies only the first manual backup. A new
+backup requires a separate receipt obtained over an already-trusted channel and
+the independently pinned SHA-256 of that receipt. The tool never derives its
+expected identity from the downloaded archive or automatically selects "latest".
+
+`Invoke-ApprovedBackupRestoreTest.ps1` accepts `-ReceiptPath` and
+`-ReceiptSha256`. `-PreflightOnly` checks the receipt, encrypted recovery files,
+local Linux Docker context and existing pinned images without a password, network
+request, decryption, or new container. No image is silently pulled.
+
+The actual invocation first uses the local encrypted `b2-read-credentials.age`:
+age privately asks for the recovery passphrase in the owner's terminal. Only
+`listFiles/readFiles` for the expected bucket/prefix are accepted. The key and
+token stay in process memory, are never supplied as arguments, and are never sent
+to SSH or a restore container. Native B2 GET downloads the exact approved file ID
+over certificate-verified HTTPS, with no proxies or redirects. The expected name,
+size, SHA-1 and SHA-256 must all match. No B2 upload, deletion or key rotation exists
+in this helper. Failed partial downloads are retained as encrypted `.partial`
+files; existing files are never overwritten.
+
+After verified download, the same isolated restore pipeline runs with the approved
+run/hash/counts. age may ask for the same passphrase again to decrypt the archive.
+The original encryption identity/recipient, archive path/resource guards, no-network
+containers, no published ports, test labels and scoped cleanup remain required.
+`-Cleanup` affects only the current drill's generated test resources and extracted
+payload, never the original encrypted backup or recovery kit. The downloaded
+encrypted archive remains in its new private folder.
+
+On 4 December 2026 the new candidate was identified as run
+`20261204T082603Z-de0cedfd`, 444,068,456 encrypted bytes, SHA-256
+`691705316ec4d36357b2d269b5b27b38c37d7a9e1d8e1e75b4bec4a245ba25ce`.
+Its nonsecret approval file was prepared outside the repository. Local preflight
+passed without asking for a password or starting containers. The owner then ran
+the approved restore wrapper and reported a successful real restore on 4 December:
+**71 tables restored, 65 object checksums verified**, and only that drill's generated
+containers, volumes and extracted test files cleaned. The reported result states
+that the live system was untouched. The passphrase was entered privately by the
+owner, not supplied to the agent.
+
+This December result is owner-reported terminal output, not an independent
+inspection of the private restore receipt. It is separate from the older November
+70-table test. It validates the database/object restore scope, not a full-host or
+application/business-flow recovery. No password, recovery identity, B2 credential,
+downloaded archive or local approval/operator file is included in version control.
+
+The new receipt/download/archive/restore guard tests use synthetic data and mocked
+HTTP/crypto/Docker. Provider reference:
+[B2 version-specific download](https://www.backblaze.com/apidocs/b2-download-file-by-id).
+
 The fixed first backup is identified by SHA-256, not by filename alone:
 
 ```text
