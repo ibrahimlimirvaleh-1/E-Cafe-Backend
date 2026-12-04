@@ -14,6 +14,7 @@ import time
 import uuid
 
 import backup_crypto as crypto
+from backup_approval import load_receipt
 import restore_archive as archive
 
 POSTGRES_IMAGE = "postgres@sha256:4717f90960a225c2d1c5dac50508c401230f693ff626e06e84e6db0a68ded508"
@@ -282,8 +283,9 @@ def perform(args):
     lab, payload, success, cleanup_ok = None, None, False, True
     result = {"status": "failed", "phase": phase, "production_touched": False}
     try:
+        approval = load_receipt(getattr(args, "receipt", None), getattr(args, "receipt_sha256", None))
         docker = Docker(args.docker)
-        archive.verify_ciphertext(args.backup)
+        archive.verify_ciphertext(args.backup, approval)
         if not Path(args.identity).is_file() or Path(args.identity).is_symlink(): raise ValueError("identity_missing")
         images = {"pg": docker.image(POSTGRES_IMAGE, args.pull_images and not args.preflight),
                   "minio": docker.image(MINIO_IMAGE, args.pull_images and not args.preflight)}
@@ -298,7 +300,7 @@ def perform(args):
         payload.mkdir(mode=0o700)
         age, _ = crypto.ensure_tools(Path(__file__).parent / ".tools")
         phase = "decrypting_and_validating_archive"
-        inventory = archive.decrypt_and_validate(age, args.identity, args.backup, payload)
+        inventory = archive.decrypt_and_validate(age, args.identity, args.backup, payload, approval)
         lab = Lab(docker, work)
         phase = "restoring_isolated_postgres"
         postgres = lab.create("pg", images["pg"])
@@ -311,14 +313,16 @@ def perform(args):
         minio = lab.create("minio", images["minio"])
         count = restore_objects(lab, minio, payload, inventory)
         success = True
-        result = {"status": "restore_verified", "source_run": archive.BACKUP_RUN, "source_sha256": archive.BACKUP_SHA256,
+        result = {"status": "restore_verified", "source_run": approval.run_id if approval else archive.BACKUP_RUN,
+            "source_sha256": approval.sha256 if approval else archive.BACKUP_SHA256,
             "database": database, "active_file_references": len(keys), "object_checksums_verified": count,
             "production_touched": False, "application_started": False, "original_config_executed": False,
             "docker_context": docker.context, "finished_at_utc": datetime.now(timezone.utc).isoformat()}
     except Exception as error:
         safe_codes = {"local_docker_command_failed", "approved_image_not_cached", "local_docker_required",
             "docker_environment_override_not_allowed", "ciphertext_hash_mismatch", "wrong_backup_file",
-            "local_linux_amd64_engine_required", "wrong_minio_version", "identity_missing"}
+            "local_linux_amd64_engine_required", "wrong_minio_version", "identity_missing",
+            "approved_receipt_hash_mismatch", "approved_receipt_pin_required", "invalid_approved_receipt"}
         code = str(error) if type(error) is ValueError and str(error) in safe_codes else "restore_step_failed"
         result = {"status": "restore_not_verified", "phase": phase, "error_code": code, "production_touched": False}
     finally:
@@ -342,6 +346,8 @@ if __name__ == "__main__":
     parser.add_argument("--docker", required=True)
     parser.add_argument("--backup", required=True)
     parser.add_argument("--identity", required=True)
+    parser.add_argument("--receipt")
+    parser.add_argument("--receipt-sha256")
     parser.add_argument("--work")
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--pull-images", action="store_true")
