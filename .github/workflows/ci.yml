@@ -81,5 +81,8 @@ jobs:
       - name: Test runtime hardening transforms
         run: python3 -B -m unittest discover -s deploy/security -p 'test_*.py' -v
 
+      - name: Test backup guards and upload retries without external services
+        run: python3 -B -m unittest discover -s deploy/backup -p 'test_*.py' -v
+
       - name: Test private Telegram pairing helper
         run: python3 -B -m unittest discover -s deploy/alerts -p 'test_*.py' -v

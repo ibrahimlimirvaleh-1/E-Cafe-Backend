@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import types
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -81,6 +82,34 @@ class ScheduleTests(unittest.TestCase):
         self.assertNotIn("synthetic-private-password", (self.root / "schedule-state.json").read_text())
         sender.assert_called_once()
 
+    # Struktur xeta atomik state-e dusur; raw HTTP metni/acari/URL-si ve ugur siqnali yoxdur.
+    def test_safe_upload_failure_is_persisted_without_cleanup(self):
+        error = daily.backup.BackupFailure("b2_http_error", "uploading_encrypted_archive", 3, 503, "service_unavailable", True)
+        error.details["message"] = "synthetic-private-password"
+        state = {}
+        with patch.object(daily, "send_alert"), patch.object(daily, "cleanup_uploaded") as cleanup, \
+             patch.object(daily.heartbeat, "send_success") as heartbeat:
+            daily.run_slot(self.root, self.config, state, "slot", NOW, MagicMock(side_effect=error))
+        stored = daily.private_json(self.root / "schedule-state.json")
+        self.assertEqual(stored["status"], "failed")
+        self.assertEqual(stored["failure"]["http_status"], 503)
+        self.assertEqual(stored["failure"]["attempt"], 3)
+        self.assertEqual(stored["failure"]["phase"], "uploading_encrypted_archive")
+        self.assertNotIn("last_success_at", stored)
+        self.assertNotIn("synthetic-private-password", json.dumps(stored))
+        cleanup.assert_not_called(); heartbeat.assert_not_called()
+
+    # Sonraki ugur kohne xeta statusunu temizleyir; yalniz duzgun cehd sayi saxlanir.
+    def test_recovered_backup_clears_stale_diagnostics(self):
+        state = {"status": "failed", "error_code": "backup_not_confirmed", "failed_at": NOW.isoformat(),
+                 "failure": {"code": "b2_http_error"}, "upload_attempts": 3}
+        receipt = {**self.receipt(), "upload_attempts": 2}
+        with patch.object(daily, "send_alert"), patch.object(daily, "cleanup_uploaded"):
+            daily.run_slot(self.root, self.config, state, "slot", NOW, MagicMock(return_value=receipt))
+        self.assertEqual(state["status"], "uploaded")
+        self.assertEqual(state["upload_attempts"], 2)
+        for key in ("failure", "error_code", "failed_at"): self.assertNotIn(key, state)
+
     # Eyni slot ucun ikinci tick backup-i tekrarlamir, amma yeni gunun slotunu acir.
     def test_tick_once_per_slot(self):
         state = {"attempted_slot": daily.due_slot(NOW).isoformat(), "status": "uploaded", "last_success_at": NOW.isoformat()}
@@ -143,6 +172,8 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(state["status"], "uploaded")
         self.assertEqual(state["monthly_status"], "failed_ciphertext_retained")
         self.assertFalse(state["local_ciphertext_removed"])
+        self.assertEqual(state["monthly_failure"]["code"], "backup_failed")
+        self.assertNotIn("synthetic-secret", json.dumps(state))
         cleanup.assert_not_called(); sender.assert_called_once()
 
     # Lock birinci prosesde qalanda ikinci proses yeni isi acmir.
@@ -162,6 +193,23 @@ class ScheduleTests(unittest.TestCase):
 
 
 class InstallerTests(unittest.TestCase):
+    # Controller status-u namelum/metn sahelerini qaytarmir; real runtime/cron/fayl yazilmir.
+    def test_status_projects_only_safe_diagnostics(self):
+        secret = "synthetic-private-password"
+        failure = {"code": "b2_http_error", "phase": "get_upload_url", "attempt": 3, "http_status": 403,
+                   "b2_code": "cap_exceeded", "message": secret, "url": secret, "Authorization": secret}
+        state = {"status": "failed", "failure": failure, "monthly_failure": failure, "upload_attempts": secret}
+        with patch.object(installer, "os", types.SimpleNamespace(name="posix", umask=MagicMock())), \
+             patch.object(installer.Path, "home", return_value=Path("/home/deploy")), \
+             patch.object(installer.Path, "exists", return_value=True), patch.object(installer.crypto, "private_directory"), \
+             patch.object(installer, "prepare_release"), patch.object(installer, "read_crontab", return_value=installer.BEGIN), \
+             patch.object(daily, "private_json", return_value=state):
+            result = installer.execute({"operation": "status", "files": {}})
+        self.assertEqual(result["failure"]["b2_code"], "cap_exceeded")
+        self.assertEqual(result["monthly_failure"]["http_status"], 403)
+        self.assertIsNone(result["upload_attempts"])
+        self.assertNotIn(secret, json.dumps(result))
+
     # Test-mail ve real backup olmadan cedvel acilmir; kohne netice de kifayet deyil.
     def test_enable_gate(self):
         valid = {"status": "uploaded", "last_success_at": NOW.isoformat(), "last_alert_test_at": NOW.isoformat()}

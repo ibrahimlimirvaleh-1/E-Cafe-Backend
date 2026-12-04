@@ -9,12 +9,15 @@ import re
 import select
 import shutil
 import signal
+import socket
+import ssl
 import stat
 import subprocess
 import tarfile
 import tempfile
 import time
 import urllib.parse
+import urllib.error
 import uuid
 
 import backup_crypto as crypto
@@ -26,6 +29,78 @@ RESERVE = 3 * 1024**3
 PG_COMMAND = 'exec psql -XqAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 SERVICES = ("ecafe-api", "ecafe-postgres", "ecafe-minio", "ecafe-redis", "ecafe-caddy", "ecafe-frontend")
 CONFIG_FILES = ("api.env", "docker-compose.yml", "docker-compose.override.yml", "Caddyfile", "frontend-nginx-private.conf")
+UPLOAD_ATTEMPTS = 3
+UPLOAD_BUDGET_SECONDS = 900
+MAX_RETRY_AFTER_SECONDS = 60
+FAILURE_PHASES = {"backup", "preflight", "authorize", "encryption_preflight", "collecting_database_and_objects",
+                  "collecting_keys_and_runtime", "encrypting", "get_upload_url", "uploading_encrypted_archive", "recording_receipt"}
+FAILURE_CODES = {"backup_failed", "insufficient_disk_space", "encryption_space_insufficient", "backup_source_changed",
+                 "archive_budget_exceeded", "recipient_changed", "backup_time_limit", "backup_locked", "local_io_failed",
+                 "b2_http_error", "b2_connection_failed", "b2_timeout", "b2_tls_failed", "b2_invalid_response",
+                 "b2_destination_rejected", "b2_receipt_mismatch", "b2_upload_outcome_unknown", "upload_retry_budget_exhausted"}
+B2_ERROR_CODES = {"bad_auth_token", "expired_auth_token", "unauthorized", "bad_request", "cap_exceeded",
+                  "storage_cap_exceeded", "transaction_cap_exceeded", "bandwidth_cap_exceeded", "access_denied",
+                  "service_unavailable", "too_many_requests", "request_timeout", "internal_error"}
+
+
+class BackupFailure(ValueError):
+    # Raw HTTP/proses xetasini deyil, yalniz sabit kodlari dashiyir.
+    def __init__(self, code, phase, attempt=1, http_status=None, b2_code=None, retryable=False,
+                 outcome_unknown=False, retry_after=None):
+        super().__init__(code if code in FAILURE_CODES else "backup_failed")
+        self.details = {"code": self.args[0], "phase": phase, "attempt": attempt, "http_status": http_status,
+                        "b2_code": b2_code, "retryable": retryable, "outcome_unknown": outcome_unknown}
+        self.retry_after = retry_after
+
+
+# State ve terminal ucun serbest metn/URL/tokeni deyil, yeniden yoxlanmis sabit saheleri qaytarir.
+def sanitize_failure(value):
+    if not isinstance(value, dict): value = {}
+    code, phase, b2_code = value.get("code"), value.get("phase"), value.get("b2_code")
+    result = {"code": code if isinstance(code, str) and code in FAILURE_CODES else "backup_failed",
+              "phase": phase if isinstance(phase, str) and phase in FAILURE_PHASES else "backup",
+              "retryable": value.get("retryable") is True, "outcome_unknown": value.get("outcome_unknown") is True}
+    attempt, status = value.get("attempt"), value.get("http_status")
+    if type(attempt) is int and 1 <= attempt <= UPLOAD_ATTEMPTS: result["attempt"] = attempt
+    if type(status) is int and 100 <= status <= 599: result["http_status"] = status
+    if isinstance(b2_code, str) and b2_code in B2_ERROR_CODES: result["b2_code"] = b2_code
+    return result
+
+
+# Istisnanin mesajini, arqumentlerini ve traceback-ni hec vaxt qeydiyyata daxil etmir.
+def failure_details(error, phase="backup"):
+    if isinstance(error, BackupFailure): return sanitize_failure(error.details)
+    code = "backup_failed"
+    if isinstance(error, ValueError) and len(error.args) == 1 and isinstance(error.args[0], str) and error.args[0] in FAILURE_CODES:
+        code = error.args[0]
+    elif isinstance(error, ssl.SSLError): code = "b2_tls_failed"
+    elif isinstance(error, urllib.error.URLError):
+        code = "b2_tls_failed" if isinstance(error.reason, ssl.SSLError) else "b2_connection_failed"
+    elif isinstance(error, BlockingIOError): code = "backup_locked"
+    elif isinstance(error, TimeoutError): code = "backup_time_limit"
+    elif isinstance(error, OSError): code = "local_io_failed"
+    return sanitize_failure({"code": code, "phase": phase})
+
+
+# HTTP status ve allowlist B2 kodu saxlanir; cavab mesaji ve Retry-After metni saxlanmir.
+def http_failure(status, raw, headers, phase, attempt):
+    code = None
+    try:
+        parsed = json.loads(raw) if len(raw) <= 65536 else {}
+        if isinstance(parsed, dict) and isinstance(parsed.get("code"), str) and parsed["code"] in B2_ERROR_CODES: code = parsed["code"]
+    except (ValueError, TypeError): pass
+    retryable = (status in {408, 429} or 500 <= status <= 599 or
+                 (phase == "uploading_encrypted_archive" and status == 401 and code in {"bad_auth_token", "expired_auth_token"}))
+    if code in {"unauthorized", "access_denied", "cap_exceeded", "storage_cap_exceeded", "transaction_cap_exceeded",
+                "bandwidth_cap_exceeded", "bad_request"}: retryable = False
+    delay = None
+    value = headers.get("Retry-After", "")
+    if value:
+        if isinstance(value, str) and re.fullmatch(r"[0-9]{1,6}", value):
+            delay = int(value)
+            if delay > MAX_RETRY_AFTER_SECONDS: retryable = False
+        else: retryable = False
+    return BackupFailure("b2_http_error", phase, attempt, status, code, retryable, retry_after=delay)
 
 
 # Deploy/restart ve konfiqurasiya deyisikliyi backup ile ust-uste duserse qarisiq nuxseni ugurlu saymir.
@@ -197,42 +272,130 @@ def validate_upload_url(url):
         raise ValueError("unsafe_upload_path")
 
 
-# Yalniz tamamlanmis ciphertext-i native B2 API ile stream edir; read/delete icazesi istemir.
-def upload_ciphertext(path, object_name, auth):
+# Upload unvani alinarken yarana bilen xeta yalniz tehlukesiz metadataya cevrilir.
+def upload_target(auth, attempt):
+    storage = auth["apiInfo"]["storageApi"]
+    try:
+        target = b2.api_request(storage["apiUrl"] + "/b2api/v4/b2_get_upload_url", auth["authorizationToken"], {"bucketId": b2.BUCKET_ID})
+    except urllib.error.HTTPError as error:
+        try: failure = http_failure(error.code, error.read(65537), error.headers, "get_upload_url", attempt)
+        except Exception: failure = BackupFailure("b2_invalid_response", "get_upload_url", attempt)
+        finally: error.close()
+        raise failure from None
+    except urllib.error.URLError as error:
+        tls = isinstance(error.reason, ssl.SSLError)
+        raise BackupFailure("b2_tls_failed" if tls else "b2_connection_failed", "get_upload_url", attempt, retryable=not tls) from None
+    except TimeoutError as error:
+        if error.args == ("backup_time_limit",): raise
+        raise BackupFailure("b2_timeout", "get_upload_url", attempt, retryable=True) from None
+    except ssl.SSLError:
+        raise BackupFailure("b2_tls_failed", "get_upload_url", attempt) from None
+    except (ConnectionError, socket.gaierror):
+        raise BackupFailure("b2_connection_failed", "get_upload_url", attempt, retryable=True) from None
+    except Exception:
+        raise BackupFailure("b2_invalid_response", "get_upload_url", attempt) from None
+    try:
+        if target.get("bucketId") != b2.BUCKET_ID: raise ValueError()
+        validate_upload_url(target["uploadUrl"])
+        if not isinstance(target["authorizationToken"], str) or not target["authorizationToken"]: raise ValueError()
+    except Exception:
+        raise BackupFailure("b2_destination_rejected", "get_upload_url", attempt) from None
+    return target
+
+
+# Her cehd fayli evvelden acir; redirect/proxy yoxdur, qeyri-mueyyen upload avtomatik tekrarlanmir.
+def upload_attempt(path, object_name, size, sha1, sha256, auth, attempt, remaining):
     import requests
+    target = upload_target(auth, attempt)
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            with path.open("rb") as source, session.post(target["uploadUrl"], data=source,
+                headers={"Authorization": target["authorizationToken"], "X-Bz-File-Name": urllib.parse.quote(object_name, safe="/"),
+                    "Content-Type": "application/octet-stream", "Content-Length": str(size), "X-Bz-Content-Sha1": sha1,
+                    "X-Bz-Info-sha256": sha256, "User-Agent": "ECafe-Backup/1.0"},
+                allow_redirects=False, timeout=(min(15, remaining), min(300, remaining)), stream=True) as response:
+                # HTTP status body oxunmazdan evvel melumdur; body/URL hec vaxt loglanmir.
+                raw = response.raw.read(65537, decode_content=True)
+                if response.status_code != 200:
+                    raise http_failure(response.status_code, raw, response.headers, "uploading_encrypted_archive", attempt)
+                if len(raw) > 65536: raise BackupFailure("b2_invalid_response", "uploading_encrypted_archive", attempt, outcome_unknown=True)
+                result = json.loads(raw)
+    except BackupFailure: raise
+    except requests.exceptions.SSLError:
+        raise BackupFailure("b2_tls_failed", "uploading_encrypted_archive", attempt) from None
+    except requests.exceptions.ConnectTimeout:
+        raise BackupFailure("b2_timeout", "uploading_encrypted_archive", attempt, retryable=True) from None
+    except requests.exceptions.RequestException:
+        # Server fayli alib cavabi itirmis ola biler; write-only acar ile bunu ayird etmek olmur.
+        raise BackupFailure("b2_upload_outcome_unknown", "uploading_encrypted_archive", attempt, outcome_unknown=True) from None
+    except TimeoutError as error:
+        if error.args == ("backup_time_limit",): raise
+        raise BackupFailure("b2_upload_outcome_unknown", "uploading_encrypted_archive", attempt, outcome_unknown=True) from None
+    except (ValueError, OSError):
+        raise BackupFailure("b2_invalid_response", "uploading_encrypted_archive", attempt, outcome_unknown=True) from None
+    except Exception:
+        raise BackupFailure("b2_upload_outcome_unknown", "uploading_encrypted_archive", attempt, outcome_unknown=True) from None
+    if (not isinstance(result, dict) or result.get("bucketId") != b2.BUCKET_ID or result.get("fileName") != object_name or
+        result.get("contentLength") != size or result.get("contentSha1") != sha1 or not isinstance(result.get("fileId"), str) or not result["fileId"]):
+        raise BackupFailure("b2_receipt_mismatch", "uploading_encrypted_archive", attempt, outcome_unknown=True)
+    return {"bucket": b2.BUCKET, "object_name": object_name, "file_id": result["fileId"],
+        "ciphertext_bytes": size, "sha256": sha256, "sha1": sha1, "upload_attempts": attempt}
+
+
+# Eyni ciphertext/ad ile en cox uc cehd edir; limit/icaze/butovluk xetalari ve qeyri-mueyyen cavab dayanir.
+def upload_ciphertext(path, object_name, auth):
     if not object_name.startswith(b2.PREFIX) or ".." in object_name.split("/"): raise ValueError("invalid_object_name")
     size = path.stat().st_size
     if not 0 < size <= MAX_ARCHIVE: raise ValueError("archive_budget_exceeded")
     sha1, sha256 = digest(path, "sha1"), digest(path)
-    storage = auth["apiInfo"]["storageApi"]
-    target = b2.api_request(storage["apiUrl"] + "/b2api/v4/b2_get_upload_url", auth["authorizationToken"], {"bucketId": b2.BUCKET_ID})
-    if target.get("bucketId") != b2.BUCKET_ID: raise ValueError("upload_bucket_mismatch")
-    validate_upload_url(target["uploadUrl"])
-    with requests.Session() as session:
-        session.trust_env = False
-        with path.open("rb") as source, session.post(target["uploadUrl"], data=source,
-            headers={"Authorization": target["authorizationToken"], "X-Bz-File-Name": urllib.parse.quote(object_name, safe="/"),
-                "Content-Type": "application/octet-stream", "Content-Length": str(size), "X-Bz-Content-Sha1": sha1,
-                "X-Bz-Info-sha256": sha256}, allow_redirects=False, timeout=(15, 900)) as response:
-            if response.status_code != 200: raise ValueError("upload_failed_or_unknown")
-            if len(response.content) > 65536: raise ValueError("oversized_upload_receipt")
-            result = response.json()
-    if result.get("bucketId") != b2.BUCKET_ID or result.get("fileName") != object_name or result.get("contentLength") != size or result.get("contentSha1") != sha1:
-        raise ValueError("upload_receipt_mismatch")
-    return {"bucket": b2.BUCKET, "object_name": object_name, "file_id": result["fileId"],
-        "ciphertext_bytes": size, "sha256": sha256, "sha1": sha1}
+    deadline = time.monotonic() + UPLOAD_BUDGET_SECONDS
+    for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0: raise BackupFailure("upload_retry_budget_exhausted", "uploading_encrypted_archive", attempt)
+        try:
+            return upload_attempt(path, object_name, size, sha1, sha256, auth, attempt, remaining)
+        except BackupFailure as error:
+            if not error.details["retryable"] or attempt == UPLOAD_ATTEMPTS: raise
+            delay = max(2 ** attempt, error.retry_after or 0)
+            if time.monotonic() + delay >= deadline: raise
+            time.sleep(delay)
 
 
-# Tam backup-i bir defe yaradir; kohne nuxseleri silmir, cedvel veya servis restarti etmir.
+# Tam backup-i bir defe yaradir; merhele xetasini sirrsiz saxlayir, snapshot yeniden yaradilmir.
 def execute(kind="manual"):
+    phase = "preflight"
+    # Cari merheleni saxlayir; raw istisna mesaji ve parametrleri saxlanmir.
+    def progress(current, **fields):
+        nonlocal phase
+        phase = current
+        report(current, **fields)
+    try:
+        return _execute(kind, progress)
+    except BackupFailure: raise
+    except Exception as error:
+        details = failure_details(error, phase)
+        raise BackupFailure(details["code"], details["phase"]) from None
+
+
+# Movcud snapshot/sifreleme/kilid qorumalarini saxlayir; yalniz upload qati oz daxilinde retry edir.
+def _execute(kind, progress):
     import fcntl
     if kind not in {"manual", "daily"}: raise ValueError("invalid_backup_kind")
     os.umask(0o077)
     root = Path.home() / ".config" / "ecafe-backup"
     crypto.private_directory(root)
     credentials, _ = b2.read_private_record(root)
-    auth = b2.authorize(credentials["key_id"], credentials["application_key"])
+    progress("authorize")
+    try:
+        auth = b2.authorize(credentials["key_id"], credentials["application_key"])
+    except urllib.error.HTTPError as error:
+        try: failure = http_failure(error.code, error.read(65537), error.headers, "authorize", 1)
+        except Exception: failure = BackupFailure("b2_invalid_response", "authorize")
+        finally: error.close()
+        raise failure from None
     b2.verify_upload_authority(auth)
+    progress("encryption_preflight")
     config = json.loads((root / "encryption.json").read_text())
     recipient = config["recipient"]
     if hashlib.sha256(recipient.encode()).hexdigest() != EXPECTED_RECIPIENT_DIGEST:
@@ -251,7 +414,7 @@ def execute(kind="manual"):
         destination = runs / run_id
         destination.mkdir(mode=0o700)
         started = datetime.now(timezone.utc).isoformat()
-        report("collecting_database_and_objects", run_id=run_id)
+        progress("collecting_database_and_objects", run_id=run_id)
         with tempfile.TemporaryDirectory(prefix=".stage-", dir=destination) as folder:
             stage = Path(folder)
             original_stamp = source_stamp()
@@ -265,7 +428,7 @@ def execute(kind="manual"):
                 if b"TABLE DATA" not in toc: raise ValueError("dump_validation_failed")
                 object_count, object_bytes = collect_objects(client, bucket, snapshot.references, stage)
                 referenced = len(snapshot.references)
-            report("collecting_keys_and_runtime", run_id=run_id, objects=object_count)
+            progress("collecting_keys_and_runtime", run_id=run_id, objects=object_count)
             roles_command = 'exec pg_dumpall --roles-only -U "$POSTGRES_USER"'
             process_file(["docker", "exec", "ecafe-postgres", "sh", "-c", roles_command], stage / "roles.sql", timeout=60)
             process_file(["docker", "cp", "ecafe-api:/var/lib/ecafe/data-protection-keys/.", "-"], stage / "data-protection-keys.tar")
@@ -300,17 +463,18 @@ def execute(kind="manual"):
                 raise ValueError("backup_source_changed")
             if not 0 < archive.stat().st_size <= MAX_ARCHIVE: raise ValueError("archive_budget_exceeded")
             if shutil.disk_usage(root).free < RESERVE + archive.stat().st_size: raise ValueError("encryption_space_insufficient")
-            report("encrypting", run_id=run_id)
+            progress("encrypting", run_id=run_id)
             cipher = destination / "backup.tar.gz.age"
             crypto.encrypt_file(age, recipient, archive, cipher)
         # Plaintext staging artiq temizlenib; yalniz ciphertext bundan sonra serverden cixir.
-        report("uploading_encrypted_archive", run_id=run_id, bytes=cipher.stat().st_size)
+        progress("uploading_encrypted_archive", run_id=run_id, bytes=cipher.stat().st_size)
         upload = upload_ciphertext(cipher, b2.PREFIX + kind + "/" + run_id + "/backup.tar.gz.age", auth)
         receipt = {"status": "uploaded_readback_pending", "run_id": run_id, "started_at_utc": started,
             "finished_at_utc": datetime.now(timezone.utc).isoformat(), "recipient_sha256": EXPECTED_RECIPIENT_DIGEST,
             "object_count": object_count, "active_file_references": referenced, "data_protection_files": key_count,
             "private_release_files": release_count, "readback_verified": False, "restore_verified": False,
             "scheduled": kind == "daily", "plaintext_staging_removed": True, **upload}
+        progress("recording_receipt")
         crypto.write_new(destination / "receipt.json", (json.dumps(receipt) + "\n").encode())
         report("uploaded", **receipt)
         return receipt
@@ -327,5 +491,5 @@ if __name__ == "__main__":
     try:
         execute()
     except Exception as error:
-        report("failed", status="backup_not_confirmed", error_type=type(error).__name__, automatic_retry=False)
+        report("failed", status="backup_not_confirmed", failure=failure_details(error))
         raise SystemExit(1)

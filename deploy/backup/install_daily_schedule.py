@@ -347,6 +347,9 @@ def execute(payload):
             "local_ciphertext_removed": state.get("local_ciphertext_removed"),
             "monthly_status": state.get("monthly_status"), "monthly_month": state.get("monthly_month"),
             "retention_status": state.get("retention_status"),
+            "failure": daily.backup.sanitize_failure(state["failure"]) if isinstance(state.get("failure"), dict) else None,
+            "monthly_failure": daily.backup.sanitize_failure(state["monthly_failure"]) if isinstance(state.get("monthly_failure"), dict) else None,
+            "upload_attempts": state.get("upload_attempts") if type(state.get("upload_attempts")) is int and 1 <= state["upload_attempts"] <= daily.backup.UPLOAD_ATTEMPTS else None,
             "schedule": "04:15 Asia/Baku", "monitor_interval_minutes": 15}
     raise ValueError("unsupported_operation")
 

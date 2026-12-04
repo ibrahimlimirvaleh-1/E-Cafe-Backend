@@ -165,6 +165,7 @@ def cleanup_uploaded(root, receipt):
 # Backup yalniz bir gunluk slot ucun bir defe baslayir; vaxt limiti ve error sirr vermeden saxlanir.
 def run_slot(root, config, state, slot, now, executor=None):
     old_failure = state.get("status") in {"failed", "running"}
+    for key in ("failure", "error_code", "failed_at", "upload_attempts"): state.pop(key, None)
     state.update(status="running", attempted_slot=slot, started_at=now.isoformat())
     save_state(root, state)
     try:
@@ -174,6 +175,8 @@ def run_slot(root, config, state, slot, now, executor=None):
         state.update(status="uploaded", success_slot=slot, last_success_at=receipt["finished_at_utc"],
             run_id=receipt["run_id"], sha256=receipt["sha256"], ciphertext_bytes=receipt["ciphertext_bytes"],
             readback_verified=False, restore_verified=False)
+        attempts = receipt.get("upload_attempts")
+        if type(attempts) is int and 1 <= attempts <= backup.UPLOAD_ATTEMPTS: state["upload_attempts"] = attempts
         # Ugur state-i cleanupdan evvel fsync edilir; cleanup xetasi offsite ugurunu gizletmir.
         save_state(root, state)
         month = retention.checkpoint_month(receipt)
@@ -182,10 +185,12 @@ def run_slot(root, config, state, slot, now, executor=None):
             try:
                 monthly = retention.promote_monthly(root, receipt)
                 state.update(monthly_month=month, monthly_status="uploaded", monthly_run=monthly["source_run"])
+                state.pop("monthly_failure", None)
                 monthly_ready = True
                 save_state(root, state)
-            except Exception:
+            except Exception as error:
                 state["monthly_status"] = "failed_ciphertext_retained"
+                state["monthly_failure"] = backup.failure_details(error)
                 notify(config, state, "monthly_backup_failed", month, now)
         try:
             if monthly_ready: cleanup_uploaded(root, receipt)
@@ -193,8 +198,9 @@ def run_slot(root, config, state, slot, now, executor=None):
         except Exception:
             state["local_ciphertext_removed"] = False
         if old_failure: notify(config, state, "backup_recovered", slot, now)
-    except Exception:
-        state.update(status="failed", error_code="backup_not_confirmed", failed_at=datetime.now(UTC).isoformat())
+    except Exception as error:
+        state.update(status="failed", error_code="backup_not_confirmed", failure=backup.failure_details(error),
+                     failed_at=datetime.now(UTC).isoformat())
         save_state(root, state)
         notify(config, state, "backup_failed", slot, now)
     save_state(root, state)
