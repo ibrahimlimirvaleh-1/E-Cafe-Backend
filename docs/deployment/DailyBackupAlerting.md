@@ -151,6 +151,57 @@ Do not edit the crontab concurrently with installation.
 
 ## Automated Tests
 
+### Prepared Upload Diagnostics and Bounded Retries
+
+The follow-up fix records `failure` (or `monthly_failure` for monthly promotion)
+in the existing private scheduler state and
+returns a sanitized projection in controller `status`. This is a local code
+change only: preparing or testing it does not install a runtime, start a backup,
+send a heartbeat, or delete an existing archive. A normal API deployment does not
+upgrade the independently installed backup runtime.
+
+- Diagnostics contain only allowlisted phase/code, numeric HTTP status and attempt
+  count, known B2 error code, retry eligibility, and unknown-outcome flag. Request
+  headers, tokens, key IDs, URLs, provider messages, exception text and traceback
+  are never copied to the diagnostic record. Unknown errors become `backup_failed`.
+- At most **3 total attempts** operate on the same ciphertext and object name,
+  with 2/4-second backoff, a 15-minute retry budget and the existing whole-job
+  timeout. Each retry fetches and validates a fresh B2 upload URL/token and opens
+  the local stream from byte zero. Database collection/encryption is not repeated.
+- Retryable cases: upload connection establishment timeout, temporary upload-URL
+  network errors, explicit HTTP 408/429/5xx, or an expired/invalid upload token.
+  Numeric `Retry-After` up to 60 seconds is respected; longer or unsupported values
+  stop this run rather than retrying earlier than requested.
+- Permission/usage-cap failures, unsafe destinations, TLS verification failures,
+  invalid receipts and checksum mismatches stop immediately. A connection reset
+  or read timeout after upload starts is conservatively recorded as
+  `b2_upload_outcome_unknown`, without blind replay: this write-only key cannot
+  reconcile whether an object/version was committed. No reconciliation deletes
+  or broader permissions are introduced.
+- Failed uploads retain local ciphertext and never produce a success receipt or
+  success heartbeat. A later successful run clears stale current-failure fields
+  and records its validated upload attempt count. Existing alerts, locks,
+  encryption, retention boundaries and restore/readback flags remain unchanged.
+
+Example of a safe failure projection (synthetic, not a live diagnosis):
+
+```json
+{"code":"b2_http_error","phase":"uploading_encrypted_archive","attempt":3,"http_status":503,"b2_code":"service_unavailable","retryable":true,"outcome_unknown":false}
+```
+
+`retryable` describes the error category, not an additional scheduled retry: after
+attempt 3 the run is failed. Only a future slot or an explicitly authorized new run
+can start a new backup. This fix cannot recover the missing details of an earlier
+failure that the old runtime did not record.
+
+The synthetic tests run in CI without live B2, SSH, SMTP or application services.
+They cover attempt limits, response-size/secret filters, file-stream rewind, fresh
+targets, Retry-After, permanent/ambiguous failures, atomic failure state and stale
+diagnostic clearing. Provider retry guidance:
+[Backblaze integration checklist](https://www.backblaze.com/docs/cloud-storage-integration-checklist).
+The conservative unknown-outcome stop above is intentional rather than claiming
+an exactly-once upload guarantee.
+
 - Windows regression run: **105 tests, 88 passed, 17 POSIX-specific skipped**.
 - Linux runtime tests on the server: **25 passed**, including actual POSIX locking,
   private-file mode and symlink cases, using synthetic directories and mocked
