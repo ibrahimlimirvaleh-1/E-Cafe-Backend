@@ -618,6 +618,13 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDefaultValue(0m)
                         .HasColumnName("quantity_on_hand");
 
+                    b.Property<decimal>("QuantityReserved")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("quantity_reserved");
+
                     b.Property<int>("RestaurantId")
                         .HasColumnType("integer")
                         .HasColumnName("restaurant_id");
@@ -647,7 +654,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasIndex(new[] { "RestaurantId", "Name" }, "inventory_items_restaurant_id_name_key")
                         .IsUnique();
 
-                    b.ToTable("inventory_items", "inventory");
+                    b.ToTable("inventory_items", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("inventory_items_reserved_quantity_check", "quantity_reserved >= 0 AND quantity_reserved <= quantity_on_hand");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.InventoryItemTranslation", b =>
@@ -1592,6 +1602,10 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status_id");
 
+                    b.Property<DateTime?>("StockReservedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stock_reserved_at");
+
                     b.Property<int>("TableId")
                         .HasColumnType("integer")
                         .HasColumnName("table_id");
@@ -1841,6 +1855,81 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasIndex("StatusId");
 
                     b.ToTable("order_items", "ops");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("InventoryItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("inventory_item_id");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("OrderItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<int>("OrderItemQuantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_item_quantity");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("quantity");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer")
+                        .HasColumnName("state");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryItemId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("UnitId");
+
+                    b.HasIndex("OrderItemId", "InventoryItemId")
+                        .IsUnique();
+
+                    b.HasIndex("RestaurantId", "OrderId");
+
+                    b.ToTable("order_stock_reservations", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("order_stock_reservations_quantity_check", "quantity > 0 AND order_item_quantity > 0");
+
+                            t.HasCheckConstraint("order_stock_reservations_state_check", "(state = 1 AND completed_at IS NULL) OR (state IN (2, 3) AND completed_at IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.OutboxEvent", b =>
@@ -7804,6 +7893,39 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Order");
 
                     b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.InventoryItem", null)
+                        .WithMany()
+                        .HasForeignKey("InventoryItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.OrderItem", null)
+                        .WithMany()
+                        .HasForeignKey("OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.PasswordResetToken", b =>

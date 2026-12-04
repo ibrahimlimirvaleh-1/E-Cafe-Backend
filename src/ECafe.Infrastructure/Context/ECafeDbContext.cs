@@ -87,6 +87,7 @@ public partial class ECafeDbContext : DbContext
     public DbSet<WorkflowActionRule> WorkflowActionRules { get; set; } = null!;
 
     public DbSet<InventoryItem> InventoryItems { get; set; } = null!;
+    public DbSet<OrderStockReservation> OrderStockReservations { get; set; } = null!;
 
     public DbSet<Unit> Units { get; set; } = null!;
 

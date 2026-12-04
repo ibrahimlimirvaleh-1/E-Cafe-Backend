@@ -330,7 +330,7 @@ public sealed class OrderCancellationTests
             Service = new OrderCancellationManager(Mock.Of<IHttpContextAccessor>(a => a.HttpContext == source.Http), Mock.Of<IMapper>(),
                 new ConfigurationBuilder().Build(), new OrderRepository(Db), new TableSessionRepository(Db), table.Object,
                 new UserRepository(Db), new UserRestaurantRepository(Db), new InventoryMovementRepository(Db),
-                transactions.Object, source.Audit.Object, Notifications.Object, TimeProvider.System);
+                transactions.Object, source.Audit.Object, Notifications.Object, TimeProvider.System, Mock.Of<ECafe.Application.Services.Orders.Abstract.IOrderStockService>());
         }
 
         /// <summary>Təmiz, öz müştərisi və cari ofisiantı olan bir sessiya sifarişi yaradır; paralel testlərdə eyni bazanı paylaşır.</summary>

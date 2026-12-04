@@ -34,6 +34,7 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.RestaurantId).HasColumnName("restaurant_id");
             builder.Property(e => e.ScheduledKitchenTime).HasColumnName("scheduled_kitchen_time");
             builder.Property(e => e.SentToKitchenAt).HasColumnName("sent_to_kitchen_at");
+            builder.Property(e => e.StockReservedAt).HasColumnName("stock_reserved_at");
             builder.Property(e => e.ServedAt).HasColumnName("served_at");
             builder.Property(e => e.SourceId)
                 .HasDefaultValue(1)

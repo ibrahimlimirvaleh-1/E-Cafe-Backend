@@ -56,6 +56,21 @@ public sealed class OrderStockPolicyTests
     }
 
     [Fact]
+    public void ReservedStockIsUnavailableAndManualWithdrawalCannotUseIt()
+    {
+        var (order, recipes, stock) = Create();
+        stock[1].QuantityReserved = 0.75m;
+        Assert.Equal(ErrorCode.KitchenOrderStockInsufficient,
+            Assert.Throws<BusinessRuleException>(() => OrderStockPolicy.BuildPlan(order, recipes, stock)).Code);
+        Assert.Equal(ErrorCode.InventoryStockReserved,
+            Assert.Throws<BusinessRuleException>(() => InventoryStockPolicy.ApplyChange(stock[1], -0.5m)).Code);
+        Assert.Equal(1m, stock[1].QuantityOnHand);
+        InventoryStockPolicy.ApplyChange(stock[1], -0.25m);
+        Assert.Equal(0.75m, stock[1].QuantityOnHand);
+        Assert.Equal(0.75m, stock[1].QuantityReserved);
+    }
+
+    [Fact]
     public void HidingAnAlreadyOrderedProductDoesNotInvalidateItsActiveRecipe()
     {
         var (order, recipes, stock) = Create();

@@ -1,0 +1,72 @@
+{
+  "ui.stockReservation.physical": {
+    "az": "Fiziki qalıq",
+    "en": "Physical stock",
+    "ru": "Физический остаток"
+  },
+  "ui.stockReservation.reserved": {
+    "az": "Ayrılmış",
+    "en": "Reserved",
+    "ru": "Зарезервировано"
+  },
+  "ui.stockReservation.available": {
+    "az": "Sərbəst qalıq",
+    "en": "Available stock",
+    "ru": "Доступный остаток"
+  },
+  "ui.stockReservation.balances": {
+    "az": "Stok qalıqları",
+    "en": "Stock balances",
+    "ru": "Остатки на складе"
+  },
+  "ui.stockReservation.stockReserved": {
+    "az": "Bu ərzağın bir hissəsi sifarişlər üçün ayrılıb. Yalnız sərbəst miqdarı azalda bilərsiniz. Ayrılmış stok olduğu müddətdə ərzağı silmək, deaktiv etmək və ölçü vahidini dəyişmək olmaz.",
+    "en": "Some of this ingredient is reserved for orders. Only available stock can be decreased. An ingredient with reserved stock cannot be deleted, deactivated or have its unit changed.",
+    "ru": "Часть этого ингредиента зарезервирована для заказов. Уменьшить можно только доступный остаток. При наличии резерва нельзя удалить или отключить ингредиент либо изменить единицу измерения."
+  },
+  "ui.stockReservation.insufficient": {
+    "az": "Sifarişi mətbəxə göndərmək üçün sərbəst stok kifayət etmir.",
+    "en": "There is not enough available stock to send this order to the kitchen.",
+    "ru": "Недостаточно доступного запаса для отправки заказа на кухню."
+  },
+  "ui.stockReservation.recipeInvalid": {
+    "az": "Sifarişdəki məhsulun resepti hazır deyil. Resepti yoxlayın və yenidən göndərin.",
+    "en": "An ordered item's recipe is not ready. Check the recipe before sending again.",
+    "ru": "Рецепт одного из блюд не готов. Проверьте рецепт перед повторной отправкой."
+  },
+  "ui.stockReservation.maxDecrease": {
+    "az": "Azaldıla bilən maksimum miqdar: {{quantity}} {{unit}}.",
+    "en": "Maximum decrease: {{quantity}} {{unit}}.",
+    "ru": "Максимальное уменьшение: {{quantity}} {{unit}}."
+  },
+  "ui.stockReservation.lowPhysicalFilter": {
+    "az": "Yalnız fiziki qalığı az olanlar",
+    "en": "Low physical stock only",
+    "ru": "Только низкий физический остаток"
+  },
+  "ui.stockReservation.ingredient": {
+    "az": "Ərzaq",
+    "en": "Ingredient",
+    "ru": "Ингредиент"
+  },
+  "ui.stockReservation.required": {
+    "az": "Tələb olunan",
+    "en": "Required",
+    "ru": "Требуется"
+  },
+  "ui.stockReservation.unit": {
+    "az": "Ölçü vahidi",
+    "en": "Unit",
+    "ru": "Единица измерения"
+  },
+  "ui.stockReservation.exceedsAvailable": {
+    "az": "Azaldılan miqdar sərbəst stokdan çox ola bilməz.",
+    "en": "The decrease cannot exceed available stock.",
+    "ru": "Уменьшение не может превышать доступный остаток."
+  },
+  "ui.stockReservation.quantityInvalid": {
+    "az": "Sıfırdan böyük, düzgün miqdar daxil edin.",
+    "en": "Enter a valid quantity greater than zero.",
+    "ru": "Введите корректное количество больше нуля."
+  }
+}

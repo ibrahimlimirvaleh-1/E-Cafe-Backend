@@ -32,7 +32,7 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
     INotificationService notifications, IAuditLogService audit, TimeProvider clock, IOrderStockService stock)
     : BaseManager(accessor, mapper, configuration), IKitchenOrderService
 {
-    /// <summary>Cari ofisiantın sifarişini masa kilidində bir dəfə göndərir; müştəri sifarişinin təsdiqini göndərmə ilə atomik saxlayır, stok və ödəniş dəyişmir.</summary>
+    /// <summary>Cari ofisiantın sifarişini masa kilidində bir dəfə göndərir; təsdiq və resept rezervi atomikdir, fiziki qalıq və ödəniş dəyişmir.</summary>
     public async Task<SessionOrderResponse> SendAsync(int restaurantId, int tableSessionId, int orderId,
         CancellationToken cancellationToken = default)
     {
@@ -71,6 +71,7 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
             !order.OrderItems.Any(line => !line.IsDeleted) || order.OrderItems.Any(line => !line.IsDeleted && line.Quantity <= 0))
             throw new BusinessRuleException(ErrorCode.OrderCannotSendToKitchen);
 
+        await stock.ReserveAsync(order, cancellationToken);
         var nowUtc = clock.GetUtcNow().UtcDateTime;
         order.SentToKitchenAt = new DateTime(nowUtc.Ticks - nowUtc.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc);
         await orders.SaveChangesAsync();

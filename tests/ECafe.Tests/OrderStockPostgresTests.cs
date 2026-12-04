@@ -498,7 +498,9 @@ public sealed partial class OrderStockPostgresTests
             new ConfigurationBuilder().Build(), new OrderRepository(db), new TableSessionRepository(db), new TableRepository(db),
             new ECafe.Infrastructure.Repositories.User.UserRepository(db), new UserRestaurantRepository(db),
             new InventoryMovementRepository(db), new Transactions(db), audit?.Object ?? Mock.Of<IAuditLogService>(),
-            notifications?.Object ?? Mock.Of<INotificationService>(), TimeProvider.System);
+            notifications?.Object ?? Mock.Of<INotificationService>(), TimeProvider.System,
+            new OrderStockManager(new RecipeRepository(db), new InventoryItemRepository(db), new InventoryMovementRepository(db),
+                Mock.Of<IInventoryLowStockNotifier>(), new ECafe.Infrastructure.Repositories.BaseRepository<OrderStockReservation>(db), TimeProvider.System));
     }
 
     /// <summary>Paralel testdə ləğvin biznes konfliktini hazırlama nəticəsi ilə müqayisə etmək üçün saxlayır.</summary>
@@ -698,7 +700,8 @@ public sealed partial class OrderStockPostgresTests
         INotificationService? notifications = null)
     {
         var stock = new OrderStockManager(new RecipeRepository(db), new InventoryItemRepository(db),
-            new InventoryMovementRepository(db), Mock.Of<IInventoryLowStockNotifier>());
+            new InventoryMovementRepository(db), Mock.Of<IInventoryLowStockNotifier>(),
+            new ECafe.Infrastructure.Repositories.BaseRepository<OrderStockReservation>(db), TimeProvider.System);
         return new KitchenOrderManager(Accessor(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new OrderRepository(db),
             Mock.Of<ITableSessionService>(), new TableRepository(db), new UserRestaurantRepository(db), new Transactions(db),
             notifications ?? Mock.Of<INotificationService>(), audit?.Object ?? Mock.Of<IAuditLogService>(), TimeProvider.System, stock);

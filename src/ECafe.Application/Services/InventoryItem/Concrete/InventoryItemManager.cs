@@ -151,7 +151,7 @@ namespace ECafe.Application.Services.InventoryItem.Concrete
                 : Mapper.Map<InventoryItemDto>(inventoryItem);
         }
 
-        /// <summary>Stok vahidi dəyişərsə əvvəlki qalıq mayasını etibarsız edir və bunu stok dəyişiklikləri ilə eyni kilid altında saxlayır.</summary>
+        /// <summary>Ayrılmış stokun vahidini və aktivliyini qoruyur; sərbəst stok vahidi dəyişərsə mayanı eyni kilid altında etibarsız edir.</summary>
         public async Task<InventoryItemDto> UpdateAsync(
             UpdateInventoryItemRequest request,
             int restaurantId,
@@ -196,6 +196,8 @@ namespace ECafe.Application.Services.InventoryItem.Concrete
             if (inventoryItemExists)
                 throw new BusinessRuleException(ErrorCode.InventoryItemAlreadyExists, new { name = itemName });
 
+            if (inventoryItem.QuantityReserved > 0 && (inventoryItem.UnitId != request.UnitId || !request.IsActive))
+                throw new BusinessRuleException(ErrorCode.InventoryStockReserved);
             if (inventoryItem.UnitId != request.UnitId) inventoryItem.StockCostValue = null;
             Mapper.Map(request, inventoryItem);
             ContentTranslationCollectionPolicy.Apply(inventoryItem.Translations,
@@ -210,41 +212,33 @@ namespace ECafe.Application.Services.InventoryItem.Concrete
             return Mapper.Map<InventoryItemDto>(inventoryItem);
         }
 
-        /// <summary>İzlənən məhsulu yalnız deaktiv və silinmiş işarələyir; paralel mətbəx istehlakının yenilənmiş qalığını köhnə nüsxə ilə əvəz etmir.</summary>
-        public async Task<DeleteOrDeactivateResponse> DeleteAsync(int restaurantId, int inventoryItemId)
+        /// <summary>Ayrılmış stoku olmayan məhsulu stok kilidində yumşaq silir; fiziki qalıq dəyişmir.</summary>
+        public Task<DeleteOrDeactivateResponse> DeleteAsync(int restaurantId, int inventoryItemId)
+            => ChangeActivityAsync(restaurantId, inventoryItemId, false, true);
+
+        public Task<DeleteOrDeactivateResponse> ActivateAsync(int restaurantId, int inventoryItemId)
+            => ChangeActivityAsync(restaurantId, inventoryItemId, true, false);
+
+        public Task<DeleteOrDeactivateResponse> DeActivateAsync(int restaurantId, int inventoryItemId)
+            => ChangeActivityAsync(restaurantId, inventoryItemId, false, false);
+
+        /// <summary>Aktivlik dəyişikliyini resept rezervi ilə eyni stok kilidində saxlayır; ayrılmış ərzağın deaktivliyini və silinməsini dayandırır.</summary>
+        private async Task<DeleteOrDeactivateResponse> ChangeActivityAsync(int restaurantId, int inventoryItemId, bool active, bool deleted)
         {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
             var inventoryItem = await GetInventoryItemForMutationAsync(restaurantId, inventoryItemId);
-
-            inventoryItem.IsActive = false;
-            inventoryItem.IsDeleted = true;
+            if (!active && inventoryItem.QuantityReserved > 0) throw new BusinessRuleException(ErrorCode.InventoryStockReserved);
+            inventoryItem.IsActive = active;
+            if (deleted) inventoryItem.IsDeleted = true;
             await _inventoryItemRepository.SaveChangesAsync();
-
-            return Mapper.Map<DeleteOrDeactivateResponse>(inventoryItem);
-        }
-
-        public async Task<DeleteOrDeactivateResponse> ActivateAsync(int restaurantId, int inventoryItemId)
-        {
-            var inventoryItem = await GetInventoryItemForMutationAsync(restaurantId, inventoryItemId);
-
-            inventoryItem.IsActive = true;
-            await _inventoryItemRepository.SaveChangesAsync();
-
-            return Mapper.Map<DeleteOrDeactivateResponse>(inventoryItem);
-        }
-
-        public async Task<DeleteOrDeactivateResponse> DeActivateAsync(int restaurantId, int inventoryItemId)
-        {
-            var inventoryItem = await GetInventoryItemForMutationAsync(restaurantId, inventoryItemId);
-
-            inventoryItem.IsActive = false;
-            await _inventoryItemRepository.SaveChangesAsync();
-
+            await transaction.CommitAsync();
             return Mapper.Map<DeleteOrDeactivateResponse>(inventoryItem);
         }
 
         private static string? NormalizeSearch(string? search)
             => string.IsNullOrWhiteSpace(search) ? null : search.Trim().ToLower();
 
+        /// <summary>Restoran icazəsini yoxlayır və stok sətrini kilidlədikdən sonra ən son izlənən nüsxəni yükləyir.</summary>
         private async Task<Domain.Entities.InventoryItem> GetInventoryItemForMutationAsync(
             int restaurantId,
             int inventoryItemId)
@@ -261,6 +255,7 @@ namespace ECafe.Application.Services.InventoryItem.Concrete
 
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
 
+            await _inventoryItemRepository.LockForStockChangeAsync(restaurantId, [inventoryItemId]);
             var inventoryItem = await _inventoryItemRepository.GetInventoryByRestaurantIdAsync(inventoryItemId, restaurantId);
             return inventoryItem ?? throw new NotFoundException(ErrorCode.InventoryItemNotFound);
         }
