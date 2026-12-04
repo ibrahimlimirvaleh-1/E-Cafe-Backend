@@ -7,7 +7,7 @@ public sealed record OrderStockConsumption(int OrderItemId, int InventoryItemId,
 
 public static class OrderStockPolicy
 {
-    /// <summary>Hər aktiv sifariş sətrinə tam resept tələb edir; vahid çevirməsini və bütün inqrediyentlərin cəmi qalığını mutasiyadan əvvəl yoxlayır.</summary>
+    /// <summary>Hər aktiv sifariş sətrinə tam resept tələb edir; vahid çevirməsini və inqrediyentlərin cəmi sərbəst qalığını mutasiyadan əvvəl yoxlayır.</summary>
     public static IReadOnlyList<OrderStockConsumption> BuildPlan(Order order, IReadOnlyCollection<Recipe> recipes,
         IReadOnlyDictionary<int, InventoryItem> inventory)
     {
@@ -39,9 +39,10 @@ public static class OrderStockPolicy
         {
             var item = inventory[total.Key];
             var required = total.Sum(row => row.Quantity);
-            if (required > item.QuantityOnHand)
+            var available = item.QuantityOnHand - item.QuantityReserved;
+            if (required > available)
                 throw new BusinessRuleException(ErrorCode.KitchenOrderStockInsufficient,
-                    new { Ingredient = item.Name, Required = required, Available = item.QuantityOnHand, Unit = item.Unit.Code });
+                    new { Ingredient = item.Name, Required = required, Available = available, Unit = item.Unit.Code });
         }
         return result;
     }

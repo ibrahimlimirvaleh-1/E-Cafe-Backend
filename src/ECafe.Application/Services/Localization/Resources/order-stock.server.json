@@ -4,19 +4,24 @@
     "en": "The stock quantity exceeds the supported limit.",
     "ru": "Количество на складе превышает допустимый предел."
   },
+  "api.error.InventoryStockReserved": {
+    "az": "Bu ərzağın bir hissəsi sifarişlərə ayrılıb. Ayrılmış miqdarı stokdan çıxarmaq, ərzağı silmək, deaktiv etmək və ya vahidini dəyişmək olmaz. Əvvəl sifarişləri tamamlayın və ya ləğv edin.",
+    "en": "Some of this ingredient is reserved for orders. Reserved stock cannot be withdrawn, deleted, deactivated or changed to another unit. Complete or cancel the orders first.",
+    "ru": "Часть ингредиента зарезервирована для заказов. Её нельзя списать, удалить, деактивировать или изменить единицу. Сначала завершите или отмените заказы."
+  },
   "api.error.KitchenOrderRecipeInvalid": {
     "az": "Sifarişin resepti və ya inqrediyent vahidləri düzgün qurulmayıb. Restoran məsulu resepti yoxlamalıdır.",
     "en": "The order recipe or ingredient units are not configured correctly. Ask the restaurant manager to check the recipe.",
     "ru": "Рецепт заказа или единицы ингредиентов настроены неверно. Попросите менеджера проверить рецепт."
   },
   "api.error.KitchenOrderStockInsufficient": {
-    "az": "{Ingredient} üçün stok çatmır. Tələb olunur: {Required} {Unit}; mövcuddur: {Available} {Unit}. Hazırlama başlanmadı.",
-    "en": "Insufficient stock for {Ingredient}. Required: {Required} {Unit}; available: {Available} {Unit}. Preparation was not started.",
-    "ru": "Недостаточно ингредиента {Ingredient}. Требуется: {Required} {Unit}; в наличии: {Available} {Unit}. Приготовление не начато."
+    "az": "{Ingredient} üçün sərbəst stok çatmır. Tələb olunur: {Required} {Unit}; mövcuddur: {Available} {Unit}. Əməliyyat tamamlanmadı.",
+    "en": "Insufficient available stock for {Ingredient}. Required: {Required} {Unit}; available: {Available} {Unit}. The operation was not completed.",
+    "ru": "Недостаточно свободного ингредиента {Ingredient}. Требуется: {Required} {Unit}; доступно: {Available} {Unit}. Операция не выполнена."
   },
   "api.error.KitchenOrderStockStateInvalid": {
-    "az": "Sifarişin əvvəlki stok hərəkəti mövcuddur. Təkrar silinmə dayandırıldı; restoran məsulu vəziyyəti yoxlamalıdır.",
-    "en": "Stock consumption already exists for this order. Duplicate consumption was blocked; ask the restaurant manager to review it.",
-    "ru": "Расход ингредиентов по этому заказу уже существует. Повторное списание заблокировано; обратитесь к менеджеру."
+    "az": "Sifarişin stok rezervi və ya sərfiyyat izi uyğun deyil. Əməliyyat dayandırıldı; restoran məsulu vəziyyəti yoxlamalıdır.",
+    "en": "The order stock reservation or consumption records are inconsistent. The operation was blocked; ask the restaurant manager to review it.",
+    "ru": "Резерв или расход ингредиентов заказа не согласованы. Операция заблокирована; обратитесь к менеджеру."
   }
 }

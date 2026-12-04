@@ -11,7 +11,8 @@ namespace ECafe.Infrastructure.Configurations.Concrete
         {
             builder.HasKey(e => e.Id).HasName("inventory_items_pkey");
 
-            builder.ToTable("inventory_items", "inventory");
+            builder.ToTable("inventory_items", "inventory", table => table.HasCheckConstraint(
+                "inventory_items_reserved_quantity_check", "quantity_reserved >= 0 AND quantity_reserved <= quantity_on_hand"));
 
             builder.HasIndex(e => new { e.RestaurantId, e.Name }, "inventory_items_restaurant_id_name_key")
                 .IsUnique();
@@ -23,6 +24,7 @@ namespace ECafe.Infrastructure.Configurations.Concrete
                 .HasMaxLength(150)
                 .HasColumnName("name");
             builder.Property(e => e.UnitId).HasColumnName("unit_id");
+            builder.Property(e => e.QuantityReserved).HasPrecision(18, 6).HasDefaultValue(0m).HasColumnName("quantity_reserved");
             builder.Property(e => e.StockCostValue).HasPrecision(InventoryCostPolicy.AmountPrecision, InventoryCostPolicy.AmountScale)
                 .HasColumnName("stock_cost_value");
             builder.Property(e => e.QuantityOnHand)

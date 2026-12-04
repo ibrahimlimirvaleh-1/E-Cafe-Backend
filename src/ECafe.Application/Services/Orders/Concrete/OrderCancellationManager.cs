@@ -30,7 +30,8 @@ namespace ECafe.Application.Services.Orders.Concrete;
 public sealed class OrderCancellationManager(IHttpContextAccessor accessor, IMapper mapper, IConfiguration configuration,
     IOrderRepository orders, ITableSessionRepository sessions, ITableRepository tables,
     IUserRepository users, IUserRestaurantRepository assignments, IInventoryMovementRepository movements,
-    IApplicationDbTransactionFactory transactions, IAuditLogService audit, INotificationService notifications, TimeProvider clock)
+    IApplicationDbTransactionFactory transactions, IAuditLogService audit, INotificationService notifications, TimeProvider clock,
+    IOrderStockService stock)
     : BaseManager(accessor, mapper, configuration), IOrderCancellationService
 {
     /// <summary>Cari aktiv ofisiantın öz masasında hazırlanmamış sifarişi ləğv edir; ilkin yaradana bağlanmır.</summary>
@@ -47,7 +48,7 @@ public sealed class OrderCancellationManager(IHttpContextAccessor accessor, IMap
         CancelOrderRequest request, CancellationToken cancellationToken = default)
         => CustomerOrderTrackingMapper.Map(await CancelAsync(null, tableSessionId, orderId, request, true, cancellationToken));
 
-    /// <summary>Hazırlama, göndərmə və hesablaşma ilə ortaq masa kilidində aidiyyəti təkrar yoxlayır; ləğv, audit və bildiriş vahid transaction-dadır.</summary>
+    /// <summary>Ortaq masa kilidində aidiyyəti təkrar yoxlayır; ləğv, stok rezervinin azad edilməsi, audit və bildiriş vahid transaction-dadır.</summary>
     private async Task<Order> CancelAsync(int? restaurantId, int sessionId, int orderId, CancelOrderRequest request,
         bool customer, CancellationToken token)
     {
@@ -77,6 +78,7 @@ public sealed class OrderCancellationManager(IHttpContextAccessor accessor, IMap
                 movement.RestaurantId == order.RestaurantId &&
                 movement.MovementTypeId == (int)InventoryMovementTypeCode.OrderConsumption, token))
             throw new BusinessRuleException(ErrorCode.OrderCancellationStockConflict);
+        await stock.ReleaseAsync(order, token);
         var fromStatusId = order.StatusId;
         var now = clock.GetUtcNow().UtcDateTime;
         var storedUtc = new DateTime(now.Ticks - now.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc);

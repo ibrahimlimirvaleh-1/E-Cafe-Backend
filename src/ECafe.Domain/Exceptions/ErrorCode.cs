@@ -244,5 +244,6 @@ public enum ErrorCode
     OrderStockReturnQuantitiesInvalid = 5119,
     RestaurantReservationArrivalCutoffInvalid = 5120,
     ReservationArrivalCutoffPassed = 5121,
-    DashboardExportLimitExceeded = 5122
+    DashboardExportLimitExceeded = 5122,
+    InventoryStockReserved = 5124
 }

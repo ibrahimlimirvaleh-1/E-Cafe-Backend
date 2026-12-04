@@ -8,6 +8,7 @@ namespace ECafe.Application.Mappings
         public InventoryItemProfile()
         {
             CreateMap<CreateInventoryItemRequest, Domain.Entities.InventoryItem>()
+                .ForMember(dest => dest.QuantityReserved, opt => opt.Ignore())
                 .ForMember(dest => dest.StockCostValue, opt => opt.Ignore())
                 .ForMember(dest => dest.Translations, opt => opt.Ignore())
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Trim()))
@@ -19,6 +20,7 @@ namespace ECafe.Application.Mappings
                 .ForMember(dest => dest.Movements, opt => opt.Ignore());
 
             CreateMap<Domain.Entities.InventoryItem, InventoryItemDto>()
+                .ForMember(dest => dest.QuantityAvailable, opt => opt.MapFrom(src => src.QuantityOnHand - src.QuantityReserved))
                 .ForMember(dest => dest.HasUnknownStockCost, opt => opt.MapFrom(src =>
                     src.QuantityOnHand > 0 && !src.StockCostValue.HasValue))
                 .ForMember(dest => dest.UnitName, opt => opt.MapFrom(src => src.Unit.Name))
@@ -28,6 +30,7 @@ namespace ECafe.Application.Mappings
             CreateMap<Domain.Entities.InventoryItem, DeleteOrDeactivateResponse>();
 
             CreateMap<UpdateInventoryItemRequest, Domain.Entities.InventoryItem>()
+                .ForMember(dest => dest.QuantityReserved, opt => opt.Ignore())
                 .ForMember(dest => dest.StockCostValue, opt => opt.Ignore())
                 .ForMember(dest => dest.Translations, opt => opt.Ignore())
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Trim()))

@@ -29,12 +29,13 @@ public static class InventoryStockPolicy
         return decimal.Ceiling(quantity * 1000000m) / 1000000m;
     }
 
-    /// <summary>Qalığı mənfiyə və ya sütun həddindən yuxarı çıxarmır; stok bərpa olunanda əvvəlki minimum bildirişini sıfırlayır.</summary>
+    /// <summary>Fiziki qalığı ayrılmış miqdardan aşağı salmır; mənfi qalıq və sütun həddini yoxlayır, bərpada minimum bildirişini sıfırlayır.</summary>
     public static void ApplyChange(InventoryItem item, decimal change)
     {
         var after = checked(item.QuantityOnHand + change);
         if (after < 0) throw new BusinessRuleException(ErrorCode.InventoryStockCannotBeNegative);
         if (after > MaximumQuantity) throw new BusinessRuleException(ErrorCode.InventoryStockQuantityInvalid);
+        if (after < item.QuantityReserved) throw new BusinessRuleException(ErrorCode.InventoryStockReserved);
         item.QuantityOnHand = after;
         if (after > item.LowStockThreshold) item.LastLowStockNotifiedAt = null;
     }
