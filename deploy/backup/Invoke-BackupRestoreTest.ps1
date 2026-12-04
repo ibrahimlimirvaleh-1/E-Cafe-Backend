@@ -1,6 +1,8 @@
 param(
     [string] $BackupPath = 'C:\Users\mirvaleh.ibrahimli\Downloads\ecafe_manual_20261130T123845Z-18554ffe_backup.tar.gz.age',
     [string] $IdentityPath = 'C:\Users\mirvaleh.ibrahimli\ECafe-Recovery-20261130T115312Z-31148d\recovery-identity.age',
+    [string] $ApprovedReceiptPath,
+    [string] $ApprovedReceiptSha256,
     [string] $PythonPath,
     [string] $DockerPath = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe',
     [switch] $PreflightOnly,
@@ -22,6 +24,12 @@ function Invoke-IsolatedRestoreTest {
     }
     $arguments = @('-B', (Join-Path $PSScriptRoot 'restore_local.py'), '--docker', $DockerPath,
         '--backup', $BackupPath, '--identity', $IdentityPath)
+    if ($ApprovedReceiptPath -or $ApprovedReceiptSha256) {
+        if (-not [IO.Path]::IsPathRooted($ApprovedReceiptPath) -or
+            -not (Test-Path -LiteralPath $ApprovedReceiptPath -PathType Leaf) -or
+            $ApprovedReceiptSha256 -cnotmatch '^[0-9a-f]{64}$') { throw 'Approved receipt and its trusted SHA-256 are required.' }
+        $arguments += @('--receipt', $ApprovedReceiptPath, '--receipt-sha256', $ApprovedReceiptSha256)
+    }
     $work = $null
     if ($PreflightOnly) {
         $arguments += '--preflight'
@@ -54,6 +62,7 @@ function Invoke-IsolatedRestoreTest {
                 'docker_environment_override_not_allowed' { Write-Host 'DOCKER_HOST/DOCKER_CONTEXT override-i var. Script hedefi ozbasina deyismir; lokal context-i yoxla.' }
                 'ciphertext_hash_mismatch' { Write-Host 'Backup hash-i uygun deyil. Davam etme.' }
                 'wrong_backup_file' { Write-Host 'Backup fayli/yolu ve ya olcusu uygun deyil.' }
+                'approved_receipt_hash_mismatch' { Write-Host 'Tesdiq faylinin hash-i uygun deyil. Davam etme.' }
             }
         }
         return $false

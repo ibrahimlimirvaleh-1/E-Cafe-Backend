@@ -8,10 +8,11 @@ import subprocess
 import tarfile
 import threading
 
+from backup_approval import BackupApproval, RECIPIENT_SHA256
+
 BACKUP_SHA256 = "567626e226c1640c6c78ab75972d6a5ca59833cfee20b3ad1d6f447a9af65780"
 BACKUP_BYTES = 444049794
 BACKUP_RUN = "20261130T123845Z-18554ffe"
-RECIPIENT_SHA256 = "3d373d60f448646259e72165d9099fbec69b2816844d964dc5e372d3ed5db87a"
 STATIC_FILES = {"manifest.json", "database.dump", "objects.json", "roles.sql", "runtime-private.json",
     "private-releases.tar", "data-protection-keys.tar", "redis-acl.tar",
     "config/api.env", "config/docker-compose.yml", "config/docker-compose.override.yml",
@@ -20,14 +21,15 @@ DIRECTORIES = {"objects", "config"}
 
 
 # Backup adi deyil, evvel tesdiqlenmis butov ciphertext hash/olcu yoxlanir.
-def verify_ciphertext(path):
+def verify_ciphertext(path, approval=None):
+    approval = approval or BackupApproval(BACKUP_RUN, BACKUP_SHA256, BACKUP_BYTES, RECIPIENT_SHA256)
     path = Path(path)
-    if path.is_symlink() or not path.is_file() or path.stat().st_size != BACKUP_BYTES:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != approval.ciphertext_bytes:
         raise ValueError("wrong_backup_file")
     value = hashlib.sha256()
     with path.open("rb") as source:
         for block in iter(lambda: source.read(1024 * 1024), b""): value.update(block)
-    if value.hexdigest() != BACKUP_SHA256:
+    if value.hexdigest() != approval.sha256:
         raise ValueError("ciphertext_hash_mismatch")
 
 
@@ -46,7 +48,8 @@ def validate_member(member):
 
 
 # Butun component hashlerini axinla yoxlayir; yalniz DB ve object byte-lari private work qovluguna yazilir.
-def validate_stream(stream, payload):
+def validate_stream(stream, payload, approval=None):
+    approval = approval or BackupApproval(BACKUP_RUN, BACKUP_SHA256, BACKUP_BYTES, RECIPIENT_SHA256)
     payload = Path(payload)
     if any(payload.iterdir()): raise ValueError("payload_not_empty")
     (payload / "objects").mkdir(mode=0o700)
@@ -79,8 +82,11 @@ def validate_stream(stream, payload):
             observed[name] = {"bytes": size, "sha256": value.hexdigest()}
             if keep_json: small[name] = json.loads(raw)
     manifest = small.get("manifest.json", {})
-    if manifest.get("version") != 1 or manifest.get("run_id") != BACKUP_RUN or manifest.get("recipient_sha256") != RECIPIENT_SHA256:
+    if manifest.get("version") != 1 or manifest.get("run_id") != approval.run_id or manifest.get("recipient_sha256") != approval.recipient_sha256:
         raise ValueError("unexpected_manifest")
+    if ((approval.object_count is not None and manifest.get("object_count") != approval.object_count) or
+        (approval.active_file_references is not None and manifest.get("active_file_references") != approval.active_file_references)):
+        raise ValueError("approved_manifest_count_mismatch")
     expected = {}
     for entry in manifest.get("files", []):
         name = entry.get("path")
@@ -110,14 +116,14 @@ def validate_stream(stream, payload):
 
 
 # Parolu age oz konsolunda sorusur; decrypted tar stderr/terminala ve ya tam tar faylina yazilmir.
-def decrypt_and_validate(age, identity, backup, payload):
+def decrypt_and_validate(age, identity, backup, payload, approval=None):
     process = subprocess.Popen([str(age), "--decrypt", "--identity", str(identity), str(backup)],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     timer = threading.Timer(900, process.kill)
     timer.daemon = True
     timer.start()
     try:
-        result = validate_stream(process.stdout, payload)
+        result = validate_stream(process.stdout, payload, approval)
         tail_bytes = 0
         for tail in iter(lambda: process.stdout.read(65536), b""):
             tail_bytes += len(tail)
