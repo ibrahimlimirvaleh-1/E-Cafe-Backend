@@ -86,12 +86,16 @@ public static class Routes
         public const string GetMyReadyOrders = Collection + "/ready-orders";
         public const string GetMyOpenSession = Collection + "/{tableSessionId:int}";
         public const string CloseReviews = Base + "/restaurants/{restaurantId:int}/table-sessions/close-reviews";
+        public const string WalkInTables = Base + "/restaurants/{restaurantId:int}/table-sessions/walk-in/tables";
     }
 
     public static class TableSessionFlow
     {
         public const string ContinueService = Base + "/restaurants/{restaurantId:int}/table-sessions/{tableSessionId:int}/continue-service";
         public const string CompleteOwnReservation = Base + "/restaurants/{restaurantId:int}/reservations/{reservationId:int}/complete-service";
+        public const string OpenWalkIn = Base + "/restaurants/{restaurantId:int}/table-sessions/walk-in";
+        public const string CompleteWalkIn = Base + "/restaurants/{restaurantId:int}/table-sessions/{tableSessionId:int}/complete-walk-in";
+        public const string CompleteWalkInForRestaurant = Base + "/restaurants/{restaurantId:int}/table-sessions/{tableSessionId:int}/complete-walk-in-for-restaurant";
     }
 
     public static class Order

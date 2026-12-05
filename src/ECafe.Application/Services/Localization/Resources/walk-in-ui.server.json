@@ -1,0 +1,147 @@
+{
+  "ui.walkIn.open": {
+    "az": "Masa aç",
+    "en": "Open table",
+    "ru": "Открыть стол"
+  },
+  "ui.walkIn.label": {
+    "az": "Rezervasiyasız xidmət",
+    "en": "Walk-in service",
+    "ru": "Без бронирования"
+  },
+  "ui.walkIn.guests": {
+    "az": "Qonaq sayı",
+    "en": "Guest count",
+    "ru": "Количество гостей"
+  },
+  "ui.walkIn.refresh": {
+    "az": "Boş masaları yenilə",
+    "en": "Refresh available tables",
+    "ru": "Обновить свободные столы"
+  },
+  "ui.walkIn.available": {
+    "az": "Uyğun boş masalar",
+    "en": "Suitable available tables",
+    "ru": "Подходящие свободные столы"
+  },
+  "ui.walkIn.loading": {
+    "az": "Boş masalar yoxlanılır…",
+    "en": "Checking available tables…",
+    "ru": "Проверяем свободные столы…"
+  },
+  "ui.walkIn.loadFailed": {
+    "az": "Boş masalar yüklənmədi.",
+    "en": "Available tables could not be loaded.",
+    "ru": "Не удалось загрузить свободные столы."
+  },
+  "ui.walkIn.empty": {
+    "az": "Bu qonaq sayına uyğun boş masa yoxdur.",
+    "en": "No table is available for this guest count.",
+    "ru": "Нет свободного стола для такого количества гостей."
+  },
+  "ui.walkIn.pages": {
+    "az": "Boş masa səhifələri",
+    "en": "Available table pages",
+    "ru": "Страницы свободных столов"
+  },
+  "ui.walkIn.departBy": {
+    "az": "Masanın təhvil vaxtı:",
+    "en": "Table must be vacated by:",
+    "ru": "Освободить стол до:"
+  },
+  "ui.walkIn.consent": {
+    "az": "Qonağa təhvil vaxtını bildirdim və razılığını aldım.",
+    "en": "I informed the guest of the departure time and obtained their agreement.",
+    "ru": "Я сообщил гостю время освобождения стола и получил его согласие."
+  },
+  "ui.walkIn.pending": {
+    "az": "Əvvəlki masa açma sorğusunun nəticəsi təsdiqlənməyib. Yeni sessiya yaratmadan eyni sorğunu yoxlayın.",
+    "en": "A previous table-opening request has not been confirmed. Check the same request before creating another session.",
+    "ru": "Предыдущий запрос на открытие стола не подтверждён. Проверьте тот же запрос, прежде чем создавать новую сессию."
+  },
+  "ui.walkIn.requestSummary": {
+    "az": "Masa ID: {{table}} · Qonaq sayı: {{count}}",
+    "en": "Table ID: {{table}} · Guests: {{count}}",
+    "ru": "ID стола: {{table}} · Гостей: {{count}}"
+  },
+  "ui.walkIn.unknown": {
+    "az": "Masa açma əməliyyatının nəticəsi bilinmir. Eyni sorğunu yenidən yoxlayın.",
+    "en": "The table-opening result is unknown. Check the same request again.",
+    "ru": "Результат открытия стола неизвестен. Проверьте тот же запрос повторно."
+  },
+  "ui.walkIn.invalidResponse": {
+    "az": "Server cavabını təsdiqləmək mümkün olmadı.",
+    "en": "The server response could not be verified.",
+    "ru": "Не удалось подтвердить ответ сервера."
+  },
+  "ui.walkIn.requestInvalid": {
+    "az": "Masa və qonaq sayı seçimini yoxlayın.",
+    "en": "Check the selected table and guest count.",
+    "ru": "Проверьте выбранный стол и количество гостей."
+  },
+  "ui.walkIn.conflict": {
+    "az": "Bu sorğu başqa seçimlə istifadə edilib. Masanı yenidən seçin və şərtləri təsdiqləyin.",
+    "en": "This request was used with different selections. Select a table again and confirm the terms.",
+    "ru": "Этот запрос использован с другими параметрами. Выберите стол заново и подтвердите условия."
+  },
+  "ui.walkIn.termsChanged": {
+    "az": "Masanın təhvil vaxtı və ya əlçatanlığı dəyişib. Masanı yenidən seçin və qonağın razılığını alın.",
+    "en": "The departure time or table availability has changed. Select a table again and obtain the guest's agreement.",
+    "ru": "Время освобождения или доступность стола изменились. Выберите стол заново и получите согласие гостя."
+  },
+  "ui.walkIn.consentRequired": {
+    "az": "Qonağın təhvil vaxtına razılığını təsdiqləyin.",
+    "en": "Confirm the guest's agreement to the departure time.",
+    "ru": "Подтвердите согласие гостя со временем освобождения стола."
+  },
+  "ui.walkIn.tableTaken": {
+    "az": "Bu masa artıq əlçatan deyil. Yenilənmiş siyahıdan başqa masa seçin.",
+    "en": "This table is no longer available. Choose another table from the updated list.",
+    "ru": "Этот стол больше недоступен. Выберите другой стол из обновлённого списка."
+  },
+  "ui.walkIn.storageError": {
+    "az": "Sorğunu yadda saxlamaq mümkün olmadı. Brauzerin yaddaş icazələrini yoxlayın.",
+    "en": "The request could not be saved. Check the browser's storage permissions.",
+    "ru": "Не удалось сохранить запрос. Проверьте разрешения хранилища браузера."
+  },
+  "ui.walkIn.openFailed": {
+    "az": "Masa sessiyası açıla bilmədi.",
+    "en": "The table session could not be opened.",
+    "ru": "Не удалось открыть сессию стола."
+  },
+  "ui.walkIn.opening": {
+    "az": "Açılır…",
+    "en": "Opening…",
+    "ru": "Открываем…"
+  },
+  "ui.walkIn.retry": {
+    "az": "Eyni sorğunu yoxla",
+    "en": "Check same request",
+    "ru": "Проверить тот же запрос"
+  },
+  "ui.walkIn.table": {
+    "az": "Masa-{{number}}",
+    "en": "Table {{number}}",
+    "ru": "Стол {{number}}"
+  },
+  "ui.walkIn.capacity": {
+    "az": "Tutum: {{count}}",
+    "en": "Capacity: {{count}}",
+    "ru": "Вместимость: {{count}}"
+  },
+  "ui.walkIn.alreadyClosed": {
+    "az": "Əvvəlki sorğuya aid masa sessiyası artıq bağlanıb. Yeni sessiya açılmadı.",
+    "en": "The session from the previous request is already closed. No new session was opened.",
+    "ru": "Сессия из предыдущего запроса уже закрыта. Новая сессия не создавалась."
+  },
+  "ui.walkIn.closeUnknown": {
+    "az": "Bağlama əməliyyatının nəticəsi bilinmir. Eyni sessiyanın bağlanmasını yenidən yoxlayın.",
+    "en": "The closing result is unknown. Check the same session's closure again.",
+    "ru": "Результат закрытия неизвестен. Повторно проверьте закрытие той же сессии."
+  },
+  "ui.walkIn.retryClose": {
+    "az": "Bağlanmanı yenidən yoxla",
+    "en": "Check closure again",
+    "ru": "Проверить закрытие"
+  }
+}

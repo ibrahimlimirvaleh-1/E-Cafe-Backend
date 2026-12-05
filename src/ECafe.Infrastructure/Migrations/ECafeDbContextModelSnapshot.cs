@@ -5729,6 +5729,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("MustVacateAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("must_vacate_at");
+
                     b.Property<string>("Note")
                         .HasColumnType("text")
                         .HasColumnName("note");
@@ -5738,6 +5742,14 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("opened_at")
                         .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("OpeningRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opening_request_id");
+
+                    b.Property<int?>("PeopleCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("people_count");
 
                     b.Property<int?>("ReservationId")
                         .HasColumnType("integer")
@@ -5777,6 +5789,9 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.HasIndex(new[] { "CustomerUserId" }, "table_sessions_customer_user_id_idx");
 
+                    b.HasIndex(new[] { "RestaurantId", "OpeningRequestId" }, "table_sessions_opening_request_uidx")
+                        .IsUnique();
+
                     b.HasIndex(new[] { "ReservationId" }, "table_sessions_reservation_id_idx");
 
                     b.HasIndex(new[] { "RestaurantId", "TableId", "StatusId" }, "table_sessions_restaurant_table_status_idx");
@@ -5787,7 +5802,12 @@ namespace ECafe.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("status_id = 7001 AND \"IsDeleted\" = false");
 
-                    b.ToTable("table_sessions", "ops");
+                    b.ToTable("table_sessions", "ops", t =>
+                        {
+                            t.HasCheckConstraint("table_sessions_people_count_check", "people_count IS NULL OR people_count BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("table_sessions_walk_in_terms_check", "opening_request_id IS NULL OR (opening_request_id <> '00000000-0000-0000-0000-000000000000'::uuid AND reservation_id IS NULL AND customer_user_id IS NULL AND waiter_user_id IS NOT NULL AND people_count IS NOT NULL AND must_vacate_at IS NOT NULL AND must_vacate_at > opened_at)");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.TableTranslation", b =>

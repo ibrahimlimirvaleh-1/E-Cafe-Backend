@@ -9,6 +9,10 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.WalkInRequestInvalid] = "Walk-in table and guest count (1-100) must be valid; a request ID and the displayed departure time are required.",
+        [ErrorCode.WalkInRequestConflict] = "This table-opening request was already used with different details.",
+        [ErrorCode.WalkInTermsChanged] = "The table departure time changed. Refresh the available tables and confirm the new terms.",
+        [ErrorCode.WalkInConsentRequired] = "Confirm that the guests were informed of the table departure time.",
         [ErrorCode.BusinessRuleViolation] = "Business rule violation.",
         [ErrorCode.MfaEnrollmentRequired] = "Admin authenticator setup is required. Contact the platform operator.",
         [ErrorCode.MfaInvalidCode] = "The authenticator or recovery code is invalid or already used.",

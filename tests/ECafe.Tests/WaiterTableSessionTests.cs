@@ -414,7 +414,11 @@ public sealed class WaiterTableSessionTests
         Assert.Equal($"Permission:{(int)PermissionCode.ManageOrders}", ready.GetCustomAttribute<HasPermissionAttribute>()!.Policy);
         Assert.Equal(ECafe.Application.Routes.Routes.TableSession.GetMyReadyOrders, ready.GetCustomAttribute<HttpGetAttribute>()!.Template);
         Assert.Contains("TableSession.GetMyReadyOrders", EcafeSwaggerMetadata.Endpoints.Keys);
-        Assert.Equal(4, controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Length);
+        var walkIn = controller.GetMethod(nameof(TableSessionController.GetWalkInTables))!;
+        Assert.Equal($"Permission:{(int)PermissionCode.ManageOrders}", walkIn.GetCustomAttribute<HasPermissionAttribute>()!.Policy);
+        Assert.Equal(ECafe.Application.Routes.Routes.TableSession.WalkInTables, walkIn.GetCustomAttribute<HttpGetAttribute>()!.Template);
+        Assert.Contains("TableSession.GetWalkInTables", EcafeSwaggerMetadata.Endpoints.Keys);
+        Assert.Equal(5, controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Length);
     }
 
     private sealed class TranslationVerifiedException : Exception;

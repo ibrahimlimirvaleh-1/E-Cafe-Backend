@@ -117,6 +117,7 @@ namespace ECafe.Application
             services.AddScoped<IUserService, UserManager>();
             services.AddScoped<ITableService, TableManager>();
             services.AddScoped<ITableSessionService, TableSessionManager>();
+            services.AddScoped<IWalkInTableSessionService, WalkInTableSessionManager>();
             services.AddScoped<ITableSessionCloseReviewService, TableSessionCloseReviewManager>();
             services.AddOptions<TableSessionReviewOptions>()
                 .Configure<IConfiguration>((options, configuration) => configuration.GetSection(TableSessionReviewOptions.SectionName).Bind(options))
