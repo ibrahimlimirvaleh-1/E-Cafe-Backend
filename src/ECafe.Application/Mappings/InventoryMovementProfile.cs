@@ -59,7 +59,9 @@ namespace ECafe.Application.Mappings
                 .ForMember(dest => dest.OrderItemQuantity, opt => opt.MapFrom(src =>
                     src.RelatedOrderItem != null && src.RelatedOrderItem.OrderId == src.RelatedOrderId &&
                     src.RelatedOrderItem.Order.RestaurantId == src.RestaurantId
-                        ? (int?)src.RelatedOrderItem.Quantity : null))
+                        ? (int?)(src.MovementTypeId == (int)InventoryMovementTypeCode.OrderConsumption
+                            ? src.RelatedOrderItem.ConsumedQuantitySnapshot ?? src.RelatedOrderItem.Quantity
+                            : src.RelatedOrderItem.Quantity) : null))
                 .ForMember(dest => dest.TableNo, opt => opt.MapFrom(src =>
                     src.RelatedOrderItem != null && src.RelatedOrderItem.OrderId == src.RelatedOrderId &&
                     src.RelatedOrderItem.Order.RestaurantId == src.RestaurantId &&
