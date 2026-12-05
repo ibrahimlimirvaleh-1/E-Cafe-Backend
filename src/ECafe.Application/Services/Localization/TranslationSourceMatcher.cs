@@ -34,7 +34,7 @@ public sealed partial class TranslationSourceMatcher
         }
     }
 
-    /// <summary>Yalnız tam uyğun sistem şablonunu tanıyır; sabit kənarları əvvəlcədən yoxlayır, regex vaxtı bitərsə ilkin mətnin saxlanması üçün uyğunluq qaytarmır.</summary>
+    /// <summary>Tam uyğunluq və uzunluq həddini qoruyur; tək parametri literal kənarlardan ayırır, çox parametrli regex-in vaxtı bitərsə ilkin mətni saxlayır.</summary>
     public TranslationMatch? Match(string source)
     {
         if (source.Length > 16000) return null;
@@ -44,6 +44,12 @@ public sealed partial class TranslationSourceMatcher
             if (source.Length < template.Prefix.Length + template.Suffix.Length ||
                 !source.StartsWith(template.Prefix, StringComparison.Ordinal) ||
                 !source.EndsWith(template.Suffix, StringComparison.Ordinal)) continue;
+
+            if (template.Names.Length == 1)
+                return new(template.Key, new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    [template.Names[0]] = source.Substring(template.Prefix.Length, source.Length - template.Prefix.Length - template.Suffix.Length)
+                });
 
             Match match;
             try
