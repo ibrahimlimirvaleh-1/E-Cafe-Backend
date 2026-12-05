@@ -32,13 +32,15 @@ public static class TableSessionBillingPolicy
             if (lines.Count == 0) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
             foreach (var line in lines)
             {
-                if (line.Quantity <= 0 || line.UnitPriceSnapshot < 0 || line.LineTotal < 0 ||
-                    line.LineTotal != decimal.Round(line.Quantity * line.UnitPriceSnapshot, 2) ||
+                if (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity || line.UnitPriceSnapshot < 0 || line.LineTotal < 0 ||
+                    line.LineTotal != decimal.Round((line.Quantity - line.CancelledQuantity) * line.UnitPriceSnapshot, 2) ||
                     line.LineTotal != decimal.Round(line.LineTotal, 2))
                     throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
                 if (order.StatusId != OrderStatusId(OrderStatus.PendingWaiterConfirmation)) total += line.LineTotal;
                 signature.Append(order.Id).Append(':').Append(line.Id).Append(':').Append(line.Quantity)
-                    .Append(':').Append(line.LineTotal.ToString("G29", CultureInfo.InvariantCulture)).Append('|');
+                    .Append(':').Append(line.LineTotal.ToString("G29", CultureInfo.InvariantCulture));
+                if (line.CancelledQuantity > 0) signature.Append(":cancelled:").Append(line.CancelledQuantity);
+                signature.Append('|');
             }
         }
         if (total > MaximumAmount) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);

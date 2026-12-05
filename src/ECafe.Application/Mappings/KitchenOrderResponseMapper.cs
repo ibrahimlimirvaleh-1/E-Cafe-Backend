@@ -12,7 +12,7 @@ public static class KitchenOrderResponseMapper
         => new(order.Id, order.RestaurantId, order.TableId, TableName(order.Table), order.TableSessionId, order.WaiterUserId,
             order.StatusId, AsUtc(order.OpenedAt), AsUtc(order.SentToKitchenAt!.Value), order.Note,
             order.OrderItems.Where(line => !line.IsDeleted).OrderBy(line => line.Id).Select(line => new KitchenOrderLineResponse(
-                line.Id, line.ItemId, line.NameSnapshot, line.Quantity, line.Note)).ToList(), order.Restaurant.TimeZone,
+                line.Id, line.ItemId, line.NameSnapshot, line.Quantity, line.Note, line.CancelledQuantity)).ToList(), order.Restaurant.TimeZone,
             AsNullableUtc(order.AcceptedAt), AsNullableUtc(order.PreparingAt), AsNullableUtc(order.ReadyAt),
             order.AcceptedByUserId, order.PreparingByUserId, order.ReadyByUserId,
             KitchenOrderProgressPolicy.CanApply(order, OrderStatus.Accepted),

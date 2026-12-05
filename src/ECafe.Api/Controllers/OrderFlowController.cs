@@ -12,6 +12,13 @@ namespace ECafe.Api.Controllers;
 [HasPermission(PermissionCode.ManageOrders)]
 public sealed class OrderFlowController : BaseController
 {
+    /// <summary>Seçilmiş məhsul miqdarını sorğu açarı ilə bir dəfə ləğv edir; hazırlanan sifarişdə mövcud mətbəx qərarını tələb edir.</summary>
+    [HttpPost(ApiRoutes.OrderFlow.CancelItems)]
+    [ProducesResponseType(typeof(SessionOrderResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> CancelItems([FromRoute] int restaurantId, [FromRoute] int tableSessionId,
+        [FromRoute] int orderId, [FromBody] CancelOrderItemsRequest request, CancellationToken token)
+        => Ok(await Mediator.Send(new CancelWaiterOrderItemsCommand(restaurantId, tableSessionId, orderId, request), token));
+
     /// <summary>Hazırlanan sifariş üçün məsul ofisiantın səbəbli ləğv sorğusunu mətbəxə göndərir; hələ sifarişi ləğv etmir.</summary>
     [HttpPost(ApiRoutes.OrderFlow.RequestCancellation)]
     [ProducesResponseType(typeof(SessionOrderResponse), StatusCodes.Status200OK)]

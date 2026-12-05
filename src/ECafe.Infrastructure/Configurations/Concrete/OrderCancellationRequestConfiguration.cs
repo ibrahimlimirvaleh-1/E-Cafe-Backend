@@ -13,6 +13,7 @@ public sealed class OrderCancellationRequestConfiguration : IEntityTypeConfigura
         builder.HasKey(request => request.Id);
         builder.Property(request => request.Reason).HasMaxLength(500).IsRequired();
         builder.Property(request => request.DecisionReason).HasMaxLength(500);
+        builder.Property(request => request.SelectedItemsJson).HasColumnType("jsonb");
         builder.HasOne(request => request.Order).WithOne(order => order.CancellationRequest)
             .HasForeignKey<OrderCancellationRequest>(request => request.OrderId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(request => request.OrderId).IsUnique();

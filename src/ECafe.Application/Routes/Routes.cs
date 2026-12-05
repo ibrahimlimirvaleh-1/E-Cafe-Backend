@@ -115,6 +115,7 @@ public static class Routes
         public const string Create = GetOrders;
         public const string GetOrder = GetOrders + "/{orderId:int}";
         public const string Cancel = GetOrder + "/cancel";
+        public const string CancelItems = GetOrder + "/cancel-items";
         public const string RequestCancellation = GetOrder + "/cancellation-request";
     }
 
@@ -123,6 +124,7 @@ public static class Routes
         public const string SendToKitchen = Order.GetById + "/send-to-kitchen";
         public const string MarkServed = Order.GetById + "/serve";
         public const string Cancel = Order.GetById + "/cancel";
+        public const string CancelItems = Order.GetById + "/cancel-items";
         public const string RequestCancellation = Order.GetById + "/cancellation-request";
         public const string ForwardCancellation = RequestCancellation + "/forward";
     }

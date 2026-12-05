@@ -28,8 +28,8 @@ public static class CustomerOrderSubmissionPolicy
         order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.PendingWaiterConfirmation) &&
         order.SentToKitchenAt == null && order.AcceptedAt == null && order.PreparingAt == null &&
         order.ReadyAt == null && order.ServedAt == null && order.ClosedAt == null && order.CancelledAt == null &&
-        order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > 0) &&
-        !order.OrderItems.Any(line => !line.IsDeleted && line.Quantity <= 0) &&
+        order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity) &&
+        !order.OrderItems.Any(line => !line.IsDeleted && (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity)) &&
         !order.Payments.Any(payment => !payment.IsDeleted &&
             (payment.PaymentStatusId == StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Pending) ||
              payment.PaymentStatusId == StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Paid) || payment.RequiresRefund));

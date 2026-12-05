@@ -12,8 +12,8 @@ public static class OrderStockPolicy
         IReadOnlyDictionary<int, InventoryItem> inventory)
     {
         var result = new List<OrderStockConsumption>();
-        var lines = order.OrderItems.Where(line => !line.IsDeleted).OrderBy(line => line.Id).ToList();
-        if (lines.Count == 0 || lines.Any(line => line.Id <= 0 || line.Quantity <= 0)) InvalidRecipe();
+        var lines = order.OrderItems.Where(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity).OrderBy(line => line.Id).ToList();
+        if (lines.Count == 0 || lines.Any(line => line.Id <= 0 || line.Quantity <= 0 || line.CancelledQuantity < 0)) InvalidRecipe();
         foreach (var line in lines)
         {
             var ingredients = recipes.Where(recipe => recipe.ItemId == line.ItemId && !recipe.IsDeleted && recipe.IsActive).ToList();
@@ -29,7 +29,7 @@ public static class OrderStockPolicy
                         recipe.Item.IsDeleted || recipe.Item.RestaurantId != order.RestaurantId)
                         InvalidRecipe();
                     try { quantity = checked(quantity + InventoryStockPolicy.ConvertQuantity(
-                        checked(recipe.Quantity * line.Quantity), recipe.Unit!, item!.Unit)); }
+                        checked(recipe.Quantity * (line.Quantity - line.CancelledQuantity)), recipe.Unit!, item!.Unit)); }
                     catch (Exception error) when (error is OverflowException or BusinessRuleException) { InvalidRecipe(); }
                 }
                 result.Add(new(line.Id, group.Key, item!.UnitId, InventoryStockPolicy.RoundConsumption(quantity)));

@@ -1,0 +1,112 @@
+{
+  "ui.itemCancel.action": {
+    "az": "Məhsul üzrə ləğv",
+    "en": "Cancel selected items",
+    "ru": "Отменить выбранные позиции"
+  },
+  "ui.itemCancel.title": {
+    "az": "Sifariş #{{id}} · Məhsul ləğvi",
+    "en": "Order #{{id}} · Item cancellation",
+    "ru": "Заказ #{{id}} · Отмена позиций"
+  },
+  "ui.itemCancel.products": {
+    "az": "Məhsulları seçin",
+    "en": "Select items",
+    "ru": "Выберите позиции"
+  },
+  "ui.itemCancel.quantity": {
+    "az": "Ləğv sayı",
+    "en": "Cancel quantity",
+    "ru": "К отмене"
+  },
+  "ui.itemCancel.quantityFor": {
+    "az": "{{name}} üçün ləğv sayı",
+    "en": "Quantity to cancel for {{name}}",
+    "ru": "Количество для отмены: {{name}}"
+  },
+  "ui.itemCancel.remaining": {
+    "az": "Qalan: {{count}}",
+    "en": "Remaining: {{count}}",
+    "ru": "Осталось: {{count}}"
+  },
+  "ui.itemCancel.cancelledCount": {
+    "az": "{{count}} ləğv edilib",
+    "en": "{{count}} cancelled",
+    "ru": "Отменено: {{count}}"
+  },
+  "ui.itemCancel.summary": {
+    "az": "Ləğv xülasəsi",
+    "en": "Cancellation summary",
+    "ru": "Итог отмены"
+  },
+  "ui.itemCancel.selectedCount": {
+    "az": "{{count}} məhsul seçilib",
+    "en": "{{count}} items selected",
+    "ru": "Выбрано: {{count}}"
+  },
+  "ui.itemCancel.selectedProducts": {
+    "az": "Ləğv üçün seçilmiş məhsullar",
+    "en": "Items selected for cancellation",
+    "ru": "Позиции, выбранные для отмены"
+  },
+  "ui.itemCancel.direct": {
+    "az": "Seçilmiş miqdar sifarişdən çıxarılacaq. Digər məhsullar saxlanılacaq.",
+    "en": "The selected quantities will be removed from this order. Other items will remain.",
+    "ru": "Выбранное количество будет исключено из заказа. Остальные позиции сохранятся."
+  },
+  "ui.itemCancel.preparing": {
+    "az": "Hazırlıq başlayıb. Seçim təsdiq üçün göndəriləcək; qərara qədər sifariş və hesab dəyişməyəcək.",
+    "en": "Preparation has started. Your selection will be sent for approval; the order and bill stay unchanged until a decision.",
+    "ru": "Приготовление началось. Выбор будет отправлен на согласование; до решения заказ и счёт не изменятся."
+  },
+  "ui.itemCancel.billing": {
+    "az": "Hesab yalnız serverdə ləğv təsdiqləndikdən sonra yenilənir.",
+    "en": "The bill updates only after the server confirms cancellation.",
+    "ru": "Счёт обновится только после подтверждения отмены сервером."
+  },
+  "ui.itemCancel.confirm": {
+    "az": "Seçilmiş miqdarı ləğv et",
+    "en": "Cancel selected quantities",
+    "ru": "Отменить выбранное количество"
+  },
+  "ui.itemCancel.request": {
+    "az": "Ləğv sorğusu göndər",
+    "en": "Request cancellation",
+    "ru": "Запросить отмену"
+  },
+  "ui.itemCancel.cancelled": {
+    "az": "Seçilmiş məhsulların ləğvi təsdiqləndi.",
+    "en": "Cancellation of the selected items is confirmed.",
+    "ru": "Отмена выбранных позиций подтверждена."
+  },
+  "ui.itemCancel.requested": {
+    "az": "Məhsulların ləğvi üçün sorğu göndərildi. Təsdiq gözlənilir.",
+    "en": "The item cancellation request was sent. Approval is pending.",
+    "ru": "Запрос на отмену позиций отправлен. Ожидается решение."
+  },
+  "ui.itemCancel.resolved": {
+    "az": "Bu ləğv sorğusu artıq yekunlaşdırılıb. Son vəziyyəti sifarişdə yoxlayın.",
+    "en": "This cancellation request has already been resolved. Check the order for the latest status.",
+    "ru": "Этот запрос на отмену уже рассмотрен. Проверьте актуальный статус заказа."
+  },
+  "ui.itemCancel.invalid": {
+    "az": "Ən azı bir məhsul seçin, qalan saydan artıq olmayan tam miqdar və 3–500 simvolluq səbəb yazın.",
+    "en": "Select at least one item, enter whole quantities within the remaining amounts, and provide a reason of 3–500 characters.",
+    "ru": "Выберите хотя бы одну позицию, укажите целое количество не больше остатка и причину длиной 3–500 символов."
+  },
+  "ui.itemCancel.conflict": {
+    "az": "Sifarişin şərtləri dəyişib. Yenilənmiş məlumatları yoxlayıb yenidən seçim edin.",
+    "en": "The order has changed. Check the updated details and select the items again.",
+    "ru": "Заказ изменился. Проверьте новые данные и повторите выбор."
+  },
+  "ui.itemCancel.uncertain": {
+    "az": "Sorğunun nəticəsi hələ təsdiqlənməyib. Yeni sorğu yaratmadan eyni seçim və eyni sorğu ilə yenidən yoxlayın.",
+    "en": "The request outcome is not yet confirmed. Retry the same request and selection without creating a new request.",
+    "ru": "Результат запроса пока не подтверждён. Повторите тот же запрос с тем же выбором, не создавая новый."
+  },
+  "ui.itemCancel.storage": {
+    "az": "Təkrar cəhdi təhlükəsiz saxlamaq mümkün olmadı. Sorğu göndərilmədi.",
+    "en": "The retry details could not be stored safely. No request was sent.",
+    "ru": "Не удалось безопасно сохранить данные для повтора. Запрос не отправлен."
+  }
+}

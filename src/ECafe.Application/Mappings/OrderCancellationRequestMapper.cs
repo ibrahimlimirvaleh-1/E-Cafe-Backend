@@ -11,5 +11,9 @@ public static class OrderCancellationRequestMapper
         => request == null ? null : new(request.Id, (int)request.StatusId, request.Reason, AsUtc(request.RequestedAt),
             AsNullableUtc(request.ForwardedAt), AsNullableUtc(request.ResolvedAt),
             request.StatusId == Domain.Enums.OrderCancellationRequestStatus.Expired ? null : request.DecisionReason,
-            request.IngredientsUnused, AsNullableUtc(request.StockReturnedAt), request.StockReturnMode);
+            request.IngredientsUnused, AsNullableUtc(request.StockReturnedAt), request.StockReturnMode, SelectedItems(request.SelectedItemsJson));
+
+    /// <summary>Serverdə saxlanmış seçimdən yalnız məhsul adı, ID və sayını çıxarır; mətbəxə qiymət nüsxəsi və daxili məlumat vermir.</summary>
+    public static IReadOnlyList<OrderCancellationItemResponse>? SelectedItems(string? json)
+        => Domain.Policies.OrderItemCancellationPolicy.Read(json)?.Select(row => new OrderCancellationItemResponse(row.OrderItemId, row.Quantity, row.Name)).ToArray();
 }

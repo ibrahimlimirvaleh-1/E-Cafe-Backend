@@ -11,8 +11,8 @@ public static class OrderServingPolicy
     public static Expression<Func<Order, bool>> ReadyToServe { get; } = order =>
         !order.IsDeleted && order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Ready) &&
             order.SentToKitchenAt.HasValue && order.ReadyAt.HasValue && order.ServedAt == null && order.ClosedAt == null &&
-            order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > 0) &&
-            !order.OrderItems.Any(line => !line.IsDeleted && line.Quantity <= 0);
+            order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity) &&
+            !order.OrderItems.Any(line => !line.IsDeleted && (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity));
 
     private static readonly Func<Order, bool> ReadyToServeCheck = ReadyToServe.Compile();
 

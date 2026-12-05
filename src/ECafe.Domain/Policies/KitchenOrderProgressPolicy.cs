@@ -10,7 +10,7 @@ public static class KitchenOrderProgressPolicy
     public static bool CanApply(Order order, OrderStatus target)
         => IsActiveKitchenOrder(order) && order.StatusId == StatusIds.Build(StatusType.Order, (int)Previous(target)) &&
            (target != OrderStatus.Ready || order.CancellationRequest?.StatusId != OrderCancellationRequestStatus.PendingKitchen) &&
-           GetMilestone(order, target).At == null && order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > 0);
+           GetMilestone(order, target).At == null && order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity);
 
     /// <summary>İlk keçiddə vaxtı və əməkdaşı qeyd edir; eyni əməkdaşın təkrarını dəyişmədən qaytarır, başqa və ya ardıcıllığı pozan qərarı rədd edir.</summary>
     public static bool Apply(Order order, OrderStatus target, int userId, DateTime nowUtc)

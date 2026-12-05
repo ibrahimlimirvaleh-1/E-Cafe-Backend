@@ -5,7 +5,7 @@ public sealed record CustomerTableSessionResponse(int Id, int RestaurantId, stri
     DateTimeOffset? ClosedAt, string TimeZone, bool CanCreateOrder = false);
 
 public sealed record CustomerOrderLineResponse(int Id, int ItemId, string Name, int Quantity,
-    decimal UnitPrice, decimal LineTotal);
+    decimal UnitPrice, decimal LineTotal, int CancelledQuantity = 0);
 
 public sealed record CustomerSessionOrderResponse(int Id, int RestaurantId, int TableId, int TableSessionId,
     int? ReservationId, int StatusId, DateTimeOffset OpenedAt, DateTimeOffset? SentToKitchenAt,

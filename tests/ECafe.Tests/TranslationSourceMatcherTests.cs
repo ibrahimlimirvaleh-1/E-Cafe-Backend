@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using ECafe.Application.Services.Localization;
+using ECafe.Application.Services.Localization.Concrete;
 using Xunit;
 
 namespace ECafe.Tests;
@@ -76,9 +77,53 @@ public sealed class TranslationSourceMatcherTests
     }
 
     [Fact]
+    public void SinglePlaceholderBypassesRegexAndPreservesTheEntireCapture()
+    {
+        var matcher = new TranslationSourceMatcher([new("template", "[{value}].+")]);
+        var templates = Templates(matcher);
+        var original = templates[0];
+        templates[0] = (new Regex(@"\Anever-execute-this-pattern\z"), original.Key, original.Names, original.Prefix, original.Suffix);
+
+        const string capture = "first\nsecond [literal].+ <script>{amount}</script>";
+        var match = matcher.Match("[" + capture + "].+");
+        Assert.NotNull(match);
+        Assert.Equal("template", match.Key);
+        Assert.Equal(capture, match.Arguments["value"]);
+        Assert.Null(matcher.Match("[" + capture + "].+ trailing"));
+    }
+
+    [Theory]
+    [InlineData("en", "You are eligible for a refund of 20.00 AZN. You can request the refund.")]
+    [InlineData("ru", "Вам доступен возврат 20.00 AZN. Вы можете подать запрос на возврат.")]
+    public void FirstRefundTranslationDoesNotDependOnSingleCaptureRegex(string language, string expected)
+    {
+        var bootstrap = new TranslationBootstrap();
+        var templates = Templates(bootstrap.SourceMatcher);
+        var index = templates.FindIndex(template => template.Key == "api.refund.requestEligibility");
+        Assert.True(index >= 0);
+        var original = templates[index];
+        templates[index] = (new Regex(@"\Anever-execute-this-pattern\z"), original.Key, original.Names, original.Prefix, original.Suffix);
+        const string source = "20.00 AZN geri ödəniş hüququnuz var. Geri ödəniş üçün müraciət edə bilərsiniz.";
+
+        var match = bootstrap.SourceMatcher.Match(source);
+        Assert.NotNull(match);
+        Assert.Equal("api.refund.requestEligibility", match.Key);
+        Assert.Equal("20.00", match.Arguments["amount"]);
+        Assert.Equal(expected, TextLocalizer.Render(bootstrap.Snapshot.ForLanguage(language).Messages, match.Key, source, match.Arguments));
+    }
+
+    [Fact]
+    public void SingleCaptureCannotUseOverlappingLiteralEdges()
+    {
+        var matcher = new TranslationSourceMatcher([new("template", "ab{value}bc")]);
+        Assert.Null(matcher.Match("abc"));
+        Assert.Equal("", matcher.Match("abbc")!.Arguments["value"]);
+    }
+
+    [Fact]
     public void RegexTimeoutReturnsNoTranslationWithoutBreakingLaterRequests()
     {
-        var matcher = new TranslationSourceMatcher([new("template", "{value}"), new("exact", "Known text")]);
+        var matcher = new TranslationSourceMatcher([new("template", "{first}{value}"), new("exact", "Known text")]);
         var templates = Templates(matcher);
         var original = templates[0];
         var timingOut = new Regex(@"\A(a+)+\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1));
@@ -95,7 +140,7 @@ public sealed class TranslationSourceMatcherTests
     [Fact]
     public void UnrelatedLiteralEdgesAreSkippedBeforeRegexExecution()
     {
-        var matcher = new TranslationSourceMatcher([new("unrelated", "Other {value} end"), new("wanted", "{value}")]);
+        var matcher = new TranslationSourceMatcher([new("unrelated", "Other {first}{value} end"), new("wanted", "{value}")]);
         var templates = Templates(matcher);
         var original = templates[0];
         templates[0] = (new Regex(@"\A(a+)+\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1)),

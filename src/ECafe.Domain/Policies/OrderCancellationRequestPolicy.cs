@@ -95,10 +95,15 @@ public static class OrderCancellationRequestPolicy
         request.IngredientsUnused = approved ? ingredientsUnused : null;
         if (approved)
         {
-            order.StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.Cancelled);
-            order.CancelledAt = nowUtc;
-            order.CancelledByUserId = actorId;
-            order.CancellationReason = request.Reason;
+            var selected = OrderItemCancellationPolicy.Read(request.SelectedItemsJson);
+            if (selected != null) OrderItemCancellationPolicy.Apply(order, selected, actorId, nowUtc, request.Reason);
+            else
+            {
+                order.StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.Cancelled);
+                order.CancelledAt = nowUtc;
+                order.CancelledByUserId = actorId;
+                order.CancellationReason = request.Reason;
+            }
         }
         return true;
     }
