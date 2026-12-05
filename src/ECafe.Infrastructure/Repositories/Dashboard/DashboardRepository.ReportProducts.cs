@@ -21,8 +21,8 @@ public sealed partial class DashboardRepository
             line.Order.StatusId == cancelled && line.Order.CancelledAt >= period.StartUtc && line.Order.CancelledAt < period.EndUtc));
         var query = lines.GroupBy(line => new { line.Order.RestaurantId, Restaurant = line.Order.Restaurant.Name, line.ItemId, line.NameSnapshot })
             .Select(group => new { group.Key.RestaurantId, group.Key.Restaurant, group.Key.ItemId, group.Key.NameSnapshot,
-                Sold = group.Sum(line => line.Order.StatusId == cancelled ? 0 : line.Quantity),
-                Cancelled = group.Sum(line => line.Order.StatusId == cancelled ? line.Quantity : 0),
+                Sold = group.Sum(line => line.Order.StatusId == cancelled ? 0 : line.Quantity - line.CancelledQuantity),
+                Cancelled = group.Sum(line => line.Order.StatusId == cancelled ? line.Quantity : line.CancelledQuantity),
                 Amount = group.Sum(line => line.Order.StatusId == cancelled ? 0 : line.LineTotal),
                 MissingCost = includeCosts && group.Any(line => line.Order.StatusId != cancelled && !line.IngredientCostSnapshot.HasValue),
                 Cost = includeCosts ? group.Sum(line => line.Order.StatusId == cancelled ? 0 : line.IngredientCostSnapshot ?? 0) : 0m });

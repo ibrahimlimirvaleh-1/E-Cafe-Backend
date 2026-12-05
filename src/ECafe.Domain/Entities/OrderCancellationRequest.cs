@@ -8,6 +8,7 @@ public sealed class OrderCancellationRequest
     public int OrderId { get; set; }
     public OrderCancellationRequestStatus StatusId { get; set; }
     public string Reason { get; set; } = "";
+    public string? SelectedItemsJson { get; set; }
     public DateTime RequestedAt { get; set; }
     public int RequestedByUserId { get; set; }
     public DateTime? ForwardedAt { get; set; }

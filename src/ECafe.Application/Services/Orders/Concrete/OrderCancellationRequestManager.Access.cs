@@ -92,8 +92,8 @@ public sealed partial class OrderCancellationRequestManager
             await notifications.CreateAsync(new CreateNotificationRequest
             {
                 UserId = recipient, RestaurantId = order.RestaurantId, TypeId = (int)NotificationType.OrderCancellationRequestUpdated,
-                ChannelId = (int)NotificationChannel.InApp, Title = OrderCancellationRequestTexts.Title,
-                Message = OrderCancellationRequestTexts.Message(order.Id, state), RelatedEntityType = AuditEntityTypes.Order,
+                ChannelId = (int)NotificationChannel.InApp, Title = order.CancellationRequest.SelectedItemsJson == null ? OrderCancellationRequestTexts.Title : OrderItemCancellationTexts.Title,
+                Message = order.CancellationRequest.SelectedItemsJson == null ? OrderCancellationRequestTexts.Message(order.Id, state) : OrderItemCancellationTexts.Message(order.Id), RelatedEntityType = AuditEntityTypes.Order,
                 RelatedEntityId = order.Id, PayloadJson = JsonSerializer.Serialize(new { orderId = order.Id,
                     restaurantId = order.RestaurantId, tableSessionId = order.TableSessionId, section = OrderCancellationRequestTexts.Section })
             });

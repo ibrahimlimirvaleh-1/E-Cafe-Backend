@@ -12,7 +12,7 @@ public static class OrderResponseMapper
     {
         var items = order.OrderItems.Where(item => !item.IsDeleted).OrderBy(item => item.Id)
             .Select(item => new OrderLineResponse(item.Id, item.ItemId, item.NameSnapshot,
-                item.Quantity, item.UnitPriceSnapshot, item.LineTotal, item.Note)).ToList();
+                item.Quantity, item.UnitPriceSnapshot, item.LineTotal, item.Note, item.CancelledQuantity)).ToList();
         return new SessionOrderResponse(order.Id, order.RestaurantId, order.TableId, order.TableSessionId,
             order.ReservationId, order.WaiterUserId, order.SourceId, order.StatusId,
             AsUtc(order.OpenedAt), order.SentToKitchenAt.HasValue ? AsUtc(order.SentToKitchenAt.Value) : null,

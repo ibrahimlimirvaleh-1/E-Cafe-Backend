@@ -13,6 +13,13 @@ namespace ECafe.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class CustomerOrderController : BaseController
 {
+    /// <summary>Müştərinin öz sessiyasında seçilmiş məhsullara qismən ləğv tətbiq edir; hazırlama vaxtı varsa ofisiant və mətbəx qərarı gözlənilir.</summary>
+    [HttpPost(ApiRoutes.CustomerOrder.CancelItems)]
+    [ProducesResponseType(typeof(CustomerSessionOrderResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> CancelItems([FromRoute] int tableSessionId, [FromRoute] int orderId,
+        [FromBody] CancelOrderItemsRequest request, CancellationToken token)
+        => Ok(await Mediator.Send(new CancelCustomerOrderItemsCommand(tableSessionId, orderId, request), token));
+
     /// <summary>Müştərinin öz açıq sessiyasında ofisiant təsdiqini gözləyən sifariş yaradır; mətbəx, stok və ödəniş dəyişmir.</summary>
     /// <remarks>Idempotency-Key hər yeni sifariş üçün UUID-dir. Cavabı bilinməyən sorğunu eyni açar və məzmunla təkrarlayın. İlk cavab 201, təkrar 200, fərqli məzmunlu eyni açar 409 olur. Müştəri və restoran sorğudan qəbul edilmir; qiymətlər serverdə hesablanır.</remarks>
     [HttpPost(ApiRoutes.CustomerOrder.Create)]

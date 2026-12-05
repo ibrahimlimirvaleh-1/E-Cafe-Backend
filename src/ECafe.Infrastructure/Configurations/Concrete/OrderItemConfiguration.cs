@@ -11,7 +11,10 @@ namespace ECafe.Infrastructure.Configurations.Concrete
         {
             builder.HasKey(e => e.Id).HasName("order_items_pkey");
 
-            builder.ToTable("order_items", "ops");
+            builder.ToTable("order_items", "ops", table => table.HasCheckConstraint("order_items_cancelled_quantity_ck",
+                "cancelled_quantity >= 0 AND cancelled_quantity <= quantity AND (consumed_quantity_snapshot IS NULL OR consumed_quantity_snapshot BETWEEN 0 AND quantity)"));
+            builder.Property(e => e.CancelledQuantity).HasColumnName("cancelled_quantity").HasDefaultValue(0);
+            builder.Property(e => e.ConsumedQuantitySnapshot).HasColumnName("consumed_quantity_snapshot");
 
             builder.Property(e => e.Id).HasColumnName("id");
             builder.Property(e => e.ItemId).HasColumnName("item_id");

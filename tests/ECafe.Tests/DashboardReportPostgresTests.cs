@@ -17,6 +17,30 @@ namespace ECafe.Tests;
 public sealed partial class DashboardPostgresTests
 {
     [DashboardPostgresFact]
+    public async Task ProductReportCountsOnlyRemainingUnitsAndNetPriceAfterPartialCancellation()
+    {
+        await using var f = await Database.CreateAsync();
+        await using (var seed = f.Context())
+        {
+            var order = await seed.Orders.Include(row => row.OrderItems).SingleAsync(row => row.Id == 1001);
+            order.StatusId = 2005; order.ServedAt = Now;
+            var line = order.OrderItems.Single(row => row.Id == 1001);
+            line.CancelledQuantity = 1; line.LineTotal = 25; line.IngredientCostSnapshot = 10;
+            await seed.SaveChangesAsync();
+        }
+        await using var db = f.Context();
+        var period = DashboardPeriodPolicy.Resolve("today", null, null, "Asia/Baku", new(Now));
+        var report = await new DashboardRepository(db).GetReportAsync(new(1001, RoleCode.Owner, null, false), period,
+            DashboardReportKind.Products, null, "all", 1, false, default);
+        Assert.Equal(1m, report.OperationalMetrics!.Single(row => row.Key == "soldUnits").Value);
+        Assert.Equal(1m, report.OperationalMetrics!.Single(row => row.Key == "cancelledUnits").Value);
+        var cells = Assert.Single(report.Detail!.Rows).Cells;
+        Assert.Equal(25m, cells[4].Number);
+        Assert.Equal(10m, cells[6].Number);
+        Assert.Equal(15m, cells[7].Number);
+    }
+
+    [DashboardPostgresFact]
     public async Task ReportSqlKeepsPendingQuotesOutOfConfirmedDashboardAmounts()
     {
         await using var f = await Database.CreateAsync();

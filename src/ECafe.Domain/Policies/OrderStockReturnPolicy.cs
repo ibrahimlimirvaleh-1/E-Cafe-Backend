@@ -9,18 +9,21 @@ public static class OrderStockReturnPolicy
     /// <summary>Stok yalnız istifadə olunmamış ərzaq üçün yeni təsdiqlənən ləğvdə qaytarılır; əvvəl qaytarılmış qərar ikinci dəfə icra edilmir.</summary>
     public static void EnsureCanRestore(Order order)
     {
-        if (order.CancellationRequest?.StatusId != OrderCancellationRequestStatus.Approved ||
+        if (order.IsDeleted || order.CancellationRequest?.StatusId != OrderCancellationRequestStatus.Approved ||
             (order.CancellationRequest.IngredientsUnused != true && order.CancellationRequest.StockReturnMode != OrderStockReturnMode.ByIngredient) ||
             order.CancellationRequest.StockReturnedAt.HasValue || order.CancellationRequest.StockReturnLines.Count > 0 ||
-            !OrderCancellationPolicy.IsCancelled(order)) Invalid();
+            (!OrderCancellationPolicy.IsCancelled(order) && order.CancellationRequest.SelectedItemsJson == null)) Invalid();
     }
 
     /// <summary>Yalnız ilkin mənfi sərfiyyat nüsxələrini qaytarır; cari reseptə baxmır, aidiyyət/vahid/miqdar və bütün qalıqları mutasiyadan əvvəl yoxlayır.</summary>
     public static void Validate(Order order, IReadOnlyList<InventoryMovement> consumption, IReadOnlyDictionary<int, InventoryItem> inventory,
         IReadOnlyDictionary<int, decimal>? returns = null)
     {
+        var selected = OrderItemCancellationPolicy.Read(order.CancellationRequest?.SelectedItemsJson);
         if (consumption.Count == 0 || consumption.Select(row => row.Id).Distinct().Count() != consumption.Count ||
-            order.OrderItems.Any(line => !line.IsDeleted && !consumption.Any(row => row.RelatedOrderItemId == line.Id))) Invalid();
+            order.OrderItems.Any(line => !line.IsDeleted && (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity)) ||
+            order.OrderItems.Any(line => !line.IsDeleted && (selected != null ? selected.Any(item => item.OrderItemId == line.Id) : line.Quantity > line.CancelledQuantity) &&
+                !consumption.Any(row => row.RelatedOrderItemId == line.Id))) Invalid();
         foreach (var row in consumption)
         {
             if (row.Id <= 0 || row.RestaurantId != order.RestaurantId || row.RelatedOrderId != order.Id ||

@@ -11,6 +11,8 @@ public partial class OrderItem : AuditableSoftDeletableEntity<int>
     public int? StatusId { get; set; }
 
     public int Quantity { get; set; }
+    public int CancelledQuantity { get; set; }
+    public int? ConsumedQuantitySnapshot { get; set; }
 
     public string NameSnapshot { get; set; } = null!;
 

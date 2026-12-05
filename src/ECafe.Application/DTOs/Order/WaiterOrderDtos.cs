@@ -15,7 +15,7 @@ public sealed class CreateOrderLineRequest
 }
 
 public sealed record OrderLineResponse(int Id, int ItemId, string Name, int Quantity,
-    decimal UnitPrice, decimal LineTotal, string? Note);
+    decimal UnitPrice, decimal LineTotal, string? Note, int CancelledQuantity = 0);
 
 public sealed record SessionOrderResponse(int Id, int RestaurantId, int TableId, int? TableSessionId,
     int? ReservationId, int? WaiterUserId, int SourceId, int StatusId, DateTimeOffset OpenedAt,

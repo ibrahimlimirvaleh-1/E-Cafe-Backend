@@ -1,0 +1,22 @@
+{
+  "api.error.OrderItemCancellationInvalid": {
+    "az": "Sifarişə aid məhsulları və qalan miqdardan çox olmayan müsbət say seçin.",
+    "en": "Select products belonging to this order and a positive quantity within the remaining amount.",
+    "ru": "Выберите позиции этого заказа и положительное количество не больше оставшегося."
+  },
+  "api.error.OrderItemCancellationConflict": {
+    "az": "Ləğv sorğusunun açarı və ya məhsul miqdarı dəyişib. Sifarişi yeniləyin.",
+    "en": "The cancellation request key or product quantity conflicts with the saved selection. Refresh the order.",
+    "ru": "Ключ запроса отмены или количество не совпадает с сохранённым выбором. Обновите заказ."
+  },
+  "api.literal.OrderItemsCancelled": { "az": "Seçilmiş məhsullar ləğv edildi", "en": "Selected order items cancelled", "ru": "Выбранные позиции заказа отменены" },
+  "api.literal.OrderItemsCancellationRequested": { "az": "Seçilmiş məhsullara ləğv sorğusu yaradıldı", "en": "Cancellation requested for selected order items", "ru": "Запрошена отмена выбранных позиций заказа" },
+  "notification.OrderItemsCancellation.Title": {
+    "az": "Məhsul üzrə ləğv yeniləndi", "en": "Item cancellation updated", "ru": "Отмена позиций обновлена"
+  },
+  "notification.OrderItemsCancellation.Message": {
+    "az": "#{OrderId} nömrəli sifarişin seçilmiş məhsullarında ləğv məlumatı yeniləndi.",
+    "en": "Cancellation details for selected items in order #{OrderId} were updated.",
+    "ru": "Обновлены данные об отмене выбранных позиций заказа №{OrderId}."
+  }
+}

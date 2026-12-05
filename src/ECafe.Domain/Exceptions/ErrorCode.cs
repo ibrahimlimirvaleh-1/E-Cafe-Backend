@@ -249,5 +249,7 @@ public enum ErrorCode
     WalkInRequestInvalid = 5125,
     WalkInRequestConflict = 5126,
     WalkInTermsChanged = 5127,
-    WalkInConsentRequired = 5128
+    WalkInConsentRequired = 5128,
+    OrderItemCancellationInvalid = 5129,
+    OrderItemCancellationConflict = 5130
 }

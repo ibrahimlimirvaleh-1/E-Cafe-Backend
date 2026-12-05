@@ -7,4 +7,5 @@ public interface IOrderStockService
     Task ReserveAsync(Order order, CancellationToken cancellationToken);
     Task ConsumeAsync(Order order, CancellationToken cancellationToken);
     Task ReleaseAsync(Order order, CancellationToken cancellationToken);
+    Task ReleaseItemsAsync(Order order, IReadOnlyDictionary<int, int> quantities, CancellationToken cancellationToken);
 }
