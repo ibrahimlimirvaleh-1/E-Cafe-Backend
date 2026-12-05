@@ -20,6 +20,7 @@
         public string RelatedOrderId { get; set; } = null!;
         public int? RelatedOrderItemId { get; set; }
         public string? OrderItemName { get; set; }
+        /// <summary>Sərfiyyatda hazırlıq anının məhsul sayını göstərir; köhnə qeydlərdə və digər hərəkətlərdə ilkin sifariş sayını saxlayır.</summary>
         public int? OrderItemQuantity { get; set; }
         public int? TableNo { get; set; }
         public string TimeZone { get; set; } = null!;

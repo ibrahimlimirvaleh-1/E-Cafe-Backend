@@ -29,11 +29,38 @@ namespace ECafe.Tests;
 
 public sealed class InventoryMovementHistoryTests
 {
+    [Theory]
+    [InlineData(1, 1, 1)]
+    [InlineData(2, 1, 2)]
+    [InlineData(2, 2, 2)]
+    [InlineData(null, 0, 2)]
+    [InlineData(null, 1, 2)]
+    public void ConsumptionHistoryUsesPreparationSnapshotRatherThanOriginalOrCurrentlyRemainingQuantity(
+        int? preparedQuantity, int cancelledQuantity, int expected)
+    {
+        var source = Movement();
+        source.QuantityChange = -30;
+        source.RelatedOrderItem!.ConsumedQuantitySnapshot = preparedQuantity;
+        source.RelatedOrderItem.CancelledQuantity = cancelledQuantity;
+        var mapper = Mapper();
+
+        var mapped = mapper.Map<InventoryMovementHistoryResponse>(source);
+        var projected = new[] { source }.AsQueryable().ProjectTo<InventoryMovementHistoryResponse>(mapper.ConfigurationProvider).Single();
+
+        Assert.Equal(expected, mapped.OrderItemQuantity);
+        Assert.Equal(expected, projected.OrderItemQuantity);
+        Assert.Equal(-30m, projected.QuantityChange);
+        Assert.Equal(2, source.RelatedOrderItem.Quantity);
+        Assert.Equal(cancelledQuantity, source.RelatedOrderItem.CancelledQuantity);
+        Assert.Equal(8200m, source.InventoryItem.QuantityOnHand);
+    }
+
     [Fact]
     public void ProjectionKeepsOriginalSnapshotUnitOrderAndReturnLinkWithoutInventingABalance()
     {
         var source = Movement();
         source.MovementTypeId = 6;
+        source.RelatedOrderItem!.ConsumedQuantitySnapshot = 1;
         source.MovementType = new InventoryMovementType { Id = 6, Code = "StockReturn", Name = "Stoka qaytarma" };
         source.QuantityChange = 90.000001m;
         source.CostAmount = 2m;
@@ -95,6 +122,7 @@ public sealed class InventoryMovementHistoryTests
     public void MissingOrInconsistentOrderContextDoesNotInventProductOrTable(string state)
     {
         var source = Movement();
+        source.RelatedOrderItem!.ConsumedQuantitySnapshot = 1;
         if (state == "manual") { source.RelatedOrderId = null; source.RelatedOrderItemId = null; source.RelatedOrderItem = null; }
         if (state == "legacy") { source.RelatedOrderItemId = null; source.RelatedOrderItem = null; }
         if (state == "foreignRestaurant") source.RelatedOrderItem!.Order.RestaurantId = 2;
