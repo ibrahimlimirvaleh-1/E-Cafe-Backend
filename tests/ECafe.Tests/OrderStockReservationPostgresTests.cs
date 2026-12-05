@@ -279,7 +279,8 @@ public sealed partial class OrderStockPostgresTests
         Assert.Equal(1m, (await db.InventoryItems.SingleAsync()).QuantityOnHand);
         Assert.Equal(0m, (await db.InventoryItems.SingleAsync()).QuantityReserved);
         Assert.All(await db.Orders.ToListAsync(), order => Assert.Null(order.StockReservedAt));
-        Assert.Empty(await db.OrderStockReservations.ToListAsync());
+        // Bu köhnə migration yalnız öz sütunlarını yaradır; sonrakı released_quantity bu sxemin hissəsi deyil.
+        Assert.Empty(await db.OrderStockReservations.Select(row => row.Id).ToListAsync());
         Assert.False(db.Database.HasPendingModelChanges());
     }
 

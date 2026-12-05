@@ -126,6 +126,7 @@ namespace ECafe.Application
             services.AddScoped<IOrderService, OrderManager>();
             services.AddScoped<ICustomerOrderSubmissionService, OrderManager>();
             services.AddScoped<IOrderCancellationService, OrderCancellationManager>();
+            services.AddScoped<IOrderItemCancellationService, OrderItemCancellationManager>();
         services.AddScoped<IOrderCancellationRequestService, OrderCancellationRequestManager>();
         services.AddScoped<IOrderStockReturnService, OrderStockReturnManager>();
             services.AddScoped<Services.Dashboard.Abstract.IDashboardService, Services.Dashboard.Concrete.DashboardManager>();

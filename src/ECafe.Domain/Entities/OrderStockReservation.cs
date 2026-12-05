@@ -13,6 +13,7 @@ public sealed class OrderStockReservation
     public int InventoryItemId { get; set; }
     public int UnitId { get; set; }
     public decimal Quantity { get; set; }
+    public decimal ReleasedQuantity { get; set; }
     public OrderStockReservationState State { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? CompletedAt { get; set; }

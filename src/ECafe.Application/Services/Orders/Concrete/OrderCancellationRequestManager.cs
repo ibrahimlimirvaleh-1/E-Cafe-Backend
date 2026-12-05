@@ -147,6 +147,7 @@ public sealed partial class OrderCancellationRequestManager(IHttpContextAccessor
         await audit.RecordRestaurantActionAsync(order.RestaurantId, action,
             new { orderId = order.Id, tableSessionId = order.TableSessionId, requestId = request.Id,
                 request.StatusId, request.Reason, request.RequestedAt, request.ForwardedAt, request.ResolvedAt,
+                partial = request.SelectedItemsJson != null, items = OrderCancellationRequestMapper.SelectedItems(request.SelectedItemsJson),
                 request.DecisionReason, request.IngredientsUnused, request.StockReturnedAt, request.StockReturnMode,
                 stockReturns = request.StockReturnLines.OrderBy(line => line.InventoryItemId).Select(line => new { line.InventoryItemId, line.UnitId,
                     line.ConsumedQuantity, line.ReturnQuantity }).ToArray(), actorId = GetCurrentUserId() }, AuditEntityTypes.Order, order.Id);

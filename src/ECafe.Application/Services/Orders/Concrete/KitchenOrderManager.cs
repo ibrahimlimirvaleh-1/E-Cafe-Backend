@@ -68,7 +68,8 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
             order.WaiterUserId = GetCurrentUserId();
         }
         if (order.ClosedAt != null || order.StatusId != StatusIds.Build(StatusType.Order, (int)OrderStatus.Created) ||
-            !order.OrderItems.Any(line => !line.IsDeleted) || order.OrderItems.Any(line => !line.IsDeleted && line.Quantity <= 0))
+            !order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity) ||
+            order.OrderItems.Any(line => !line.IsDeleted && (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity)))
             throw new BusinessRuleException(ErrorCode.OrderCannotSendToKitchen);
 
         await stock.ReserveAsync(order, cancellationToken);
@@ -86,7 +87,7 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
     /// <summary>Müştəri sifarişinin təsdiqində sessiya/müqavilə/ödəniş və menyu mövcudluğunu yenidən SQL-də yoxlayır; qəbul edilmiş qiymət nüsxəsini dəyişmir.</summary>
     private Task<bool> CanApproveCustomerOrderAsync(int orderId, CancellationToken cancellationToken)
         => orders.Query(order => order.Id == orderId && order.TableSession != null &&
-                order.OrderItems.All(line => line.IsDeleted || !line.Item.IsDeleted && line.Item.IsActive &&
+                order.OrderItems.All(line => line.IsDeleted || line.Quantity == line.CancelledQuantity || !line.Item.IsDeleted && line.Item.IsActive &&
                     line.Item.IsAvailable && line.Item.RestaurantId == order.RestaurantId &&
                     line.Item.Category.IsActive && !line.Item.Category.IsDeleted &&
                     line.Item.Category.RestaurantId == order.RestaurantId &&

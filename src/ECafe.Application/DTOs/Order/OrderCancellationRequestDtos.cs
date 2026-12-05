@@ -4,7 +4,10 @@ namespace ECafe.Application.DTOs.Order;
 
 public sealed record OrderCancellationRequestResponse(int Id, int StatusId, string Reason, DateTimeOffset RequestedAt,
     DateTimeOffset? ForwardedAt, DateTimeOffset? ResolvedAt, string? DecisionReason,
-    bool? IngredientsUnused = null, DateTimeOffset? StockReturnedAt = null, OrderStockReturnMode? StockReturnMode = null);
+    bool? IngredientsUnused = null, DateTimeOffset? StockReturnedAt = null, OrderStockReturnMode? StockReturnMode = null,
+    IReadOnlyList<OrderCancellationItemResponse>? Items = null);
+
+public sealed record OrderCancellationItemResponse(int OrderItemId, int Quantity, string Name);
 
 public sealed record DecideOrderCancellationRequest(bool? Approved, string Reason, bool? IngredientsUnused = null,
     OrderStockReturnMode? StockReturnMode = null, IReadOnlyList<OrderStockReturnQuantityRequest>? StockReturns = null);

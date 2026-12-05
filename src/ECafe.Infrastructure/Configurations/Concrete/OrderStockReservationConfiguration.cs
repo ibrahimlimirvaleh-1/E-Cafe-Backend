@@ -12,6 +12,7 @@ public sealed class OrderStockReservationConfiguration : DbEntityConfig<OrderSto
         builder.ToTable("order_stock_reservations", "inventory", table =>
         {
             table.HasCheckConstraint("order_stock_reservations_quantity_check", "quantity > 0 AND order_item_quantity > 0");
+            table.HasCheckConstraint("order_stock_reservations_released_quantity_ck", "released_quantity >= 0 AND released_quantity <= quantity");
             table.HasCheckConstraint("order_stock_reservations_state_check",
                 "(state = 1 AND completed_at IS NULL) OR (state IN (2, 3) AND completed_at IS NOT NULL)");
         });
@@ -25,6 +26,7 @@ public sealed class OrderStockReservationConfiguration : DbEntityConfig<OrderSto
         builder.Property(row => row.InventoryItemId).HasColumnName("inventory_item_id");
         builder.Property(row => row.UnitId).HasColumnName("unit_id");
         builder.Property(row => row.Quantity).HasPrecision(18, 6).HasColumnName("quantity");
+        builder.Property(row => row.ReleasedQuantity).HasPrecision(18, 6).HasColumnName("released_quantity").HasDefaultValue(0m);
         builder.Property(row => row.State).HasColumnName("state");
         builder.Property(row => row.CreatedAt).HasColumnName("created_at");
         builder.Property(row => row.CompletedAt).HasColumnName("completed_at");

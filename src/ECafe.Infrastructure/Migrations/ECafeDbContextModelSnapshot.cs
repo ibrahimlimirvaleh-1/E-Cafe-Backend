@@ -1702,6 +1702,9 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<int?>("ResolvedByUserId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SelectedItemsJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<int>("StatusId")
                         .HasColumnType("integer");
 
@@ -1776,6 +1779,16 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CancelledQuantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("cancelled_quantity");
+
+                    b.Property<int?>("ConsumedQuantitySnapshot")
+                        .HasColumnType("integer")
+                        .HasColumnName("consumed_quantity_snapshot");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1854,7 +1867,50 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.HasIndex("StatusId");
 
-                    b.ToTable("order_items", "ops");
+                    b.ToTable("order_items", "ops", t =>
+                        {
+                            t.HasCheckConstraint("order_items_cancelled_quantity_ck", "cancelled_quantity >= 0 AND cancelled_quantity <= quantity AND (consumed_quantity_snapshot IS NULL OR consumed_quantity_snapshot BETWEEN 0 AND quantity)");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderItemCancellation", b =>
+                {
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("RequiresKitchenDecision")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SelectedItemsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("RestaurantId", "RequestId");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("RestaurantId", "OrderId");
+
+                    b.ToTable("order_item_cancellations", "ops");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>
@@ -1899,6 +1955,13 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("numeric(18,6)")
                         .HasColumnName("quantity");
 
+                    b.Property<decimal>("ReleasedQuantity")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("released_quantity");
+
                     b.Property<int>("RestaurantId")
                         .HasColumnType("integer")
                         .HasColumnName("restaurant_id");
@@ -1927,6 +1990,8 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("order_stock_reservations", "inventory", t =>
                         {
                             t.HasCheckConstraint("order_stock_reservations_quantity_check", "quantity > 0 AND order_item_quantity > 0");
+
+                            t.HasCheckConstraint("order_stock_reservations_released_quantity_ck", "released_quantity >= 0 AND released_quantity <= quantity");
 
                             t.HasCheckConstraint("order_stock_reservations_state_check", "(state = 1 AND completed_at IS NULL) OR (state IN (2, 3) AND completed_at IS NOT NULL)");
                         });
@@ -7913,6 +7978,27 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Order");
 
                     b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderItemCancellation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>

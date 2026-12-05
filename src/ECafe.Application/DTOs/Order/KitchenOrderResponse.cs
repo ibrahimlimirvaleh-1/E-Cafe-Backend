@@ -1,6 +1,6 @@
 namespace ECafe.Application.DTOs.Order;
 
-public sealed record KitchenOrderLineResponse(int Id, int ItemId, string Name, int Quantity, string? Note);
+public sealed record KitchenOrderLineResponse(int Id, int ItemId, string Name, int Quantity, string? Note, int CancelledQuantity = 0);
 
 public sealed record KitchenOrderResponse(int Id, int RestaurantId, int TableId, string TableName,
     int? TableSessionId, int? WaiterUserId, int StatusId, DateTimeOffset OpenedAt,

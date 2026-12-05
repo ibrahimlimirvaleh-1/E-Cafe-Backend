@@ -30,24 +30,28 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
             : await ReserveRowsAsync(order, cancellationToken);
         var inventory = await LoadReservedInventoryAsync(order, rows, true, cancellationToken);
         var costByLine = order.OrderItems.Where(line => !line.IsDeleted).ToDictionary(line => line.Id, _ => (decimal?)0m);
-        foreach (var group in rows.GroupBy(row => row.InventoryItemId).OrderBy(group => group.Key))
+        foreach (var group in rows.Where(row => row.State == OrderStockReservationState.Reserved).GroupBy(row => row.InventoryItemId).OrderBy(group => group.Key))
         {
             var item = inventory[group.Key];
             var before = item.QuantityOnHand;
-            foreach (var row in group)
+            foreach (var row in group.Where(row => row.State == OrderStockReservationState.Reserved))
             {
-                item.QuantityReserved -= row.Quantity;
-                var cost = InventoryCostPolicy.Remove(item, row.Quantity);
+                var quantity = row.Quantity - row.ReleasedQuantity;
+                item.QuantityReserved -= quantity;
+                var cost = InventoryCostPolicy.Remove(item, quantity);
                 costByLine[row.OrderItemId] += cost;
                 await movements.Add(OrderStockMovementMapper.Map(order,
-                    new(row.OrderItemId, row.InventoryItemId, row.UnitId, row.Quantity), cost));
+                    new(row.OrderItemId, row.InventoryItemId, row.UnitId, quantity), cost));
                 row.State = OrderStockReservationState.Consumed;
                 row.CompletedAt = UtcNow();
             }
             await lowStock.NotifyAsync(item, item.Unit, before, cancellationToken);
         }
         foreach (var line in order.OrderItems.Where(line => !line.IsDeleted))
+        {
             line.IngredientCostSnapshot = costByLine[line.Id];
+            line.ConsumedQuantitySnapshot = line.Quantity - line.CancelledQuantity;
+        }
         // Status, audit, bildiriş və stok çağıranın vahid DbContext transaction-ında saxlanılır.
     }
 
@@ -59,11 +63,38 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
         if (!order.StockReservedAt.HasValue && rows.Count == 0) return;
         await EnsureNotConsumedAsync(order, cancellationToken);
         var inventory = await LoadReservedInventoryAsync(order, rows, false, cancellationToken);
-        foreach (var row in rows)
+        foreach (var row in rows.Where(row => row.State == OrderStockReservationState.Reserved))
         {
-            inventory[row.InventoryItemId].QuantityReserved -= row.Quantity;
+            inventory[row.InventoryItemId].QuantityReserved -= row.Quantity - row.ReleasedQuantity;
+            row.ReleasedQuantity = row.Quantity;
             row.State = OrderStockReservationState.Released;
             row.CompletedAt = UtcNow();
+        }
+    }
+
+    /// <summary>Seçilmiş məhsul vahidlərinin dondurulmuş rezervini kumulyativ nisbətlə azad edir; yuvarlaqlaşdırma qalığı son vahiddə tam bağlanır.</summary>
+    public async Task ReleaseItemsAsync(Order order, IReadOnlyDictionary<int, int> quantities, CancellationToken cancellationToken)
+    {
+        await EnsureNotConsumedAsync(order, cancellationToken);
+        var rows = await reservations.QueryTracked(row => row.OrderId == order.Id && row.RestaurantId == order.RestaurantId)
+            .ToListAsync(cancellationToken);
+        if (!order.StockReservedAt.HasValue && rows.Count == 0) return;
+        var inventory = await LoadReservedInventoryAsync(order, rows, false, cancellationToken);
+        var lines = order.OrderItems.ToDictionary(line => line.Id);
+        foreach (var row in rows.Where(row => quantities.ContainsKey(row.OrderItemId)))
+        {
+            var remaining = lines[row.OrderItemId].Quantity - lines[row.OrderItemId].CancelledQuantity;
+            var count = quantities[row.OrderItemId];
+            if (count <= 0 || count > remaining || row.State != OrderStockReservationState.Reserved)
+                throw new BusinessRuleException(ErrorCode.KitchenOrderStockStateInvalid);
+            var totalReleased = ReleasedAmount(row, remaining - count);
+            inventory[row.InventoryItemId].QuantityReserved -= totalReleased - row.ReleasedQuantity;
+            row.ReleasedQuantity = totalReleased;
+            if (count == remaining)
+            {
+                row.State = OrderStockReservationState.Released;
+                row.CompletedAt = UtcNow();
+            }
         }
     }
 
@@ -73,7 +104,7 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
         if (order.StockReservedAt.HasValue || await reservations.Query(row => row.OrderId == order.Id).AnyAsync(cancellationToken))
             throw new BusinessRuleException(ErrorCode.KitchenOrderStockStateInvalid);
         await EnsureNotConsumedAsync(order, cancellationToken);
-        var ids = order.OrderItems.Where(line => !line.IsDeleted).Select(line => line.ItemId).Distinct().ToArray();
+        var ids = order.OrderItems.Where(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity).Select(line => line.ItemId).Distinct().ToArray();
         var recipeRows = await recipes.Query(recipe => recipe.RestaurantId == order.RestaurantId && ids.Contains(recipe.ItemId) && recipe.IsActive)
             .AsNoTracking().Include(recipe => recipe.Unit).Include(recipe => recipe.Item).ToListAsync(cancellationToken);
         var ingredientIds = recipeRows.Select(recipe => recipe.InventoryItemId).Distinct().Order().ToArray();
@@ -86,7 +117,7 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
         var result = plan.Select(row => new OrderStockReservation
         {
             RestaurantId = order.RestaurantId, OrderId = order.Id, OrderItemId = row.OrderItemId,
-            ItemId = lines[row.OrderItemId].ItemId, OrderItemQuantity = lines[row.OrderItemId].Quantity,
+            ItemId = lines[row.OrderItemId].ItemId, OrderItemQuantity = lines[row.OrderItemId].Quantity - lines[row.OrderItemId].CancelledQuantity,
             InventoryItemId = row.InventoryItemId, UnitId = row.UnitId, Quantity = row.Quantity,
             State = OrderStockReservationState.Reserved, CreatedAt = now
         }).ToList();
@@ -102,20 +133,26 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
     {
         var lines = order.OrderItems.Where(line => !line.IsDeleted).ToDictionary(line => line.Id);
         if (!order.StockReservedAt.HasValue || rows.Count == 0 ||
-            rows.Select(row => row.OrderItemId).Distinct().Count() != lines.Count ||
+            lines.Values.Any(line => line.Quantity > line.CancelledQuantity && !rows.Any(row => row.OrderItemId == line.Id)) ||
             rows.GroupBy(row => new { row.OrderItemId, row.InventoryItemId }).Any(group => group.Count() != 1) ||
-            rows.Any(row => row.State != OrderStockReservationState.Reserved || row.CompletedAt.HasValue || row.Quantity <= 0 ||
+            rows.Any(row => row.Quantity <= 0 || row.OrderItemQuantity <= 0 || row.ReleasedQuantity < 0 || row.ReleasedQuantity > row.Quantity ||
                 row.OrderId != order.Id || row.RestaurantId != order.RestaurantId ||
-                !lines.TryGetValue(row.OrderItemId, out var line) || line.Quantity != row.OrderItemQuantity || line.ItemId != row.ItemId))
+                !lines.TryGetValue(row.OrderItemId, out var line) || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity ||
+                line.Quantity - line.CancelledQuantity > row.OrderItemQuantity || line.ItemId != row.ItemId ||
+                row.ReleasedQuantity != ReleasedAmount(row, line.Quantity - line.CancelledQuantity) ||
+                (line.Quantity == line.CancelledQuantity
+                    ? row.State != OrderStockReservationState.Released || !row.CompletedAt.HasValue
+                    : row.State != OrderStockReservationState.Reserved || row.CompletedAt.HasValue)))
             throw new BusinessRuleException(ErrorCode.KitchenOrderStockStateInvalid);
-        var ids = rows.Select(row => row.InventoryItemId).Distinct().Order().ToArray();
+        var activeRows = rows.Where(row => row.State == OrderStockReservationState.Reserved).ToList();
+        var ids = activeRows.Select(row => row.InventoryItemId).Distinct().Order().ToArray();
         await stock.LockForStockChangeAsync(order.RestaurantId, ids, token);
         var query = stock.QueryTracked(item => item.RestaurantId == order.RestaurantId && ids.Contains(item.Id));
         if (requireActive) query = query.Include(item => item.Unit);
         var inventory = await query.ToDictionaryAsync(item => item.Id, token);
-        foreach (var group in rows.GroupBy(row => row.InventoryItemId))
+        foreach (var group in activeRows.GroupBy(row => row.InventoryItemId))
         {
-            var quantity = group.Sum(row => row.Quantity);
+            var quantity = group.Sum(row => row.Quantity - row.ReleasedQuantity);
             if (!inventory.TryGetValue(group.Key, out var item) ||
                 requireActive && (!item.IsActive || item.Unit == null || item.Unit.IsDeleted) || group.Any(row => row.UnitId != item.UnitId) ||
                 item.QuantityReserved < quantity || item.QuantityOnHand < item.QuantityReserved)
@@ -138,4 +175,8 @@ public sealed class OrderStockManager(IRecipeRepository recipes, IInventoryItemR
         var now = clock.GetUtcNow().UtcDateTime;
         return new DateTime(now.Ticks - now.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc);
     }
+
+    /// <summary>Son məhsul vahidinədək rezervi aşağı yuvarlaqlaşdırır; çox kiçik reseptdə qalan vahidin stoku vaxtından əvvəl sıfırlanmır.</summary>
+    private static decimal ReleasedAmount(OrderStockReservation row, int remainingUnits)
+        => remainingUnits == 0 ? row.Quantity : decimal.Truncate(row.Quantity * (row.OrderItemQuantity - remainingUnits) / row.OrderItemQuantity * 1000000m) / 1000000m;
 }
