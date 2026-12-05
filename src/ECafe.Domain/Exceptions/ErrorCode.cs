@@ -245,5 +245,9 @@ public enum ErrorCode
     RestaurantReservationArrivalCutoffInvalid = 5120,
     ReservationArrivalCutoffPassed = 5121,
     DashboardExportLimitExceeded = 5122,
-    InventoryStockReserved = 5124
+    InventoryStockReserved = 5124,
+    WalkInRequestInvalid = 5125,
+    WalkInRequestConflict = 5126,
+    WalkInTermsChanged = 5127,
+    WalkInConsentRequired = 5128
 }

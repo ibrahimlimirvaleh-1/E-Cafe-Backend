@@ -13,6 +13,9 @@ public class TableSession : AuditableSoftDeletableEntity<int>
     public int? WaiterUserId { get; set; }
 
     public int? ReservationId { get; set; }
+    public Guid? OpeningRequestId { get; set; }
+    public int? PeopleCount { get; set; }
+    public DateTime? MustVacateAt { get; set; }
 
     public int StatusId { get; set; }
 

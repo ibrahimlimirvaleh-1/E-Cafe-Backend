@@ -4,6 +4,9 @@ namespace ECafe.Application.Repositories.Table
 {
     public interface ITableRepository : IBaseRepository<Domain.Entities.Table>
     {
+        Task<ECafe.Shared.DTOs.PaginatedList<ECafe.Application.DTOs.TableSession.WalkInTableOptionResponse>> GetWalkInTablesAsync(
+            int restaurantId, int peopleCount, DateTime nowUtc, ECafe.Shared.DTOs.PaginationFilter pagination,
+            int? tableId = null, CancellationToken cancellationToken = default);
         Task LoadTranslationsAsync(Domain.Entities.Table owner, CancellationToken cancellationToken = default);
 
         Task<DateTime?> GetNextReservationAtAsync(int restaurantId, int tableId,

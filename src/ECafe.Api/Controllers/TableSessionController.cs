@@ -12,6 +12,14 @@ namespace ECafe.Api.Controllers;
 [Authorize]
 public sealed class TableSessionController : BaseController
 {
+    /// <summary>Aktiv ofisianta faktiki gəliş anında tutuma uyğun boş masaları və təhvil vaxtlarını səhifələnmiş qaytarır.</summary>
+    [HttpGet(ApiRoutes.TableSession.WalkInTables)]
+    [HasPermission(PermissionCode.ManageOrders)]
+    [ProducesResponseType(typeof(PaginatedList<WalkInTableOptionResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetWalkInTables([FromRoute] int restaurantId, [FromQuery] int peopleCount,
+        [FromQuery] PaginationFilter pagination, CancellationToken cancellationToken)
+        => Ok(await Mediator.Send(new GetWalkInTablesQuery(restaurantId, peopleCount, pagination), cancellationToken));
+
     /// <summary>Ofisiantın öz açıq masalarındakı hazır sifarişləri ən çox gözləyəndən başlayaraq gətirir.</summary>
     /// <remarks>Ofisiant token sahibindən və bazadakı aktiv təyinatdan müəyyən edilir; təqdim etmə əməliyyatı ayrıca mövcud endpointdə yenidən yoxlanılır.</remarks>
     [HttpGet(ApiRoutes.TableSession.GetMyReadyOrders)]

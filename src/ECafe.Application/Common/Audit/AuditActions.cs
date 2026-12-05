@@ -73,6 +73,8 @@ namespace ECafe.Application.Common.Audit
         public const string SessionBillCheckoutCreated = "SessionBillCheckoutCreated";
         public const string SessionBillPaymentUpdated = "SessionBillPaymentUpdated";
         public const string TableSessionServiceContinued = "TableSessionServiceContinued";
+        public const string WalkInTableOpened = "WalkInTableOpened";
+        public const string WalkInTableCompleted = "WalkInTableCompleted";
         public const string RestaurantScheduleProposed = "RestaurantScheduleProposed";
         public const string RestaurantScheduleApplied = "RestaurantScheduleApplied";
         public const string RestaurantScheduleWithdrawn = "RestaurantScheduleWithdrawn";
@@ -164,7 +166,9 @@ namespace ECafe.Application.Common.Audit
             new(90, ProductAnnouncementCreated, "Yenilik draftı yaradıldı"),
             new(91, ProductAnnouncementUpdated, "Yenilik draftı yeniləndi"),
             new(92, ProductAnnouncementPublished, "Yenilik yayımlandı"),
-            new(93, ProductAnnouncementUnpublished, "Yenilik yayımdan çıxarıldı")
+            new(93, ProductAnnouncementUnpublished, "Yenilik yayımdan çıxarıldı"),
+            new(94, WalkInTableOpened, "Rezervasiyasız masa açıldı"),
+            new(95, WalkInTableCompleted, "Rezervasiyasız masa xidməti bitdi")
         ];
 
         public static string GetDisplayName(string? action)

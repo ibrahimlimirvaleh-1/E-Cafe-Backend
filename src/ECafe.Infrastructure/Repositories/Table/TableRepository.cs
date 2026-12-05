@@ -5,6 +5,8 @@ using ECafe.Application.Services.Restaurant.Schedule;
 using ECafe.Domain.Entities;
 using ECafe.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
+using ECafe.Application.DTOs.TableSession;
+using ECafe.Shared.DTOs;
 
 namespace ECafe.Infrastructure.Repositories.Table
 {
@@ -14,6 +16,40 @@ namespace ECafe.Infrastructure.Repositories.Table
 
         public TableRepository(ECafeDbContext context) : base(context)
         {
+        }
+
+        /// <summary>Faktiki gəliş anında boş masaları səhifələyir; rezervasiya cutoff-unu tətbiq etmir, növbəti rezervasiya və bağlanışdan gec olmayan təhvil vaxtı verir.</summary>
+        public async Task<PaginatedList<WalkInTableOptionResponse>> GetWalkInTablesAsync(int restaurantId, int peopleCount,
+            DateTime nowUtc, PaginationFilter pagination, int? tableId = null, CancellationToken cancellationToken = default)
+        {
+            var policy = await GetReservationPolicyAsync(restaurantId,
+                new DateTimeOffset(DateTime.SpecifyKind(nowUtc, DateTimeKind.Utc)), enforceArrivalCutoff: false);
+            if (policy is null) return new([], 0, pagination.PageNumber, pagination.PageSize);
+            var terms = policy.Value;
+            var blocking = BuildBlockingReservationsQuery(restaurantId, nowUtc, null, terms);
+            var candidates = BuildAvailableReservationTablesQuery(restaurantId, nowUtc, terms, blocking, nowUtc)
+                .Where(table => table.Capacity >= peopleCount && (!tableId.HasValue || table.Id == tableId.Value))
+                .Select(table => new
+                {
+                    table.Id, table.TableNo, table.Name, table.Capacity,
+                    NextAt = blocking.Where(row => row.TableId == table.Id && row.ReservedAt > nowUtc)
+                        .OrderBy(row => row.ReservedAt).Select(row => (DateTime?)row.ReservedAt).FirstOrDefault()
+                })
+                .Select(row => new
+                {
+                    row.Id, row.TableNo, row.Name, row.Capacity,
+                    Deadline = row.NextAt.HasValue && row.NextAt.Value.AddMinutes(-terms.TableTurnoverBufferMinutes) < terms.IntervalEndsAtUtc
+                        ? row.NextAt.Value.AddMinutes(-terms.TableTurnoverBufferMinutes) : terms.IntervalEndsAtUtc
+                }).Where(row => row.Deadline > nowUtc);
+            var count = await candidates.CountAsync(cancellationToken);
+            var skip = (long)(pagination.PageNumber - 1) * pagination.PageSize;
+            var items = skip >= count ? [] : await candidates.OrderBy(row => row.TableNo).ThenBy(row => row.Id)
+                .Skip((int)skip).Take(pagination.PageSize).Select(row => new WalkInTableOptionResponse
+                {
+                    TableId = row.Id, TableNo = row.TableNo, TableName = row.Name, Capacity = row.Capacity,
+                    MustVacateAt = new DateTimeOffset(row.Deadline), TimeZone = terms.TimeZone
+                }).ToListAsync(cancellationToken);
+            return new(items, count, pagination.PageNumber, pagination.PageSize);
         }
 
         /// <summary>Yoxlanmış izlənən masanın deaktiv dillər daxil bütün tərcümələrini dəyişiklik üçün yükləyir.</summary>
@@ -187,10 +223,10 @@ namespace ECafe.Infrastructure.Repositories.Table
             int restaurantId,
             DateTime reservedAtUtc,
             ReservationAvailabilityPolicy policy,
-            IQueryable<Domain.Entities.Reservation> blockingReservations)
+            IQueryable<Domain.Entities.Reservation> blockingReservations, DateTime? currentTimeUtc = null)
         {
             var reservationPreBlockEndsAt = reservedAtUtc.AddMinutes(policy.ReservationPreBlockMinutes);
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = currentTimeUtc ?? DateTime.UtcNow;
             var isCurrentInterval = policy.IntervalStartsAtUtc <= nowUtc && nowUtc < policy.IntervalEndsAtUtc;
 
             return Query()
@@ -268,14 +304,14 @@ namespace ECafe.Infrastructure.Repositories.Table
                 restaurant.ReservationPreBlockMinutes,
                 restaurant.TableTurnoverBufferMinutes,
                 interval.StartsAt.UtcDateTime,
-                interval.EndsAt.UtcDateTime);
+                interval.EndsAt.UtcDateTime, restaurant.TimeZone);
         }
 
         private readonly record struct ReservationAvailabilityPolicy(
             int ReservationPreBlockMinutes,
             int TableTurnoverBufferMinutes,
             DateTime IntervalStartsAtUtc,
-            DateTime IntervalEndsAtUtc);
+            DateTime IntervalEndsAtUtc, string TimeZone);
 
     }
 }

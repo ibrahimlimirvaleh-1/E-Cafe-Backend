@@ -1,0 +1,24 @@
+{
+  "api.error.WalkInRequestInvalid": {
+    "az": "Masa, 1-100 aralığında qonaq sayı, sorğu açarı və göstərilən təhvil vaxtı düzgün olmalıdır.",
+    "en": "Provide a valid table, guest count (1-100), request ID and displayed departure time.",
+    "ru": "Укажите стол, число гостей от 1 до 100, идентификатор запроса и показанное время освобождения."
+  },
+  "api.error.WalkInRequestConflict": {
+    "az": "Bu masa açma sorğusu əvvəl başqa məlumatlarla istifadə edilib. Masalar siyahısını yeniləyin.",
+    "en": "This table-opening request was already used with different details. Refresh the tables.",
+    "ru": "Этот запрос открытия стола уже использован с другими данными. Обновите список столов."
+  },
+  "api.error.WalkInTermsChanged": {
+    "az": "Masanın təhvil vaxtı dəyişib. Boş masaları yeniləyib yeni şərtləri təsdiqləyin.",
+    "en": "The table departure time changed. Refresh the available tables and confirm the new terms.",
+    "ru": "Время освобождения стола изменилось. Обновите список и подтвердите новые условия."
+  },
+  "api.error.WalkInConsentRequired": {
+    "az": "Qonaqların masanın təhvil vaxtı barədə məlumatlandırıldığını təsdiqləyin.",
+    "en": "Confirm that the guests were informed of the table departure time.",
+    "ru": "Подтвердите, что гости уведомлены о времени освобождения стола."
+  },
+  "api.literal.WalkInTableOpened": { "az": "Rezervasiyasız masa açıldı", "en": "Walk-in table opened", "ru": "Стол без бронирования открыт" },
+  "api.literal.WalkInTableCompleted": { "az": "Rezervasiyasız masa xidməti bitdi", "en": "Walk-in table service completed", "ru": "Обслуживание стола без бронирования завершено" }
+}

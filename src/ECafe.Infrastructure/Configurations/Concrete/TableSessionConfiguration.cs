@@ -10,7 +10,13 @@ namespace ECafe.Infrastructure.Configurations.Concrete
         {
             builder.HasKey(e => e.Id).HasName("table_sessions_pkey");
 
-            builder.ToTable("table_sessions", "ops");
+            builder.ToTable("table_sessions", "ops", table =>
+            {
+                table.HasCheckConstraint("table_sessions_people_count_check", "people_count IS NULL OR people_count BETWEEN 1 AND 100");
+                table.HasCheckConstraint("table_sessions_walk_in_terms_check",
+                    "opening_request_id IS NULL OR (opening_request_id <> '00000000-0000-0000-0000-000000000000'::uuid AND reservation_id IS NULL AND customer_user_id IS NULL AND waiter_user_id IS NOT NULL AND people_count IS NOT NULL AND must_vacate_at IS NOT NULL AND must_vacate_at > opened_at)");
+            });
+            builder.HasIndex(e => new { e.RestaurantId, e.OpeningRequestId }, "table_sessions_opening_request_uidx").IsUnique();
 
             builder.HasIndex(e => new { e.RestaurantId, e.TableId, e.StatusId }, "table_sessions_restaurant_table_status_idx");
             builder.HasIndex(e => new { e.RestaurantId, e.TableId }, "ux_table_sessions_open_table")
@@ -26,6 +32,9 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.CustomerUserId).HasColumnName("customer_user_id");
             builder.Property(e => e.WaiterUserId).HasColumnName("waiter_user_id");
             builder.Property(e => e.ReservationId).HasColumnName("reservation_id");
+            builder.Property(e => e.OpeningRequestId).HasColumnName("opening_request_id");
+            builder.Property(e => e.PeopleCount).HasColumnName("people_count");
+            builder.Property(e => e.MustVacateAt).HasColumnName("must_vacate_at");
             builder.Property(e => e.StatusId).HasColumnName("status_id");
             builder.Property(e => e.OpenedAt)
                 .HasDefaultValueSql("now()")
