@@ -1,0 +1,77 @@
+{
+  "ui.orderDetailState.session.open": {
+    "az": "Açıq",
+    "en": "Open",
+    "ru": "Открыта"
+  },
+  "ui.orderDetailState.session.closed": {
+    "az": "Bağlanıb",
+    "en": "Closed",
+    "ru": "Закрыта"
+  },
+  "ui.orderDetailState.session.cancelled": {
+    "az": "Ləğv edilib",
+    "en": "Cancelled",
+    "ru": "Отменена"
+  },
+  "ui.orderDetailState.session.unknown": {
+    "az": "Məlumat yoxdur",
+    "en": "Unavailable",
+    "ru": "Нет данных"
+  },
+  "ui.orderDetailState.session.absent": {
+    "az": "Masa sessiyası yoxdur",
+    "en": "No table session",
+    "ru": "Без сессии стола"
+  },
+  "ui.orderDetailState.sessionOpenedAt": {
+    "az": "Açılıb",
+    "en": "Opened",
+    "ru": "Открыта"
+  },
+  "ui.orderDetailState.sessionClosedAt": {
+    "az": "Bağlanıb",
+    "en": "Closed",
+    "ru": "Закрыта"
+  },
+  "ui.orderDetailState.settlement": {
+    "az": "Hesablaşma",
+    "en": "Settlement",
+    "ru": "Расчёт"
+  },
+  "ui.orderDetailState.payment.unavailable": {
+    "az": "Hesab məlumatı yoxdur",
+    "en": "Bill unavailable",
+    "ru": "Нет данных по счёту"
+  },
+  "ui.orderDetailState.payment.review": {
+    "az": "Yoxlama tələb olunur",
+    "en": "Review required",
+    "ru": "Требуется проверка"
+  },
+  "ui.orderDetailState.payment.pending": {
+    "az": "Ödəniş gözləyir",
+    "en": "Payment pending",
+    "ru": "Ожидается оплата"
+  },
+  "ui.orderDetailState.payment.notRequired": {
+    "az": "Ödəniş tələb olunmur",
+    "en": "No payment required",
+    "ru": "Оплата не требуется"
+  },
+  "ui.orderDetailState.payment.partial": {
+    "az": "Qismən hesablaşılıb",
+    "en": "Partially settled",
+    "ru": "Частичный расчёт"
+  },
+  "ui.orderDetailState.payment.unpaid": {
+    "az": "Ödənilməyib",
+    "en": "Unpaid",
+    "ru": "Не оплачено"
+  },
+  "ui.orderDetailState.payment.settled": {
+    "az": "Hesablaşma tamamlanıb",
+    "en": "Settlement completed",
+    "ru": "Расчёт завершён"
+  }
+}

@@ -53,6 +53,11 @@ public sealed record WorkspaceOrderListItem
 public sealed record WorkspaceOrderBillResponse(decimal? TotalAmount, decimal? DepositCreditAmount,
     decimal? PaidAmount, decimal? RemainingAmount, bool HasPendingPayment, bool RequiresReview);
 
+public sealed record WorkspaceOrderSessionResponse(int Id, int StatusId, DateTime OpenedAt, DateTime? ClosedAt);
+
 public sealed record WorkspaceOrderDetailResponse(WorkspaceOrderListItem Order,
     IReadOnlyList<OrderLineResponse> Items, string? Note, string? CancellationReason,
-    OrderCancellationRequestResponse? CancellationRequest, WorkspaceOrderBillResponse? Bill, string TimeZone);
+    OrderCancellationRequestResponse? CancellationRequest, WorkspaceOrderBillResponse? Bill, string TimeZone)
+{
+    public WorkspaceOrderSessionResponse? Session { get; init; }
+}

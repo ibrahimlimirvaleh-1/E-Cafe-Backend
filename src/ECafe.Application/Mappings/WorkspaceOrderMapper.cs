@@ -23,10 +23,12 @@ public static class WorkspaceOrderMapper
 
     private static readonly Func<Order, WorkspaceOrderListItem> MapSummary = Summary.Compile();
 
-    /// <summary>Umumi oxuma gorunusunu emeliyyat icazesi bayraqlari ve daxili odenis rekvizitleri olmadan yaradir.</summary>
-    public static WorkspaceOrderDetailResponse Detail(Order order, WorkspaceOrderBillResponse? bill, string timeZone)
+    /// <summary>Sifaris merhelesini masa sessiyasindan ayri qaytarir; emeliyyat icazesi ve daxili odenis rekvizitleri acilmir.</summary>
+    public static WorkspaceOrderDetailResponse Detail(Order order, WorkspaceOrderBillResponse? bill, string timeZone,
+        WorkspaceOrderSessionResponse? session = null)
         => new(MapSummary(order), order.OrderItems.Where(line => !line.IsDeleted).OrderBy(line => line.Id)
                 .Select(line => new OrderLineResponse(line.Id, line.ItemId, line.NameSnapshot, line.Quantity,
                     line.UnitPriceSnapshot, line.LineTotal, line.Note, line.CancelledQuantity)).ToList(),
-            order.Note, order.CancellationReason, OrderCancellationRequestMapper.Map(order.CancellationRequest), bill, timeZone);
+            order.Note, order.CancellationReason, OrderCancellationRequestMapper.Map(order.CancellationRequest), bill, timeZone)
+            { Session = session };
 }

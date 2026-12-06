@@ -18,6 +18,7 @@ using ECafe.Domain.Services;
 using ECafe.Infrastructure.Authorization;
 using ECafe.Infrastructure.Context;
 using ECafe.Infrastructure.Repositories.Order;
+using ECafe.Infrastructure.Repositories.TableSession;
 using ECafe.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -32,6 +33,21 @@ namespace ECafe.Tests;
 public sealed class WorkspaceOrderTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 6, 0, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void DetailSessionAndSettlementStatesHaveBundledMessagesInAllThreeLanguages()
+    {
+        var entries = new TranslationBootstrap().Snapshot.Entries;
+        foreach (var key in new[] { "session.open", "session.closed", "session.cancelled", "session.unknown",
+            "session.absent", "sessionOpenedAt", "sessionClosedAt", "settlement", "payment.unavailable",
+            "payment.review", "payment.pending", "payment.notRequired", "payment.partial", "payment.unpaid", "payment.settled" })
+        {
+            var message = entries["ui.orderDetailState." + key];
+            Assert.False(string.IsNullOrWhiteSpace(message.Az));
+            Assert.False(string.IsNullOrWhiteSpace(message.En));
+            Assert.False(string.IsNullOrWhiteSpace(message.Ru));
+        }
+    }
 
     [Fact]
     public void PanelOrdersHaveBundledMessagesInAllThreeLanguages()
@@ -316,6 +332,7 @@ public sealed class WorkspaceOrderTests
         Assert.Equal(1, result.Items[0].CancelledQuantity);
         Assert.Equal(12, result.Items[0].UnitPrice);
         Assert.Null(result.Bill);
+        Assert.Null(result.Session);
         var json = JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         foreach (var field in new[] { "providerRef", "checkoutKey", "canCancel", "canMarkServed", "password", "ingredientCost" })
             Assert.DoesNotContain(field, json);
@@ -352,6 +369,150 @@ public sealed class WorkspaceOrderTests
         Assert.DoesNotContain("private-provider-reference", JsonSerializer.Serialize(response));
         Assert.Equal(3, session.Payments.Single().Amount);
         Assert.Equal(1, order.OrderItems.Single().CancelledQuantity);
+    }
+
+    [Theory]
+    [InlineData(7001, 2005)] [InlineData(7002, 2005)] [InlineData(7003, 2005)] [InlineData(7002, 2006)]
+    public async Task SessionLifecycleIsIndependentOfTheOrderStatusAndPayment(int sessionStatus, int orderStatus)
+    {
+        var data = DetailSessionData();
+        data.Order.StatusId = orderStatus;
+        data.Session.StatusId = sessionStatus;
+        data.Session.ClosedAt = sessionStatus == 7001 ? null : Now.UtcDateTime;
+        var result = await Manager(data.Orders.Object, RoleCode.Owner, sessions: data.Sessions.Object).GetByIdAsync(1, 1, default);
+        Assert.Equal(new WorkspaceOrderSessionResponse(9, sessionStatus, Now.UtcDateTime.AddHours(-1), data.Session.ClosedAt), result.Session);
+        Assert.Equal(orderStatus, result.Order.StatusId);
+        Assert.Equal(Now.UtcDateTime, result.Order.ServedAt);
+        Assert.Null(result.Order.ClosedAt);
+        Assert.Equal(12m, result.Bill!.RemainingAmount);
+        Assert.Equal(0m, result.Bill.PaidAmount);
+        data.Sessions.Verify(repository => repository.GetForBillingAsync(9, false, It.IsAny<CancellationToken>()), Times.Once);
+        var json = JsonSerializer.SerializeToElement(result, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Equal(new[] { "id", "statusId", "openedAt", "closedAt" }, json.GetProperty("session").EnumerateObject().Select(property => property.Name));
+    }
+
+    [Theory]
+    [InlineData("unpaid")] [InlineData("partial")] [InlineData("paid")] [InlineData("pending")]
+    [InlineData("review")] [InlineData("invalid")] [InlineData("zero")] [InlineData("deposit")]
+    public async Task SessionSummaryPreservesExistingBillingForEveryPaymentState(string state)
+    {
+        var data = DetailSessionData();
+        if (state == "zero") data.Order.OrderItems.Single().UnitPriceSnapshot = data.Order.OrderItems.Single().LineTotal = 0;
+        if (state == "invalid") data.Order.OrderItems.Single().LineTotal = 1;
+        if (state is "partial" or "paid" or "pending" or "review")
+            data.Session.Payments.Add(new Payment
+            {
+                Id = 91, RestaurantId = 1, TableSessionId = 9, Amount = state == "partial" ? 3 : 12,
+                CurrencyCode = "AZN", ProviderName = "test", ProviderRef = "withheld-test-reference",
+                PaidAt = state == "pending" ? null : Now.UtcDateTime, RequiresRefund = state == "review",
+                PaymentStatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus,
+                    (int)(state == "pending" ? PaymentStatus.Pending : PaymentStatus.Paid))
+            });
+        if (state == "deposit")
+        {
+            data.Order.ReservationId = data.Session.ReservationId = 90;
+            data.Session.Reservation = new Reservation { Id = 90, RestaurantId = 1, DepositAmount = 20,
+                Payments = [new Payment { Id = 92, ReservationId = 90, RestaurantId = 1, Amount = 20,
+                    CurrencyCode = "AZN", PaidAt = Now.UtcDateTime, ProviderName = "test", ProviderRef = "private-deposit-reference",
+                    PaymentStatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Paid) }] };
+        }
+        var result = await Manager(data.Orders.Object, RoleCode.Owner, sessions: data.Sessions.Object).GetByIdAsync(1, 1, default);
+        Assert.Equal(7001, result.Session!.StatusId);
+        Assert.Null(result.Session.ClosedAt);
+        if (state == "invalid")
+        {
+            Assert.True(result.Bill!.RequiresReview);
+            Assert.Null(result.Bill.TotalAmount);
+            Assert.Null(result.Bill.RemainingAmount);
+        }
+        else
+        {
+            var expected = TableSessionBillingPolicy.Calculate(data.Session);
+            Assert.Equal(new WorkspaceOrderBillResponse(expected.TotalAmount, expected.DepositCreditAmount,
+                expected.PaidAmount, expected.RemainingAmount, expected.HasPendingPayment, expected.RequiresReview), result.Bill);
+            if (state == "deposit")
+            {
+                Assert.Equal(12m, result.Bill!.DepositCreditAmount);
+                Assert.Equal(0m, result.Bill.PaidAmount);
+                Assert.Equal(0m, result.Bill.RemainingAmount);
+            }
+        }
+        Assert.DoesNotContain("reference", JsonSerializer.Serialize(result));
+        Assert.Equal(2005, data.Order.StatusId);
+        Assert.Null(data.Order.ClosedAt);
+    }
+
+    [Theory]
+    [InlineData("missing")] [InlineData("id")] [InlineData("restaurant")] [InlineData("table")]
+    [InlineData("reservation")] [InlineData("deleted")]
+    public async Task SessionMetadataCannotBeTakenFromAnUnrelatedOrDeletedSession(string mismatch)
+    {
+        var data = DetailSessionData();
+        if (mismatch == "id") data.Session.Id = 99;
+        if (mismatch == "restaurant") data.Session.RestaurantId = 2;
+        if (mismatch == "table") data.Session.TableId = 22;
+        if (mismatch == "reservation") data.Session.ReservationId = 90;
+        if (mismatch == "deleted") data.Session.IsDeleted = true;
+        if (mismatch == "missing") data.Sessions.Setup(repository => repository.GetForBillingAsync(9, false,
+            It.IsAny<CancellationToken>())).ReturnsAsync((TableSession?)null);
+        await Assert.ThrowsAsync<NotFoundException>(() => Manager(data.Orders.Object, RoleCode.Owner,
+            sessions: data.Sessions.Object).GetByIdAsync(1, 1, default));
+    }
+
+    [Fact]
+    public async Task RevocationAfterBillingReadDiscardsSessionAndFinancialMetadata()
+    {
+        var data = DetailSessionData();
+        data.Orders.SetupSequence(repository => repository.GetTimeZoneAsync(It.IsAny<WorkspaceOrderScope>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Asia/Baku").ReturnsAsync((string?)null);
+        await Assert.ThrowsAsync<ForbiddenException>(() => Manager(data.Orders.Object, RoleCode.Owner,
+            sessions: data.Sessions.Object).GetByIdAsync(1, 1, default));
+        Assert.Equal(7001, data.Session.StatusId);
+        Assert.Empty(data.Session.Payments);
+    }
+
+    [Fact]
+    public async Task SeatedReservationCustomerAndWaiterOrdersBothAppearInTheWorkspaceWithoutPreorders()
+    {
+        await using var db = await DatabaseAsync();
+        db.Reservations.Add(new Reservation { Id = 90, RestaurantId = 1, TableId = 11, CustomerUserId = 102,
+            StatusId = StatusIds.Reservation(ReservationStatus.Seated), ReservedAt = Now.UtcDateTime });
+        db.TableSessions.Add(new TableSession { Id = 9, RestaurantId = 1, TableId = 11, ReservationId = 90,
+            CustomerUserId = 102, StatusId = StatusIds.TableSession(TableSessionStatus.Open), OpenedAt = Now.UtcDateTime });
+        var orders = await db.Orders.Where(order => order.Id == 1 || order.Id == 2).ToListAsync();
+        foreach (var order in orders) { order.ReservationId = 90; order.TableSessionId = 9; }
+        orders.Single(order => order.Id == 1).SourceId = 1;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var repo = new WorkspaceOrderRepository(db);
+        var page = await repo.GetPageAsync(new(102, RoleCode.Owner, 1), Filter(), default);
+        Assert.Equal(2, page.TotalCount);
+        Assert.All(page.Items, order => { Assert.Equal(90, order.ReservationId); Assert.Equal(9, order.TableSessionId); });
+        Assert.Equal(new[] { 1, 2 }, page.Items.Select(order => order.SourceId).Order());
+        var detail = await Manager(repo, RoleCode.Owner, sessions: new TableSessionRepository(db)).GetByIdAsync(1, 1, default);
+        Assert.Equal(9, detail.Session!.Id);
+        Assert.Equal(7001, detail.Session.StatusId);
+        Assert.Null(detail.Session.ClosedAt);
+        Assert.Empty(db.ChangeTracker.Entries());
+        Assert.Empty(await db.Payments.ToListAsync());
+        Assert.Empty(await db.InventoryMovements.ToListAsync());
+    }
+
+    /// <summary>Sifaris ile sessiya veziyyetini ayri sinamaq ucun yalniz yaddaşda hazir ve odenilmemis masa hesabi qurur.</summary>
+    private static (Order Order, TableSession Session, Mock<IWorkspaceOrderRepository> Orders, Mock<ITableSessionRepository> Sessions) DetailSessionData()
+    {
+        var order = new Order { Id = 1, RestaurantId = 1, TableId = 11, TableSessionId = 9, StatusId = 2005,
+            SourceId = 2, OpenedAt = Now.UtcDateTime.AddMinutes(-30), Table = new Table { Id = 11, TableNo = 1 },
+            ServedAt = Now.UtcDateTime, OrderItems = [new OrderItem { Id = 1, NameSnapshot = "Latte",
+                Quantity = 1, UnitPriceSnapshot = 12, LineTotal = 12 }] };
+        var session = new TableSession { Id = 9, RestaurantId = 1, TableId = 11, StatusId = 7001,
+            OpenedAt = Now.UtcDateTime.AddHours(-1), Orders = [order] };
+        var orders = new Mock<IWorkspaceOrderRepository>();
+        orders.Setup(repository => repository.GetTimeZoneAsync(It.IsAny<WorkspaceOrderScope>(), It.IsAny<CancellationToken>())).ReturnsAsync("Asia/Baku");
+        orders.Setup(repository => repository.GetByIdAsync(It.IsAny<WorkspaceOrderScope>(), 1, It.IsAny<CancellationToken>())).ReturnsAsync(order);
+        var sessions = new Mock<ITableSessionRepository>();
+        sessions.Setup(repository => repository.GetForBillingAsync(9, false, It.IsAny<CancellationToken>())).ReturnsAsync(session);
+        return (order, session, orders, sessions);
     }
 
     /// <summary>Saxta HTTP kontekstinde aktiv restoran ve rol claim-lerini qurur; xarici servis cagrisi yaratmir.</summary>
