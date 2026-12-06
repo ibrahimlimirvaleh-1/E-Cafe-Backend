@@ -10,6 +10,7 @@ using ECafe.Application.Services.Localization;
 using ECafe.Application.Services.Localization.Concrete;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
+using ECafe.Domain.Policies;
 using ECafe.Infrastructure.Context;
 using ECafe.Infrastructure.Repositories.Order;
 using ECafe.Infrastructure.Repositories.TableSession;
@@ -23,6 +24,53 @@ namespace ECafe.Tests;
 
 public sealed partial class OrderStockPostgresTests
 {
+    [StockPostgresFact]
+    public async Task WorkspaceSessionCanCloseWhileTheOrderStaysServedAndItsPaymentIsReadSeparately()
+    {
+        await using var f = await ItemCancellationDatabaseAsync();
+        var closedAt = new DateTime(2026, 12, 6, 12, 0, 0, DateTimeKind.Utc);
+        await using (var seed = f.Context())
+        {
+            await AddWorkspaceActorsAsync(seed);
+            var order = await seed.Orders.SingleAsync(row => row.Id == 1001);
+            order.StatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.Order, (int)OrderStatus.Served);
+            order.ServedAt = closedAt.AddMinutes(-5);
+            order.ClosedAt = null;
+            await seed.SaveChangesAsync();
+        }
+        await using var read = f.Context();
+        var manager = WorkspaceService(read);
+        var before = await manager.GetByIdAsync(1001, 1001, default);
+        Assert.Equal(7001, before.Session!.StatusId);
+        Assert.Null(before.Session.ClosedAt);
+        Assert.Equal(9m, before.Bill!.RemainingAmount);
+        await using (var close = f.Context())
+        {
+            var session = await new TableSessionRepository(close).GetForBillingAsync(1001, true, default);
+            Assert.NotNull(session);
+            session.StatusId = StatusIds.TableSession(TableSessionStatus.Closed);
+            session.ClosedAt = closedAt;
+            close.Payments.Add(new Payment { RestaurantId = 1001, TableSessionId = 1001, Amount = 9,
+                PaymentMethodId = 4002, PaymentStatusId = 3002, PaidAt = closedAt, CurrencyCode = "AZN",
+                ProviderName = "isolated-test", ProviderRef = "private-provider-reference", IsTest = true,
+                BillFingerprint = TableSessionBillingPolicy.Calculate(session).Fingerprint });
+            await close.SaveChangesAsync();
+        }
+        var after = await manager.GetByIdAsync(1001, 1001, default);
+        Assert.Equal(7002, after.Session!.StatusId);
+        Assert.Equal(closedAt, after.Session.ClosedAt);
+        Assert.Equal(2005, after.Order.StatusId);
+        Assert.Equal(closedAt.AddMinutes(-5), after.Order.ServedAt);
+        Assert.Null(after.Order.ClosedAt);
+        Assert.Equal(9m, after.Bill!.TotalAmount);
+        Assert.Equal(9m, after.Bill.PaidAmount);
+        Assert.Equal(0m, after.Bill.RemainingAmount);
+        Assert.DoesNotContain("private-provider-reference", JsonSerializer.Serialize(after));
+        Assert.Empty(read.ChangeTracker.Entries());
+        Assert.Equal(9m, (await read.Payments.SingleAsync()).Amount);
+        Assert.Empty(await read.InventoryMovements.ToListAsync());
+    }
+
     [StockPostgresFact]
     public async Task WorkspaceSourcesUseLiveRestaurantAccessWithoutRequiringANewActiveContractOrMutatingHistory()
     {

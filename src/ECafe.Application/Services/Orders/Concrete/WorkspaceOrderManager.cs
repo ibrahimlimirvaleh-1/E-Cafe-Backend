@@ -61,7 +61,7 @@ public sealed class WorkspaceOrderManager(IHttpContextAccessor accessor, IMapper
         return page;
     }
 
-    /// <summary>Sifarisin snapshot ve merhelelerini oxuyur; hesab varsa tek sifaris deyil, movcud masa hesabi qaydasindan hesablayir.</summary>
+    /// <summary>Sifaris, masa sessiyasi ve butun masanin hesabini ayri qaytarir; eyni izlenmesiz hesab oxunusundan istifade edir ve hec bir statusu deyismir.</summary>
     public async Task<WorkspaceOrderDetailResponse> GetByIdAsync(int restaurantId, int orderId, CancellationToken cancellationToken)
     {
         var scope = CreateScope(restaurantId);
@@ -70,12 +70,15 @@ public sealed class WorkspaceOrderManager(IHttpContextAccessor accessor, IMapper
         var order = await orders.GetByIdAsync(scope, orderId, cancellationToken)
             ?? throw new NotFoundException(ErrorCode.OrderNotFound);
         WorkspaceOrderBillResponse? bill = null;
+        WorkspaceOrderSessionResponse? sessionResponse = null;
         if (order.TableSessionId.HasValue)
         {
             var session = await sessions.GetForBillingAsync(order.TableSessionId.Value, false, cancellationToken);
-            if (session == null || session.RestaurantId != restaurantId || session.TableId != order.TableId ||
+            if (session == null || session.IsDeleted || session.Id != order.TableSessionId.Value ||
+                session.RestaurantId != restaurantId || session.TableId != order.TableId ||
                 session.ReservationId != order.ReservationId)
                 throw new NotFoundException(ErrorCode.OrderNotFound);
+            sessionResponse = new(session.Id, session.StatusId, session.OpenedAt, session.ClosedAt);
             try
             {
                 var calculated = TableSessionBillingPolicy.Calculate(session);
@@ -88,7 +91,7 @@ public sealed class WorkspaceOrderManager(IHttpContextAccessor accessor, IMapper
             }
         }
         await RequireAccessAsync(scope, cancellationToken);
-        return WorkspaceOrderMapper.Detail(order, bill, timeZone);
+        return WorkspaceOrderMapper.Detail(order, bill, timeZone, sessionResponse);
     }
 
     /// <summary>Ofisiant ve metbexin umumi siyahiya daxil olmasini redd edir; secilmis restoran kontekstini mecburi saxlayir.</summary>
