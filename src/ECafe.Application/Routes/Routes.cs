@@ -106,6 +106,13 @@ public static class Routes
         public const string GetById = Collection + "/{orderId:int}";
     }
 
+    public static class WorkspaceOrder
+    {
+        public const string Restaurants = Base + "/orders/workspace/restaurants";
+        public const string List = Base + "/restaurants/{restaurantId:int}/orders/workspace";
+        public const string Detail = List + "/{orderId:int}";
+    }
+
     public static class CustomerOrder
     {
         private const string Collection = Base + "/public/table-sessions";

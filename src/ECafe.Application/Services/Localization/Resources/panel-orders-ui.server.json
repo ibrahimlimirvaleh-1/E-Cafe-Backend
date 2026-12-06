@@ -1,0 +1,432 @@
+{
+  "ui.panelOrders.title": {
+    "az": "Sifarişlər",
+    "en": "Orders",
+    "ru": "Заказы"
+  },
+  "ui.panelOrders.subtitle": {
+    "az": "Filial üzrə sifarişlər",
+    "en": "Orders by restaurant",
+    "ru": "Заказы по ресторану"
+  },
+  "ui.panelOrders.detailTitle": {
+    "az": "Sifariş #{{id}}",
+    "en": "Order #{{id}}",
+    "ru": "Заказ #{{id}}"
+  },
+  "ui.panelOrders.restaurant": {
+    "az": "Restoran / filial",
+    "en": "Restaurant / branch",
+    "ru": "Ресторан / филиал"
+  },
+  "ui.panelOrders.chooseRestaurant": {
+    "az": "Restoran seçin",
+    "en": "Select a restaurant",
+    "ru": "Выберите ресторан"
+  },
+  "ui.panelOrders.search": {
+    "az": "Sifariş və ya masa",
+    "en": "Order or table",
+    "ru": "Заказ или стол"
+  },
+  "ui.panelOrders.searchPlaceholder": {
+    "az": "Məsələn, 1048 və ya Masa-7",
+    "en": "For example, 1048 or Table-7",
+    "ru": "Например, 1048 или Стол-7"
+  },
+  "ui.panelOrders.from": {
+    "az": "Başlanğıc tarixi",
+    "en": "From date",
+    "ru": "Дата начала"
+  },
+  "ui.panelOrders.to": {
+    "az": "Son tarix",
+    "en": "To date",
+    "ru": "Дата окончания"
+  },
+  "ui.panelOrders.status": {
+    "az": "Status",
+    "en": "Status",
+    "ru": "Статус"
+  },
+  "ui.panelOrders.source": {
+    "az": "Mənbə",
+    "en": "Source",
+    "ru": "Источник"
+  },
+  "ui.panelOrders.allStatuses": {
+    "az": "Bütün statuslar",
+    "en": "All statuses",
+    "ru": "Все статусы"
+  },
+  "ui.panelOrders.allSources": {
+    "az": "Bütün mənbələr",
+    "en": "All sources",
+    "ru": "Все источники"
+  },
+  "ui.panelOrders.allTables": {
+    "az": "Bütün masalar",
+    "en": "All tables",
+    "ru": "Все столы"
+  },
+  "ui.panelOrders.table": {
+    "az": "Masa",
+    "en": "Table",
+    "ru": "Стол"
+  },
+  "ui.panelOrders.tableNumber": {
+    "az": "Masa {{number}}",
+    "en": "Table {{number}}",
+    "ru": "Стол {{number}}"
+  },
+  "ui.panelOrders.session": {
+    "az": "Masa sessiyası",
+    "en": "Table session",
+    "ru": "Сессия стола"
+  },
+  "ui.panelOrders.sessionNumber": {
+    "az": "Sessiya #{{id}}",
+    "en": "Session #{{id}}",
+    "ru": "Сессия #{{id}}"
+  },
+  "ui.panelOrders.waiter": {
+    "az": "Ofisiant",
+    "en": "Waiter",
+    "ru": "Официант"
+  },
+  "ui.panelOrders.waiterNumber": {
+    "az": "Ofisiant #{{id}}",
+    "en": "Waiter #{{id}}",
+    "ru": "Официант #{{id}}"
+  },
+  "ui.panelOrders.source.customer": {
+    "az": "Müştəri",
+    "en": "Customer",
+    "ru": "Клиент"
+  },
+  "ui.panelOrders.source.waiter": {
+    "az": "Ofisiant",
+    "en": "Waiter",
+    "ru": "Официант"
+  },
+  "ui.panelOrders.source.system": {
+    "az": "Sistem",
+    "en": "System",
+    "ru": "Система"
+  },
+  "ui.panelOrders.source.admin": {
+    "az": "Administrator",
+    "en": "Administrator",
+    "ru": "Администратор"
+  },
+  "ui.panelOrders.source.unknown": {
+    "az": "Qeydə alınmayıb",
+    "en": "Not recorded",
+    "ru": "Не указан"
+  },
+  "ui.panelOrders.list": {
+    "az": "Sifariş siyahısı",
+    "en": "Order list",
+    "ru": "Список заказов"
+  },
+  "ui.panelOrders.groups": {
+    "az": "Sifariş qrupları",
+    "en": "Order groups",
+    "ru": "Группы заказов"
+  },
+  "ui.panelOrders.group.all": {
+    "az": "Hamısı",
+    "en": "All",
+    "ru": "Все"
+  },
+  "ui.panelOrders.group.active": {
+    "az": "Aktiv",
+    "en": "Active",
+    "ru": "Активные"
+  },
+  "ui.panelOrders.group.completed": {
+    "az": "Tamamlanan",
+    "en": "Completed",
+    "ru": "Завершённые"
+  },
+  "ui.panelOrders.group.cancelled": {
+    "az": "Ləğv edilən",
+    "en": "Cancelled",
+    "ru": "Отменённые"
+  },
+  "ui.panelOrders.found": {
+    "az": "{{count}} sifariş",
+    "en": "{{count}} orders",
+    "ru": "Заказов: {{count}}"
+  },
+  "ui.panelOrders.defaultPeriod": {
+    "az": "Son 30 gün · Ən yenilər əvvəl",
+    "en": "Last 30 days · Newest first",
+    "ru": "Последние 30 дней · Сначала новые"
+  },
+  "ui.panelOrders.newestFirst": {
+    "az": "Ən yenilər əvvəl",
+    "en": "Newest first",
+    "ru": "Сначала новые"
+  },
+  "ui.panelOrders.reset": {
+    "az": "Filtrləri sıfırla",
+    "en": "Reset filters",
+    "ru": "Сбросить фильтры"
+  },
+  "ui.panelOrders.refresh": {
+    "az": "Sifarişləri yenilə",
+    "en": "Refresh orders",
+    "ru": "Обновить заказы"
+  },
+  "ui.panelOrders.retry": {
+    "az": "Yenidən cəhd et",
+    "en": "Try again",
+    "ru": "Повторить"
+  },
+  "ui.panelOrders.loading": {
+    "az": "Sifarişlər yüklənir",
+    "en": "Loading orders",
+    "ru": "Загрузка заказов"
+  },
+  "ui.panelOrders.loadFailed": {
+    "az": "Sifarişləri yükləmək mümkün olmadı.",
+    "en": "Orders could not be loaded.",
+    "ru": "Не удалось загрузить заказы."
+  },
+  "ui.panelOrders.tablesFailed": {
+    "az": "Masa filtri yüklənmədi. Digər filtrlərdən istifadə edə bilərsiniz.",
+    "en": "The table filter could not be loaded. Other filters remain available.",
+    "ru": "Не удалось загрузить фильтр столов. Остальные фильтры доступны."
+  },
+  "ui.panelOrders.empty": {
+    "az": "Sifariş tapılmadı",
+    "en": "No orders found",
+    "ru": "Заказы не найдены"
+  },
+  "ui.panelOrders.emptyHint": {
+    "az": "Seçilmiş filtrlərə uyğun sifariş yoxdur.",
+    "en": "No orders match the selected filters.",
+    "ru": "Нет заказов, соответствующих выбранным фильтрам."
+  },
+  "ui.panelOrders.denied": {
+    "az": "Bu sifarişlərə baxmaq üçün icazəniz yoxdur.",
+    "en": "You do not have access to these orders.",
+    "ru": "У вас нет доступа к этим заказам."
+  },
+  "ui.panelOrders.notFound": {
+    "az": "Sifariş tapılmadı və ya bu restorana aid deyil.",
+    "en": "The order was not found or does not belong to this restaurant.",
+    "ru": "Заказ не найден или не относится к этому ресторану."
+  },
+  "ui.panelOrders.invalidResponse": {
+    "az": "Sifariş məlumatları təsdiqlənmədi. Yenidən cəhd edin.",
+    "en": "Order data could not be verified. Try again.",
+    "ru": "Не удалось проверить данные заказа. Повторите попытку."
+  },
+  "ui.panelOrders.invalidFilters": {
+    "az": "Filtr dəyərlərini yoxlayın.",
+    "en": "Check the filter values.",
+    "ru": "Проверьте значения фильтров."
+  },
+  "ui.panelOrders.pairedDates": {
+    "az": "Həm başlanğıc, həm də son tarixi seçin.",
+    "en": "Select both the start and end dates.",
+    "ru": "Выберите дату начала и окончания."
+  },
+  "ui.panelOrders.invalidDates": {
+    "az": "Düzgün tarix seçin.",
+    "en": "Select a valid date.",
+    "ru": "Выберите корректную дату."
+  },
+  "ui.panelOrders.dateRange": {
+    "az": "Tarix aralığı ən çox 92 gün ola bilər. Son tarix başlanğıcdan əvvəl ola bilməz.",
+    "en": "The date range cannot exceed 92 days. The end date cannot precede the start date.",
+    "ru": "Период не может превышать 92 дня. Дата окончания не может быть раньше даты начала."
+  },
+  "ui.panelOrders.orderTime": {
+    "az": "Sifariş / vaxt",
+    "en": "Order / time",
+    "ru": "Заказ / время"
+  },
+  "ui.panelOrders.amount": {
+    "az": "Məbləğ",
+    "en": "Amount",
+    "ru": "Сумма"
+  },
+  "ui.panelOrders.details": {
+    "az": "Detal",
+    "en": "Details",
+    "ru": "Подробности"
+  },
+  "ui.panelOrders.openOrder": {
+    "az": "#{{id}} sifarişinə bax",
+    "en": "#{{id}} order details",
+    "ru": "Открыть заказ #{{id}}"
+  },
+  "ui.panelOrders.partialCancellation": {
+    "az": "Qismən ləğv",
+    "en": "Partially cancelled",
+    "ru": "Частичная отмена"
+  },
+  "ui.panelOrders.pendingCancellation": {
+    "az": "Ləğv sorğusu gözləyir",
+    "en": "Cancellation pending",
+    "ru": "Ожидается отмена"
+  },
+  "ui.panelOrders.pagination": {
+    "az": "Sifariş səhifələri",
+    "en": "Order pages",
+    "ru": "Страницы заказов"
+  },
+  "ui.panelOrders.products": {
+    "az": "Məhsullar",
+    "en": "Items",
+    "ru": "Позиции"
+  },
+  "ui.panelOrders.product": {
+    "az": "Məhsul",
+    "en": "Item",
+    "ru": "Позиция"
+  },
+  "ui.panelOrders.original": {
+    "az": "İlkin",
+    "en": "Original",
+    "ru": "Исходное"
+  },
+  "ui.panelOrders.cancelled": {
+    "az": "Ləğv",
+    "en": "Cancelled",
+    "ru": "Отменено"
+  },
+  "ui.panelOrders.remaining": {
+    "az": "Qalan",
+    "en": "Remaining",
+    "ru": "Осталось"
+  },
+  "ui.panelOrders.unit": {
+    "az": "ədəd",
+    "en": "item",
+    "ru": "шт."
+  },
+  "ui.panelOrders.orderSubtotal": {
+    "az": "Sifariş məbləği",
+    "en": "Order amount",
+    "ru": "Сумма заказа"
+  },
+  "ui.panelOrders.timeline": {
+    "az": "Sifarişin mərhələləri",
+    "en": "Order stages",
+    "ru": "Этапы заказа"
+  },
+  "ui.panelOrders.currentStage": {
+    "az": "Cari mərhələ",
+    "en": "Current stage",
+    "ru": "Текущий этап"
+  },
+  "ui.panelOrders.stage.created": {
+    "az": "Yaradılıb",
+    "en": "Created",
+    "ru": "Создан"
+  },
+  "ui.panelOrders.stage.sent": {
+    "az": "Mətbəxə göndərilib",
+    "en": "Sent to kitchen",
+    "ru": "Отправлен на кухню"
+  },
+  "ui.panelOrders.stage.accepted": {
+    "az": "Qəbul edilib",
+    "en": "Accepted",
+    "ru": "Принят"
+  },
+  "ui.panelOrders.stage.preparing": {
+    "az": "Hazırlanır",
+    "en": "Preparing",
+    "ru": "Готовится"
+  },
+  "ui.panelOrders.stage.ready": {
+    "az": "Hazırdır",
+    "en": "Ready",
+    "ru": "Готов"
+  },
+  "ui.panelOrders.stage.served": {
+    "az": "Təqdim edilib",
+    "en": "Served",
+    "ru": "Подан"
+  },
+  "ui.panelOrders.stage.closed": {
+    "az": "Bağlanıb",
+    "en": "Closed",
+    "ru": "Закрыт"
+  },
+  "ui.panelOrders.stage.cancelled": {
+    "az": "Ləğv edilib",
+    "en": "Cancelled",
+    "ru": "Отменён"
+  },
+  "ui.panelOrders.quantitySummary": {
+    "az": "Sayların xülasəsi",
+    "en": "Quantity summary",
+    "ru": "Количество"
+  },
+  "ui.panelOrders.cancellationRequest": {
+    "az": "Ləğv sorğusu",
+    "en": "Cancellation request",
+    "ru": "Запрос на отмену"
+  },
+  "ui.panelOrders.note": {
+    "az": "Sifariş qeydi",
+    "en": "Order note",
+    "ru": "Примечание к заказу"
+  },
+  "ui.panelOrders.cancellationReason": {
+    "az": "Ləğv səbəbi",
+    "en": "Cancellation reason",
+    "ru": "Причина отмены"
+  },
+  "ui.panelOrders.sessionBill": {
+    "az": "Masanın ümumi hesabı",
+    "en": "Table session bill",
+    "ru": "Общий счёт стола"
+  },
+  "ui.panelOrders.sessionBillHint": {
+    "az": "Məbləğlər masanın bütün sifarişlərinə aiddir, yalnız bu sifarişə deyil.",
+    "en": "These amounts cover all orders in the table session, not only this order.",
+    "ru": "Эти суммы относятся ко всем заказам в сессии стола, а не только к этому заказу."
+  },
+  "ui.panelOrders.billReview": {
+    "az": "Masanın hesabı yoxlanılmalıdır. Təsdiqlənməmiş məbləğlər göstərilmir.",
+    "en": "The table bill requires review. Unverified amounts are not shown.",
+    "ru": "Счёт стола требует проверки. Неподтверждённые суммы не отображаются."
+  },
+  "ui.panelOrders.pendingPayment": {
+    "az": "Masada gözləmədə olan ödəniş var.",
+    "en": "A payment for this table session is pending.",
+    "ru": "Ожидается платёж по сессии этого стола."
+  },
+  "ui.panelOrders.billTotal": {
+    "az": "Hesabın cəmi",
+    "en": "Bill total",
+    "ru": "Итого по счёту"
+  },
+  "ui.panelOrders.depositCredit": {
+    "az": "Nəzərə alınan depozit",
+    "en": "Deposit credit",
+    "ru": "Учтённый депозит"
+  },
+  "ui.panelOrders.paid": {
+    "az": "Ödənilib",
+    "en": "Paid",
+    "ru": "Оплачено"
+  },
+  "ui.panelOrders.billRemaining": {
+    "az": "Qalıq məbləğ",
+    "en": "Outstanding amount",
+    "ru": "Остаток к оплате"
+  },
+  "ui.panelOrders.back": {
+    "az": "Sifariş siyahısına qayıt",
+    "en": "Back to orders",
+    "ru": "К списку заказов"
+  }
+}

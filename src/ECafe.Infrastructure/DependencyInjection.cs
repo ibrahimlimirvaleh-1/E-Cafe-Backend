@@ -137,6 +137,7 @@ namespace ECafe.Infrastructure
             services.AddScoped<ITableRepository, TableRepository>();
             services.AddScoped<ITableSessionRepository, TableSessionRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IWorkspaceOrderRepository, WorkspaceOrderRepository>();
             services.AddScoped<IOrderItemCancellationRepository, OrderItemCancellationRepository>();
             services.AddScoped<Application.Repositories.Dashboard.IDashboardRepository, Repositories.Dashboard.DashboardRepository>();
             services.AddScoped<Application.Repositories.Dashboard.IDashboardReportRepository, Repositories.Dashboard.DashboardRepository>();
