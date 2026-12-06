@@ -4,6 +4,14 @@ namespace ECafe.Domain.Services;
 
 public static class RestaurantTimeZoneConverter
 {
+    /// <summary>Movcud zona hellini deyismeden brauzer ucun IANA adini qaytarir; legacy Windows adi ve UTC ehtiyatini eyni saxlayir.</summary>
+    public static string GetIanaTimeZoneId(string? timeZoneId)
+    {
+        var zone = FindTimeZone(timeZoneId);
+        if (zone.HasIanaId) return zone.Id;
+        return TimeZoneInfo.TryConvertWindowsIdToIanaId(zone.Id, out var ianaId) ? ianaId : "UTC";
+    }
+
     /// <summary>Restoranın yerli tarix-saatını həmin tarixdəki saat qurşağı qaydaları ilə UTC-yə çevirir.</summary>
     public static DateTime ToUtc(DateTime localDateTime, string? timeZoneId)
         => TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localDateTime, DateTimeKind.Unspecified), FindTimeZone(timeZoneId));
