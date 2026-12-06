@@ -110,6 +110,7 @@ public static class Routes
     {
         public const string Restaurants = Base + "/orders/workspace/restaurants";
         public const string List = Base + "/restaurants/{restaurantId:int}/orders/workspace";
+        public const string Sources = List + "/sources";
         public const string Detail = List + "/{orderId:int}";
     }
 

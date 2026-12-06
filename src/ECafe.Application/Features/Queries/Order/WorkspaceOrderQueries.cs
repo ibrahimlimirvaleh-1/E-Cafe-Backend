@@ -1,9 +1,19 @@
 using ECafe.Application.DTOs.Order;
 using ECafe.Application.Services.Orders.Abstract;
 using ECafe.Shared.DTOs;
+using ECafe.Application.DTOs.Lookup;
 using MediatR;
 
 namespace ECafe.Application.Features.Queries.Order;
+
+public sealed record GetWorkspaceOrderSourcesQuery(int RestaurantId) : IRequest<IReadOnlyList<LookupItemResponse>>;
+
+public sealed class GetWorkspaceOrderSourcesQueryHandler(IWorkspaceOrderService service)
+    : IRequestHandler<GetWorkspaceOrderSourcesQuery, IReadOnlyList<LookupItemResponse>>
+{
+    public Task<IReadOnlyList<LookupItemResponse>> Handle(GetWorkspaceOrderSourcesQuery request, CancellationToken cancellationToken)
+        => service.GetSourcesAsync(request.RestaurantId, cancellationToken);
+}
 
 public sealed record GetWorkspaceOrderRestaurantsQuery(WorkspaceRestaurantRequest Filter)
     : IRequest<PaginatedList<WorkspaceRestaurantOption>>;

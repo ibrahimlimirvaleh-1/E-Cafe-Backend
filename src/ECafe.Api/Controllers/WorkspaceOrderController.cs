@@ -1,4 +1,5 @@
 using ECafe.Application.DTOs.Order;
+using ECafe.Application.DTOs.Lookup;
 using ECafe.Application.Features.Queries.Order;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
@@ -14,6 +15,12 @@ namespace ECafe.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class WorkspaceOrderController : BaseController
 {
+    /// <summary>Secilmis restoran serhedinde faktiki sifaris yaratma menbelerini aktiv dilde yalniz oxuma metadatasi kimi qaytarir.</summary>
+    [HttpGet(ApiRoutes.WorkspaceOrder.Sources)]
+    [ProducesResponseType(typeof(IReadOnlyList<LookupItemResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Sources([FromRoute] int restaurantId, CancellationToken cancellationToken)
+        => Ok(await Mediator.Send(new GetWorkspaceOrderSourcesQuery(restaurantId), cancellationToken));
+
     /// <summary>Yalniz cari idareci roluna uygun restoran secimlerini sehifelenmis qaytarir.</summary>
     [HttpGet(ApiRoutes.WorkspaceOrder.Restaurants)]
     [ProducesResponseType(typeof(PaginatedList<WorkspaceRestaurantOption>), StatusCodes.Status200OK)]
