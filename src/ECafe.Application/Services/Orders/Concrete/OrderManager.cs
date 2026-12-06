@@ -115,7 +115,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
         {
             RestaurantId = restaurantId, TableSessionId = session.Id, TableId = session.TableId,
             ReservationId = session.ReservationId, CustomerUserId = session.CustomerUserId,
-            WaiterUserId = waiterId, SourceId = (int)OrderSource.Waiter,
+            WaiterUserId = waiterId, SourceId = OrderCreationCapabilities.Waiter.SourceId,
             StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.Created), OpenedAt = _clock.GetUtcNow().UtcDateTime,
             Note = normalized.Note, CreationRequestId = requestId, CreationRequestHash = hash, OrderItems = lines
         };

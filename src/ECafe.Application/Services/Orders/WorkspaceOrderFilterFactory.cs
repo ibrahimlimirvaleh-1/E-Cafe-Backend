@@ -5,6 +5,7 @@ using ECafe.Application.Repositories.Order;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
 using ECafe.Domain.Services;
+using ECafe.Domain.Policies;
 
 namespace ECafe.Application.Services.Orders;
 
@@ -24,7 +25,7 @@ public static class WorkspaceOrderFilterFactory
         var search = string.IsNullOrWhiteSpace(request.Search) ? null : request.Search.Trim();
         if (request.From.HasValue != request.To.HasValue || search?.Length > MaxSearchLength || request.TableId is <= 0 ||
             request.StatusGroup is not (null or Active or Completed or Cancelled) ||
-            request.SourceId.HasValue && !Enum.IsDefined((OrderSource)request.SourceId.Value) ||
+            request.SourceId.HasValue && !OrderCreationCapabilities.SupportsSource(request.SourceId.Value) ||
             request.StatusId.HasValue && !Enum.GetValues<OrderStatus>().Any(status =>
                 StatusIds.Build(StatusType.Order, (int)status) == request.StatusId.Value))
             throw new BadRequestException(ErrorCode.InvalidOrderRequest);

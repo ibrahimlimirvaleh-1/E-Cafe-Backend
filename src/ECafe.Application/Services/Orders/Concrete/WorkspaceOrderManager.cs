@@ -1,6 +1,8 @@
 using AutoMapper;
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.DTOs.Order;
+using ECafe.Application.DTOs.Lookup;
+using ECafe.Application.Services.Localization.Abstract;
 using ECafe.Application.Mappings;
 using ECafe.Application.Repositories.Order;
 using ECafe.Application.Repositories.TableSession;
@@ -16,9 +18,23 @@ using Microsoft.Extensions.Configuration;
 namespace ECafe.Application.Services.Orders.Concrete;
 
 public sealed class WorkspaceOrderManager(IHttpContextAccessor accessor, IMapper mapper, IConfiguration configuration,
-    IWorkspaceOrderRepository orders, ITableSessionRepository sessions, TimeProvider clock)
+    IWorkspaceOrderRepository orders, ITableSessionRepository sessions, TimeProvider clock, ITextLocalizer localizer)
     : BaseManager(accessor, mapper, configuration), IWorkspaceOrderService
 {
+    /// <summary>Canli restoran girisini yoxlayir ve faktiki yaratma kataloqunun secimlerini sorgunun dilinde qaytarir; sifaris yaratma icazesi vermir.</summary>
+    public async Task<IReadOnlyList<LookupItemResponse>> GetSourcesAsync(int restaurantId, CancellationToken cancellationToken)
+    {
+        var scope = CreateScope(restaurantId);
+        await RequireAccessAsync(scope, cancellationToken);
+        var result = OrderCreationCapabilities.All.Select(capability => new LookupItemResponse
+        {
+            Id = capability.SourceId, Code = capability.Code,
+            Name = localizer.Get("ui.panelOrders.source." + capability.Code, capability.Code)
+        }).ToArray();
+        await RequireAccessAsync(scope, cancellationToken);
+        return result;
+    }
+
     /// <summary>Filial seciminde cari rolun canli teyinati olan restoranlari oxuyur; diger rollara ve sexsi melumatlara giris vermir.</summary>
     public async Task<PaginatedList<WorkspaceRestaurantOption>> GetRestaurantsAsync(WorkspaceRestaurantRequest request,
         CancellationToken cancellationToken)

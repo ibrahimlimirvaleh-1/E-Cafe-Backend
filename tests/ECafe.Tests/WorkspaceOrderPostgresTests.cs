@@ -6,6 +6,8 @@ using ECafe.Application.DTOs.Order;
 using ECafe.Application.Repositories.Order;
 using ECafe.Application.Services.Orders;
 using ECafe.Application.Services.Orders.Concrete;
+using ECafe.Application.Services.Localization;
+using ECafe.Application.Services.Localization.Concrete;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Context;
@@ -21,6 +23,26 @@ namespace ECafe.Tests;
 
 public sealed partial class OrderStockPostgresTests
 {
+    [StockPostgresFact]
+    public async Task WorkspaceSourcesUseLiveRestaurantAccessWithoutRequiringANewActiveContractOrMutatingHistory()
+    {
+        await using var f = await Database.CreateAsync(1);
+        await using (var seed = f.Context()) await AddWorkspaceActorsAsync(seed);
+        await using var read = f.Context();
+        var manager = WorkspaceService(read);
+        Assert.Empty(await read.RestaurantContracts.ToListAsync());
+        Assert.Equal(new[] { 1, 2 }, (await manager.GetSourcesAsync(1001, default)).Select(source => source.Id));
+        await using (var revoke = f.Context())
+        {
+            (await revoke.UserRestaurants.SingleAsync(assignment => assignment.UserId == 1091)).IsActive = false;
+            await revoke.SaveChangesAsync();
+        }
+        await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetSourcesAsync(1001, default));
+        Assert.Empty(await read.Payments.ToListAsync());
+        Assert.Empty(await read.InventoryMovements.ToListAsync());
+        Assert.Empty(read.ChangeTracker.Entries());
+    }
+
     [StockPostgresFact]
     public async Task WorkspaceRestaurantOptionsUseLiveSqlScopeAndDoNotTruncateToTheCurrentBranch()
     {
@@ -195,6 +217,7 @@ public sealed partial class OrderStockPostgresTests
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([
             new Claim("userId", "1091"), new Claim(ClaimTypes.Role, "2"), new Claim("restaurantId", "1001")], "test")) };
         return new(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), Mock.Of<IMapper>(),
-            new ConfigurationBuilder().Build(), new WorkspaceOrderRepository(db), new TableSessionRepository(db), TimeProvider.System);
+            new ConfigurationBuilder().Build(), new WorkspaceOrderRepository(db), new TableSessionRepository(db), TimeProvider.System,
+            new TextLocalizer(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), new TranslationBootstrap()));
     }
 }

@@ -10,8 +10,10 @@ using ECafe.Application.Repositories.TableSession;
 using ECafe.Application.Services.Orders;
 using ECafe.Application.Services.Orders.Concrete;
 using ECafe.Application.Services.Localization;
+using ECafe.Application.Services.Localization.Concrete;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
+using ECafe.Domain.Policies;
 using ECafe.Domain.Services;
 using ECafe.Infrastructure.Authorization;
 using ECafe.Infrastructure.Context;
@@ -57,8 +59,82 @@ public sealed class WorkspaceOrderTests
         Assert.True(cache.NoStore);
         Assert.Equal(ResponseCacheLocation.None, cache.Location);
         var actions = controller.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-        Assert.Equal(3, actions.Length);
+        Assert.Equal(4, actions.Length);
         Assert.All(actions, action => Assert.NotNull(action.GetCustomAttribute<HttpGetAttribute>()));
+    }
+
+    [Theory]
+    [InlineData("az", "Müştəri", "Ofisiant")]
+    [InlineData("en", "Customer", "Waiter")]
+    [InlineData("ru", "Клиент", "Официант")]
+    public async Task SourceMetadataComesFromTheCreationCapabilityCatalogAndUsesTheRequestDictionary(string language, string customer, string waiter)
+    {
+        var repository = new Mock<IWorkspaceOrderRepository>();
+        repository.Setup(repo => repo.GetTimeZoneAsync(It.IsAny<WorkspaceOrderScope>(), It.IsAny<CancellationToken>())).ReturnsAsync("Asia/Baku");
+        var sources = await Manager(repository.Object, RoleCode.Owner, language: language).GetSourcesAsync(1, default);
+        Assert.Equal(OrderCreationCapabilities.All.Select(capability => capability.SourceId), sources.Select(source => source.Id));
+        Assert.Equal(OrderCreationCapabilities.All.Select(capability => capability.Code), sources.Select(source => source.Code));
+        Assert.Equal(new[] { customer, waiter }, sources.Select(source => source.Name));
+        var json = JsonSerializer.SerializeToElement(sources, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Equal(JsonValueKind.Array, json.ValueKind);
+        Assert.Equal(new[] { "id", "code", "name" }, json[0].EnumerateObject().Select(property => property.Name));
+        Assert.DoesNotContain(sources, source => source.Id is 3 or 4);
+        repository.Verify(repo => repo.GetTimeZoneAsync(It.Is<WorkspaceOrderScope>(scope => scope.RestaurantId == 1 && scope.Role == RoleCode.Owner),
+            It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Theory]
+    [InlineData(RoleCode.SuperAdmin)] [InlineData(RoleCode.Owner)] [InlineData(RoleCode.Manager)]
+    public async Task ManagementMetadataDescribesSupportedCreatorsNotNewPermissionsForTheViewer(RoleCode role)
+    {
+        var repository = new Mock<IWorkspaceOrderRepository>();
+        repository.Setup(repo => repo.GetTimeZoneAsync(It.IsAny<WorkspaceOrderScope>(), It.IsAny<CancellationToken>())).ReturnsAsync("Asia/Baku");
+        var sources = await Manager(repository.Object, role).GetSourcesAsync(1, default);
+        Assert.Equal(new[] { 1, 2 }, sources.Select(source => source.Id));
+        Assert.Equal(new[] { RoleCode.Customer, RoleCode.Waiter }, OrderCreationCapabilities.All.Select(source => source.CreatorRole));
+        Assert.False(OrderCreationCapabilities.SupportsSource((int)OrderSource.System));
+        Assert.False(OrderCreationCapabilities.SupportsSource((int)OrderSource.Admin));
+    }
+
+    [Fact]
+    public async Task SourceMetadataDoesNotSurviveACommittedAccessRevocation()
+    {
+        var repository = new Mock<IWorkspaceOrderRepository>();
+        repository.SetupSequence(repo => repo.GetTimeZoneAsync(It.IsAny<WorkspaceOrderScope>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Asia/Baku").ReturnsAsync((string?)null);
+        await Assert.ThrowsAsync<ForbiddenException>(() => Manager(repository.Object, RoleCode.Owner).GetSourcesAsync(1, default));
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(2)]
+    public void SourceFilterAcceptsOnlyEntriesAdvertisedByTheSharedCreationCatalog(int id)
+    {
+        Assert.True(OrderCreationCapabilities.SupportsSource(id));
+        Assert.Equal(id, WorkspaceOrderFilterFactory.Create(new() { SourceId = id }, "Asia/Baku", Now).SourceId);
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(-1)] [InlineData(3)] [InlineData(4)] [InlineData(100)]
+    public void InactiveOrUnknownSourceCannotBeInjectedThroughTheQuery(int id)
+        => Assert.Throws<BadRequestException>(() => WorkspaceOrderFilterFactory.Create(new() { SourceId = id }, "Asia/Baku", Now));
+
+    [Fact]
+    public async Task LegacySystemAndAdminFactsRemainVisibleWithoutBecomingCreationCapabilities()
+    {
+        await using var db = await DatabaseAsync();
+        (await db.Orders.SingleAsync(order => order.Id == 1)).SourceId = (int)OrderSource.System;
+        (await db.Orders.SingleAsync(order => order.Id == 2)).SourceId = (int)OrderSource.Admin;
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var repo = new WorkspaceOrderRepository(db);
+        var rows = await repo.GetPageAsync(new(102, RoleCode.Owner, 1), Filter(), default);
+        Assert.Equal(new[] { 4, 3 }, rows.Items.Select(row => row.SourceId));
+        var manager = Manager(repo, RoleCode.Owner, 102);
+        Assert.Equal(3, (await manager.GetByIdAsync(1, 1, default)).Order.SourceId);
+        Assert.Equal(new[] { 1, 2 }, (await manager.GetSourcesAsync(1, default)).Select(source => source.Id));
+        Assert.Empty(await db.Payments.ToListAsync());
+        Assert.Empty(await db.InventoryMovements.ToListAsync());
+        Assert.Empty(db.ChangeTracker.Entries());
     }
 
     [Fact]
@@ -130,6 +206,7 @@ public sealed class WorkspaceOrderTests
         await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetPageAsync(1, new(), default));
         await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetByIdAsync(1, 1, default));
         await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetRestaurantsAsync(new(), default));
+        await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetSourcesAsync(1, default));
         Assert.Empty(repository.Invocations);
     }
 
@@ -138,6 +215,7 @@ public sealed class WorkspaceOrderTests
     {
         var repo = new Mock<IWorkspaceOrderRepository>(MockBehavior.Strict);
         await Assert.ThrowsAsync<ForbiddenException>(() => Manager(repo.Object, RoleCode.Owner).GetPageAsync(2, new(), default));
+        await Assert.ThrowsAsync<ForbiddenException>(() => Manager(repo.Object, RoleCode.Owner).GetSourcesAsync(2, default));
         Assert.Empty(repo.Invocations);
     }
 
@@ -278,15 +356,17 @@ public sealed class WorkspaceOrderTests
 
     /// <summary>Saxta HTTP kontekstinde aktiv restoran ve rol claim-lerini qurur; xarici servis cagrisi yaratmir.</summary>
     private static WorkspaceOrderManager Manager(IWorkspaceOrderRepository repository, RoleCode role, int user = 102,
-        ITableSessionRepository? sessions = null)
+        ITableSessionRepository? sessions = null, string language = "az")
     {
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([
             new Claim("userId", user.ToString()), new Claim(ClaimTypes.Role, ((int)role).ToString()),
             new Claim("restaurantIds", "1,2"), new Claim("restaurantId", "1")], "test")) };
         http.Request.Headers["X-Active-Restaurant-Id"] = "1";
+        http.Items[TextLocalizer.ContextKey] = new TranslationBootstrap().Snapshot.ForLanguage(language);
         var clock = new Mock<TimeProvider>(); clock.Setup(provider => provider.GetUtcNow()).Returns(Now);
         return new(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), Mock.Of<IMapper>(),
-            new ConfigurationBuilder().Build(), repository, sessions ?? Mock.Of<ITableSessionRepository>(), clock.Object);
+            new ConfigurationBuilder().Build(), repository, sessions ?? Mock.Of<ITableSessionRepository>(), clock.Object,
+            new TextLocalizer(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), new TranslationBootstrap()));
     }
 
     /// <summary>Bir gunluk UTC araligi ile yalniz test sifarislerini secir.</summary>

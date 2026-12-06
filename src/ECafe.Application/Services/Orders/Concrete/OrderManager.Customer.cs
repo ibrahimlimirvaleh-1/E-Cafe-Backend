@@ -20,7 +20,7 @@ public sealed partial class OrderManager
     public async Task<CreateCustomerOrderResult> CreateAsync(int tableSessionId, Guid requestId,
         CreateCustomerOrderRequest request, CancellationToken cancellationToken = default)
     {
-        if (GetCurrentRoleId() != (int)RoleCode.Customer) throw new ForbiddenException(ErrorCode.AccessDenied);
+        if (GetCurrentRoleId() != (int)OrderCreationCapabilities.Customer.CreatorRole) throw new ForbiddenException(ErrorCode.AccessDenied);
         if (request is null) throw new BadRequestException(ErrorCode.RequestCannotBeNull);
         if (requestId == Guid.Empty) throw new BadRequestException(ErrorCode.OrderRequestKeyRequired);
         if (tableSessionId <= 0) throw new BadRequestException(ErrorCode.InvalidTableSessionId);
@@ -30,7 +30,7 @@ public sealed partial class OrderManager
         var customerId = GetCurrentUserId();
         var hash = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            TableSessionId = tableSessionId, CustomerUserId = customerId, Source = OrderSource.Customer, normalized.Note,
+            TableSessionId = tableSessionId, CustomerUserId = customerId, Source = OrderCreationCapabilities.Customer.Source, normalized.Note,
             Items = normalized.Items.Select(line => new
             {
                 line.ItemId, line.Quantity, line.Note,
@@ -47,7 +47,7 @@ public sealed partial class OrderManager
         var existing = await _orders.FindCreationRequestAsync(session.RestaurantId, tableSessionId, requestId, cancellationToken);
         if (existing is not null)
         {
-            if (existing.IsDeleted || existing.SourceId != (int)OrderSource.Customer ||
+            if (existing.IsDeleted || existing.SourceId != OrderCreationCapabilities.Customer.SourceId ||
                 existing.CustomerUserId != customerId || existing.CreationRequestHash != hash)
                 throw new BusinessRuleException(ErrorCode.OrderRequestKeyConflict);
             await transaction.CommitAsync(cancellationToken);
@@ -61,7 +61,7 @@ public sealed partial class OrderManager
         {
             RestaurantId = session.RestaurantId, TableSessionId = session.Id, TableId = session.TableId,
             ReservationId = session.ReservationId, CustomerUserId = customerId, WaiterUserId = session.WaiterUserId,
-            SourceId = (int)OrderSource.Customer,
+            SourceId = OrderCreationCapabilities.Customer.SourceId,
             StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.PendingWaiterConfirmation),
             OpenedAt = new DateTime(nowUtc.Ticks - nowUtc.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc), Note = normalized.Note,
             CreationRequestId = requestId, CreationRequestHash = hash, OrderItems = lines

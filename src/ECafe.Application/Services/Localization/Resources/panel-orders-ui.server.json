@@ -428,5 +428,15 @@
     "az": "Sifariş siyahısına qayıt",
     "en": "Back to orders",
     "ru": "К списку заказов"
+  },
+  "ui.panelOrders.sourcesLoading": {
+    "az": "Mənbələr yüklənir",
+    "en": "Loading sources",
+    "ru": "Загрузка источников"
+  },
+  "ui.panelOrders.sourcesFailed": {
+    "az": "Mənbə filtri yüklənmədi. Yenidən cəhd edin.",
+    "en": "The source filter could not be loaded. Try again.",
+    "ru": "Не удалось загрузить фильтр источников. Попробуйте ещё раз."
   }
 }
