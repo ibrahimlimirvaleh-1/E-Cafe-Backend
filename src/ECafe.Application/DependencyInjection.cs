@@ -139,6 +139,7 @@ namespace ECafe.Application
             services.AddScoped<PaymentRuntime>();
             services.AddScoped<IProviderPaymentService, ProviderPaymentManager>();
             services.AddScoped<ITableSessionBillingService, TableSessionBillingManager>();
+            services.AddScoped<IOrderRefundService, OrderRefundManager>();
             services.AddScoped<IKitchenOrderService, KitchenOrderManager>();
             services.AddScoped<IOrderStockService, OrderStockManager>();
             services.AddScoped<ICustomerOrderTrackingService, CustomerOrderTrackingManager>();

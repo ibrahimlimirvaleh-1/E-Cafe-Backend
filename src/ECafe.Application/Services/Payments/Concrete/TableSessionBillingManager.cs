@@ -73,6 +73,7 @@ public sealed class TableSessionBillingManager(IHttpContextAccessor accessor, IM
             PaymentMethodId = StatusIds.Build(StatusType.PaymentMethod, (int)PaymentMethod.Online),
             PaymentStatusId = StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Pending)
         };
+        payment.OrderLineSnapshotJson = OrderPaymentSnapshotPolicy.Capture(session, bill);
         await payments.Add(payment);
         await payments.SaveChangesAsync();
         await gateway.CreateCheckoutAsync(payment, cancellationToken);

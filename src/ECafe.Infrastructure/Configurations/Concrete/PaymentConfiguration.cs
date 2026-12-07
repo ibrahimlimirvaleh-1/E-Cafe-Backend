@@ -26,6 +26,7 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.TableSessionId).HasColumnName("table_session_id");
             builder.HasIndex(e => e.TableSessionId).HasDatabaseName("IX_payments_table_session_id");
             builder.Property(e => e.BillFingerprint).HasMaxLength(64).HasColumnName("bill_fingerprint");
+            builder.Property(e => e.OrderLineSnapshotJson).HasColumnName("order_line_snapshot").HasColumnType("jsonb");
             builder.HasOne(e => e.TableSession).WithMany(e => e.Payments)
                 .HasForeignKey(e => e.TableSessionId).OnDelete(DeleteBehavior.Restrict);
             builder.HasIndex(e => e.TableSessionId, "payments_pending_session_key").IsUnique()

@@ -1,0 +1,442 @@
+{
+  "ui.managerRefund.title": {
+    "az": "Geri ödəniş",
+    "en": "Refund",
+    "ru": "Возврат средств"
+  },
+  "ui.managerRefund.reviewTitle": {
+    "az": "Geri ödənişi yoxlayın",
+    "en": "Review refund",
+    "ru": "Проверьте возврат"
+  },
+  "ui.managerRefund.resultTitle": {
+    "az": "Əməliyyatın nəticəsi",
+    "en": "Operation result",
+    "ru": "Результат операции"
+  },
+  "ui.managerRefund.managerAction": {
+    "az": "Menecer əməliyyatı",
+    "en": "Manager action",
+    "ru": "Действие менеджера"
+  },
+  "ui.managerRefund.originalPayment": {
+    "az": "İlkin ödəniş",
+    "en": "Original payment",
+    "ru": "Исходный платёж"
+  },
+  "ui.managerRefund.paymentId": {
+    "az": "Ödəniş nömrəsi",
+    "en": "Payment number",
+    "ru": "Номер платежа"
+  },
+  "ui.managerRefund.paid": {
+    "az": "İlkin məbləğ",
+    "en": "Original amount",
+    "ru": "Исходная сумма"
+  },
+  "ui.managerRefund.completedRefunds": {
+    "az": "Tamamlanan geri ödənişlər",
+    "en": "Completed refunds",
+    "ru": "Завершённые возвраты"
+  },
+  "ui.managerRefund.reserved": {
+    "az": "Gözləyən məbləğ",
+    "en": "Pending amount",
+    "ru": "Ожидающая сумма"
+  },
+  "ui.managerRefund.available": {
+    "az": "Qalan geri ödəniş limiti",
+    "en": "Remaining refund limit",
+    "ru": "Оставшийся лимит возврата"
+  },
+  "ui.managerRefund.net": {
+    "az": "Xalis ödənilmiş məbləğ",
+    "en": "Net paid amount",
+    "ru": "Чистая оплаченная сумма"
+  },
+  "ui.managerRefund.requestAmount": {
+    "az": "Bu sorğunun məbləği",
+    "en": "This request",
+    "ru": "Сумма этого запроса"
+  },
+  "ui.managerRefund.destination": {
+    "az": "Geri ödənişin istiqaməti",
+    "en": "Refund destination",
+    "ru": "Направление возврата"
+  },
+  "ui.managerRefund.testDestination": {
+    "az": "Sınaq əməliyyatıdır. Real karta pul köçürülmür.",
+    "en": "Test operation. No money is transferred to a real card.",
+    "ru": "Тестовая операция. Деньги на реальную карту не переводятся."
+  },
+  "ui.managerRefund.samePaymentDestination": {
+    "az": "İlkin ödəniş əməliyyatına bağlıdır. Yeni rekvizit tələb olunmur.",
+    "en": "Linked to the original payment. No new payment details are required.",
+    "ru": "Привязан к исходному платежу. Новые реквизиты не требуются."
+  },
+  "ui.managerRefund.backToOrder": {
+    "az": "Sifariş #{{id}}",
+    "en": "Order #{{id}}",
+    "ru": "Заказ #{{id}}"
+  },
+  "ui.managerRefund.backToOrderShort": {
+    "az": "Sifarişə qayıt",
+    "en": "Back to order",
+    "ru": "К заказу"
+  },
+  "ui.managerRefund.testMode": {
+    "az": "Sınaq rejimi",
+    "en": "Test mode",
+    "ru": "Тестовый режим"
+  },
+  "ui.managerRefund.noRealMoney": {
+    "az": "Bu axında real pul qaytarılmır və bank təsdiqi verilmir.",
+    "en": "No real money is refunded and no bank confirmation is issued in this flow.",
+    "ru": "Реальные деньги не возвращаются, банковское подтверждение не выдаётся."
+  },
+  "ui.managerRefund.steps": {
+    "az": "Geri ödəniş mərhələləri",
+    "en": "Refund steps",
+    "ru": "Этапы возврата"
+  },
+  "ui.managerRefund.step.select": {
+    "az": "Məhsullar",
+    "en": "Products",
+    "ru": "Товары"
+  },
+  "ui.managerRefund.step.review": {
+    "az": "Yoxlama",
+    "en": "Review",
+    "ru": "Проверка"
+  },
+  "ui.managerRefund.step.result": {
+    "az": "Nəticə",
+    "en": "Result",
+    "ru": "Результат"
+  },
+  "ui.managerRefund.products": {
+    "az": "Məhsullar",
+    "en": "Products",
+    "ru": "Товары"
+  },
+  "ui.managerRefund.selectedCount": {
+    "az": "Seçilib: {{count}} ədəd",
+    "en": "Selected: {{count}} items",
+    "ru": "Выбрано: {{count}} шт."
+  },
+  "ui.managerRefund.paidQuantity": {
+    "az": "Ödənilib: {{count}} ədəd",
+    "en": "Paid: {{count}} items",
+    "ru": "Оплачено: {{count}} шт."
+  },
+  "ui.managerRefund.refundedQuantity": {
+    "az": "Geri ödənilib: {{count}} ədəd",
+    "en": "Refunded: {{count}} items",
+    "ru": "Возвращено: {{count}} шт."
+  },
+  "ui.managerRefund.quantityLimit": {
+    "az": "Maksimum: {{count}}",
+    "en": "Maximum: {{count}}",
+    "ru": "Максимум: {{count}}"
+  },
+  "ui.managerRefund.quantityFor": {
+    "az": "{{name}} üçün miqdar",
+    "en": "Quantity for {{name}}",
+    "ru": "Количество для {{name}}"
+  },
+  "ui.managerRefund.reasonTitle": {
+    "az": "Əməliyyatın əsası",
+    "en": "Operation details",
+    "ru": "Основание операции"
+  },
+  "ui.managerRefund.reason": {
+    "az": "Səbəb",
+    "en": "Reason",
+    "ru": "Причина"
+  },
+  "ui.managerRefund.managerNote": {
+    "az": "Menecer qeydi",
+    "en": "Manager note",
+    "ru": "Примечание менеджера"
+  },
+  "ui.managerRefund.selectedProducts": {
+    "az": "Seçilmiş məhsullar",
+    "en": "Selected products",
+    "ru": "Выбранные товары"
+  },
+  "ui.managerRefund.manager": {
+    "az": "Menecer",
+    "en": "Manager",
+    "ru": "Менеджер"
+  },
+  "ui.managerRefund.consent": {
+    "az": "{{amount}} məbləğində geri ödəniş sorğusunu təsdiqləyirəm.",
+    "en": "I confirm the refund request for {{amount}}.",
+    "ru": "Подтверждаю запрос возврата на {{amount}}."
+  },
+  "ui.managerRefund.outcome.pending": {
+    "az": "Geri ödəniş gözləyir",
+    "en": "Refund pending",
+    "ru": "Возврат ожидается"
+  },
+  "ui.managerRefund.outcome.unknown": {
+    "az": "Nəticə dəqiqləşdirilir",
+    "en": "Result being verified",
+    "ru": "Результат уточняется"
+  },
+  "ui.managerRefund.outcome.succeeded": {
+    "az": "Geri ödəniş tamamlandı",
+    "en": "Refund completed",
+    "ru": "Возврат завершён"
+  },
+  "ui.managerRefund.outcome.failed": {
+    "az": "Geri ödəniş uğursuz oldu",
+    "en": "Refund failed",
+    "ru": "Возврат не выполнен"
+  },
+  "ui.managerRefund.testSucceeded": {
+    "az": "Sınaq geri ödənişi tamamlandı. Bu, real bank əməliyyatının təsdiqi deyil.",
+    "en": "The test refund completed. This is not confirmation of a real bank transaction.",
+    "ru": "Тестовый возврат завершён. Это не подтверждение реальной банковской операции."
+  },
+  "ui.managerRefund.succeededHint": {
+    "az": "Əməliyyat server tərəfindən tamamlanmış kimi qeydə alınıb.",
+    "en": "The server recorded this operation as completed.",
+    "ru": "Сервер зарегистрировал операцию как завершённую."
+  },
+  "ui.managerRefund.hint.pending": {
+    "az": "Əməliyyat hələ tamamlanmayıb. Yeni sorğu yaratmadan bu əməliyyatın vəziyyətini yoxlayın.",
+    "en": "This operation has not completed. Check its status without creating a new request.",
+    "ru": "Операция ещё не завершена. Проверяйте её статус, не создавая новый запрос."
+  },
+  "ui.managerRefund.hint.unknown": {
+    "az": "Pulun qaytarıldığı təsdiqlənməyib. Yeni sorğu yaratmayın; eyni əməliyyatı yoxlayın.",
+    "en": "A refund has not been confirmed. Do not create a new request; check this operation.",
+    "ru": "Возврат денег не подтверждён. Не создавайте новый запрос; проверьте эту операцию."
+  },
+  "ui.managerRefund.hint.failed": {
+    "az": "Bu əməliyyat tamamlanan geri ödənişə daxil edilməyib.",
+    "en": "This operation is not included in completed refunds.",
+    "ru": "Эта операция не включена в завершённые возвраты."
+  },
+  "ui.managerRefund.requestId": {
+    "az": "Sorğu identifikatoru",
+    "en": "Request identifier",
+    "ru": "Идентификатор запроса"
+  },
+  "ui.managerRefund.operationId": {
+    "az": "Əməliyyat nömrəsi",
+    "en": "Operation number",
+    "ru": "Номер операции"
+  },
+  "ui.managerRefund.createdAt": {
+    "az": "Sorğu vaxtı",
+    "en": "Requested at",
+    "ru": "Время запроса"
+  },
+  "ui.managerRefund.simulationStatus": {
+    "az": "Sınaq nəticəsi",
+    "en": "Test outcome",
+    "ru": "Тестовый результат"
+  },
+  "ui.managerRefund.simulate": {
+    "az": "Sınaq nəticəsini tətbiq et",
+    "en": "Apply test outcome",
+    "ru": "Применить тестовый результат"
+  },
+  "ui.managerRefund.edit": {
+    "az": "Seçimi dəyiş",
+    "en": "Edit selection",
+    "ru": "Изменить выбор"
+  },
+  "ui.managerRefund.waiting": {
+    "az": "Gözləyin…",
+    "en": "Please wait…",
+    "ru": "Подождите…"
+  },
+  "ui.managerRefund.reviewAction": {
+    "az": "Xülasəni yoxla",
+    "en": "Review summary",
+    "ru": "Проверить итог"
+  },
+  "ui.managerRefund.submitTest": {
+    "az": "Sınaq geri ödənişini təsdiqlə",
+    "en": "Confirm test refund",
+    "ru": "Подтвердить тестовый возврат"
+  },
+  "ui.managerRefund.submit": {
+    "az": "Geri ödənişi təsdiqlə",
+    "en": "Confirm refund",
+    "ru": "Подтвердить возврат"
+  },
+  "ui.managerRefund.checkStatus": {
+    "az": "Vəziyyəti yoxla",
+    "en": "Check status",
+    "ru": "Проверить статус"
+  },
+  "ui.managerRefund.retrySameRequest": {
+    "az": "Eyni sorğunu yenidən göndər",
+    "en": "Retry the same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.managerRefund.choosePayment": {
+    "az": "İlkin ödənişi seçin",
+    "en": "Choose original payment",
+    "ru": "Выберите исходный платёж"
+  },
+  "ui.managerRefund.loading": {
+    "az": "Geri ödəniş məlumatları yüklənir…",
+    "en": "Loading refund details…",
+    "ru": "Загрузка данных возврата…"
+  },
+  "ui.managerRefund.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Try again",
+    "ru": "Проверить снова"
+  },
+  "ui.managerRefund.startTest": {
+    "az": "Sınaq geri ödənişi yarat",
+    "en": "Create test refund",
+    "ru": "Создать тестовый возврат"
+  },
+  "ui.managerRefund.openRefunds": {
+    "az": "Geri ödənişlərə bax",
+    "en": "View refunds",
+    "ru": "Посмотреть возвраты"
+  },
+  "ui.managerRefund.loadFailed": {
+    "az": "Geri ödəniş məlumatlarını yükləmək olmadı.",
+    "en": "Could not load refund details.",
+    "ru": "Не удалось загрузить данные возврата."
+  },
+  "ui.managerRefund.denied": {
+    "az": "Bu əməliyyat üçün aktiv menecer profili və uyğun icazə tələb olunur.",
+    "en": "An active manager profile and the required permission are needed.",
+    "ru": "Нужны активный профиль менеджера и соответствующее разрешение."
+  },
+  "ui.managerRefund.invalidRequest": {
+    "az": "Sorğunun məlumatları düzgün deyil. Seçimi yenidən yoxlayın.",
+    "en": "The request is invalid. Review your selection.",
+    "ru": "Некорректные данные запроса. Проверьте выбор."
+  },
+  "ui.managerRefund.notFound": {
+    "az": "Geri ödəniş əməliyyatı tapılmadı.",
+    "en": "Refund operation not found.",
+    "ru": "Операция возврата не найдена."
+  },
+  "ui.managerRefund.unavailable": {
+    "az": "Bu ödəniş üçün geri ödəniş hazırda mümkün deyil.",
+    "en": "A refund is currently unavailable for this payment.",
+    "ru": "Возврат по этому платежу сейчас недоступен."
+  },
+  "ui.managerRefund.keyConflict": {
+    "az": "Bu sorğu identifikatoru başqa məlumatlarla istifadə olunub. Mövcud əməliyyatı yoxlayın.",
+    "en": "This request identifier was used with different details. Check the existing operation.",
+    "ru": "Этот идентификатор запроса использован с другими данными. Проверьте существующую операцию."
+  },
+  "ui.managerRefund.limitExceeded": {
+    "az": "Seçim geri ödənilə bilən miqdarı və ya məbləği aşır.",
+    "en": "The selection exceeds the refundable quantity or amount.",
+    "ru": "Выбор превышает доступное количество или сумму возврата."
+  },
+  "ui.managerRefund.pendingExists": {
+    "az": "Bu ödəniş üzrə gözləyən əməliyyat var. Əvvəl onun nəticəsini yoxlayın.",
+    "en": "This payment has a pending operation. Check its result first.",
+    "ru": "По платежу есть ожидающая операция. Сначала проверьте её результат."
+  },
+  "ui.managerRefund.quoteChanged": {
+    "az": "Məbləğ və ya limit dəyişib. Seçimi yenidən yoxlayıb təsdiqləyin.",
+    "en": "The amount or limit changed. Review and confirm your selection again.",
+    "ru": "Сумма или лимит изменились. Проверьте и подтвердите выбор заново."
+  },
+  "ui.managerRefund.browserBusy": {
+    "az": "Bu ödəniş üzrə başqa tabda əməliyyat aparılır.",
+    "en": "Another tab is processing this payment.",
+    "ru": "В другой вкладке выполняется операция по этому платежу."
+  },
+  "ui.managerRefund.browserUnsupported": {
+    "az": "Təhlükəsiz tablararası qoruma bu brauzerdə mövcud deyil. Yenilənmiş brauzerdən istifadə edin.",
+    "en": "Safe cross-tab protection is unavailable in this browser. Use an updated browser.",
+    "ru": "В браузере недоступна безопасная защита между вкладками. Обновите браузер."
+  },
+  "ui.managerRefund.recoveryInvalid": {
+    "az": "Saxlanmış sorğunu təhlükəsiz bərpa etmək olmadı. Yeni sorğu göndərilmədi.",
+    "en": "The saved request could not be recovered safely. No new request was sent.",
+    "ru": "Не удалось безопасно восстановить сохранённый запрос. Новый запрос не отправлен."
+  },
+  "ui.managerRefund.storageUnavailable": {
+    "az": "Brauzerin bərpa yaddaşı əlçatan deyil. Yeni sorğu göndərmədən əməliyyatın vəziyyətini yoxlayın.",
+    "en": "Browser recovery storage is unavailable. Check the operation before sending a new request.",
+    "ru": "Хранилище восстановления браузера недоступно. Проверьте операцию до отправки нового запроса."
+  },
+  "ui.managerRefund.requestFailed": {
+    "az": "Sorğunu tamamlamaq olmadı.",
+    "en": "Could not complete the request.",
+    "ru": "Не удалось завершить запрос."
+  },
+  "ui.managerRefund.invalidResponse": {
+    "az": "Server cavabı bu sifarişin geri ödəniş məlumatlarına uyğun deyil.",
+    "en": "The server response does not match this order's refund details.",
+    "ru": "Ответ сервера не соответствует данным возврата этого заказа."
+  },
+  "ui.managerRefund.uncertain": {
+    "az": "Sorğunun nəticəsi məlum deyil. Yalnız eyni əməliyyatı yoxlayın və ya eyni sorğunu təkrar göndərin.",
+    "en": "The request outcome is unknown. Only check this operation or retry the same request.",
+    "ru": "Результат запроса неизвестен. Проверяйте эту операцию или повторяйте тот же запрос."
+  },
+  "ui.managerRefund.blocked.paymentsDisabled": {
+    "az": "Geri ödəniş xidməti hazırda bağlıdır.",
+    "en": "The refund service is currently disabled.",
+    "ru": "Сервис возвратов сейчас отключён."
+  },
+  "ui.managerRefund.blocked.noPaidPayment": {
+    "az": "Uyğun tamamlanmış ödəniş yoxdur.",
+    "en": "No eligible completed payment.",
+    "ru": "Нет подходящего завершённого платежа."
+  },
+  "ui.managerRefund.blocked.unsupportedMethod": {
+    "az": "Bu ödəniş üsulu üçün geri ödəniş dəstəklənmir.",
+    "en": "Refunds are not supported for this payment method.",
+    "ru": "Возврат для этого способа оплаты не поддерживается."
+  },
+  "ui.managerRefund.blocked.liveRefundUnavailable": {
+    "az": "Real ödənişlər üçün bu geri ödəniş axını aktiv deyil.",
+    "en": "This refund flow is not enabled for real payments.",
+    "ru": "Этот возврат не включён для реальных платежей."
+  },
+  "ui.managerRefund.blocked.allocationUnavailable": {
+    "az": "Ödənişin məhsullar üzrə bölgüsü yoxdur. Məbləğ təxmin edilmir.",
+    "en": "This payment has no product allocation. Amounts are not estimated.",
+    "ru": "Нет распределения платежа по товарам. Суммы не рассчитываются предположительно."
+  },
+  "ui.managerRefund.blocked.paymentReview": {
+    "az": "Ödəniş yoxlama tələb edir.",
+    "en": "This payment requires review.",
+    "ru": "Платёж требует проверки."
+  },
+  "ui.managerRefund.blocked.pendingRefund": {
+    "az": "Əvvəlki geri ödənişin nəticəsi gözlənilir.",
+    "en": "The previous refund result is pending.",
+    "ru": "Ожидается результат предыдущего возврата."
+  },
+  "ui.managerRefund.blocked.fullyRefunded": {
+    "az": "Geri ödənilə bilən məbləğ qalmayıb.",
+    "en": "No refundable amount remains.",
+    "ru": "Доступной суммы для возврата не осталось."
+  },
+  "ui.managerRefund.blocked.noRefundableItems": {
+    "az": "Geri ödənilə bilən məhsul qalmayıb.",
+    "en": "No refundable products remain.",
+    "ru": "Товаров для возврата не осталось."
+  },
+  "api.literal.OrderRefundRequested": {
+    "az": "Məhsul üzrə geri ödəniş yaradıldı",
+    "en": "Product refund requested",
+    "ru": "Создан возврат по товарам"
+  },
+  "api.literal.OrderRefundUpdated": {
+    "az": "Məhsul üzrə geri ödəniş yeniləndi",
+    "en": "Product refund updated",
+    "ru": "Обновлён возврат по товарам"
+  }
+}

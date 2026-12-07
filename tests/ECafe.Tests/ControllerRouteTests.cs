@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using ECafe.Api.Controllers;
 using ECafe.Application.DTOs.Reservation;
+using ECafe.Application.Routes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Xunit;
@@ -26,14 +27,40 @@ public class ControllerRouteTests
     [Fact]
     public void Every_controller_endpoint_exists_in_the_central_route_catalog()
     {
-        var templates = GetRouteGroups(typeof(ApiRoutes))
-            .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
-            .Where(field => field.IsLiteral && field.FieldType == typeof(string))
-            .Select(field => (string)field.GetRawConstantValue()!)
-            .ToHashSet(StringComparer.Ordinal);
+        var templates = GetCatalogTemplates();
 
         Assert.NotEmpty(templates);
         Assert.All(GetEndpoints(), endpoint => Assert.Contains(endpoint.Template, templates));
+    }
+
+    [Fact]
+    public void Catalog_discovers_standalone_and_nested_route_groups_without_duplicates()
+    {
+        var groups = GetCatalogGroups().ToArray();
+
+        Assert.Contains(typeof(ApiRoutes), groups);
+        Assert.Contains(typeof(ApiRoutes.TableSession), groups);
+        Assert.Contains(typeof(OrderRefundRoutes), groups);
+        Assert.Equal(groups.Length, groups.Distinct().Count());
+    }
+
+    [Fact]
+    public void Refund_controller_routes_remain_part_of_the_catalog_contract()
+    {
+        var templates = GetCatalogTemplates();
+        var endpoints = GetEndpoints().Where(endpoint => endpoint.Controller == nameof(OrderRefundController)).ToArray();
+
+        Assert.Equal(7, endpoints.Length);
+        Assert.All(endpoints, endpoint => Assert.Contains(endpoint.Template, templates));
+    }
+
+    [Fact]
+    public void Catalog_does_not_register_private_route_prefixes_as_endpoints()
+    {
+        var prefix = typeof(ApiRoutes).GetField("Base", BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetRawConstantValue();
+
+        Assert.DoesNotContain(Assert.IsType<string>(prefix), GetCatalogTemplates());
     }
 
     private static IEnumerable<EndpointContract> GetEndpoints()
@@ -71,6 +98,21 @@ public class ControllerRouteTests
             .ThenBy(endpoint => endpoint.Template, StringComparer.Ordinal)
             .ToArray();
 
+    /// <summary>Yalniz merkezi route namespace-indeki public statik qruplari tapir; controller atributlarindan kataloq yaratmir.</summary>
+    private static IEnumerable<Type> GetCatalogGroups()
+        => typeof(ApiRoutes).Assembly.GetTypes()
+            .Where(type => type.Namespace == typeof(ApiRoutes).Namespace && type.IsPublic && type.IsAbstract && type.IsSealed)
+            .SelectMany(GetRouteGroups);
+
+    /// <summary>Ayrica ve daxili qruplarin yalniz public string sabitlerini toplayir; gizli prefix ve controller istisnasi daxil etmir.</summary>
+    private static HashSet<string> GetCatalogTemplates()
+        => GetCatalogGroups()
+            .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
+            .Where(field => field.IsLiteral && field.FieldType == typeof(string))
+            .Select(field => (string)field.GetRawConstantValue()!)
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>Movcud daxili route qruplarini rekursiv saxlayir; public nested tip kok qrup kimi ikinci defe daxil edilmir.</summary>
     private static IEnumerable<Type> GetRouteGroups(Type type)
     {
         yield return type;

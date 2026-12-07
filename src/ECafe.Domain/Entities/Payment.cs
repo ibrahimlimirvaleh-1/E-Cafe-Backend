@@ -12,6 +12,7 @@ public partial class Payment : AuditableSoftDeletableEntity<int>
     public int? OrderId { get; set; }
     public int? TableSessionId { get; set; }
     public string? BillFingerprint { get; set; }
+    public string? OrderLineSnapshotJson { get; set; }
     public virtual TableSession? TableSession { get; set; }
 
     public decimal Amount { get; set; }
