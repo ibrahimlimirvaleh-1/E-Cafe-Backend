@@ -123,7 +123,7 @@ public sealed class OrderRefundTests
             Assert.NotEqual(text.Az, text.En);
         }
         var ui = entries.Where(pair => pair.Key.StartsWith("ui.managerRefund.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(86, ui.Count);
+        Assert.Equal(88, ui.Count);
         Assert.All(ui, pair =>
         {
             Assert.False(string.IsNullOrWhiteSpace(pair.Value.Az));
