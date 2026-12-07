@@ -35,6 +35,8 @@ public partial class ECafeDbContext : DbContext
     public DbSet<OrderCancellationRequest> OrderCancellationRequests { get; set; } = null!;
     public virtual DbSet<OrderItem> OrderItems { get; set; } = null!;
     public virtual DbSet<Payment> Payments { get; set; } = null!;
+    public DbSet<OrderRefund> OrderRefunds { get; set; } = null!;
+    public DbSet<OrderRefundLine> OrderRefundLines { get; set; } = null!;
     public virtual DbSet<Permission> Permissions { get; set; } = null!;
     public virtual DbSet<Reservation> Reservations { get; set; } = null!;
     public DbSet<ReservationArrivalAdjustment> ReservationArrivalAdjustments { get; set; } = null!;

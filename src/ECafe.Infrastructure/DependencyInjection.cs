@@ -108,6 +108,7 @@ namespace ECafe.Infrastructure
             services.AddScoped<Repositories.ContentLocalization.IContentTranslationStore, Repositories.ContentLocalization.UnitTranslationStore>();
             services.AddSingleton<Application.Services.Localization.Abstract.ITranslationCache, Services.Localization.TranslationMemoryCache>();
             services.AddScoped<IPaymentGateway, SimulationPaymentGateway>();
+            services.AddScoped<IOrderRefundGateway, SimulationPaymentGateway>();
             services.AddScoped<IApplicationDbTransactionFactory, EfApplicationDbTransactionFactory>();
             services.AddScoped<INotificationChangeDispatcher, NotificationChangeDispatcher>();
             services.AddScoped<IUserRepository, UserRepository>();
@@ -138,6 +139,7 @@ namespace ECafe.Infrastructure
             services.AddScoped<ITableSessionRepository, TableSessionRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IWorkspaceOrderRepository, WorkspaceOrderRepository>();
+            services.AddScoped<IOrderRefundRepository, OrderRefundRepository>();
             services.AddScoped<IOrderItemCancellationRepository, OrderItemCancellationRepository>();
             services.AddScoped<Application.Repositories.Dashboard.IDashboardRepository, Repositories.Dashboard.DashboardRepository>();
             services.AddScoped<Application.Repositories.Dashboard.IDashboardReportRepository, Repositories.Dashboard.DashboardRepository>();

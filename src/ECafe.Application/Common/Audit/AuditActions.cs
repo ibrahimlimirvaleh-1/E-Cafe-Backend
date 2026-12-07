@@ -172,7 +172,9 @@ namespace ECafe.Application.Common.Audit
             new(94, WalkInTableOpened, "Rezervasiyasız masa açıldı"),
             new(95, WalkInTableCompleted, "Rezervasiyasız masa xidməti bitdi"),
             new(96, OrderItemsCancelled, "Seçilmiş məhsullar ləğv edildi"),
-            new(97, OrderItemsCancellationRequested, "Seçilmiş məhsullara ləğv sorğusu yaradıldı")
+            new(97, OrderItemsCancellationRequested, "Seçilmiş məhsullara ləğv sorğusu yaradıldı"),
+            new(98, OrderRefundAuditActions.Requested, "Məhsul üzrə geri ödəniş yaradıldı"),
+            new(99, OrderRefundAuditActions.Updated, "Məhsul üzrə geri ödəniş yeniləndi")
         ];
 
         public static string GetDisplayName(string? action)
@@ -184,5 +186,5 @@ namespace ECafe.Application.Common.Audit
         }
     }
 
-    public sealed record AuditActionDefinition(int Id, string Code, string DisplayName);
+
 }

@@ -254,6 +254,13 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
         [ErrorCode.InvalidRefundTransferId] = "Geri ödəniş köçürməsi düzgün seçilməyib.",
         [ErrorCode.RefundTransferNotCurrent] = "Bu çek artıq son göndərilən geri ödəniş çeki deyil. Səhifəni yeniləyin.",
         [ErrorCode.InvalidRefundTransferDisputeReason] = "Etiraz səbəbi 5 ilə 500 simvol arasında olmalıdır.",
+        [ErrorCode.OrderRefundRequestInvalid] = "Geri ödəniş məlumatları düzgün deyil.",
+        [ErrorCode.OrderRefundNotFound] = "Geri ödəniş tapılmadı.",
+        [ErrorCode.OrderRefundUnavailable] = "Bu ödəniş üçün məhsul üzrə geri ödəniş mümkün deyil.",
+        [ErrorCode.OrderRefundKeyConflict] = "Sorğu açarı başqa geri ödəniş məlumatları ilə istifadə edilib.",
+        [ErrorCode.OrderRefundLimitExceeded] = "Qaytarıla bilən say və ya məbləğ həddi keçilib.",
+        [ErrorCode.OrderRefundPending] = "Əvvəlki geri ödənişin nəticəsini yoxlayın; yeni əməliyyat başlamayın.",
+        [ErrorCode.OrderRefundQuoteChanged] = "Geri ödəniş limiti dəyişib. Məlumatları yeniləyin.",
 
     };
 

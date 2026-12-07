@@ -1,0 +1,9 @@
+{
+  "api.error.OrderRefundRequestInvalid": {"az":"Geri ödəniş məlumatları düzgün deyil.","en":"Invalid refund request.","ru":"Некорректные данные возврата."},
+  "api.error.OrderRefundNotFound": {"az":"Geri ödəniş tapılmadı.","en":"Refund not found.","ru":"Возврат не найден."},
+  "api.error.OrderRefundUnavailable": {"az":"Bu ödəniş üçün məhsul üzrə geri ödəniş mümkün deyil.","en":"Product refunds are unavailable for this payment.","ru":"Возврат по товарам недоступен для этого платежа."},
+  "api.error.OrderRefundKeyConflict": {"az":"Sorğu açarı başqa geri ödəniş məlumatları ilə istifadə edilib.","en":"The request key was used with different refund details.","ru":"Ключ запроса уже использован с другими данными возврата."},
+  "api.error.OrderRefundLimitExceeded": {"az":"Qaytarıla bilən say və ya məbləğ həddi keçilib.","en":"The refundable quantity or amount was exceeded.","ru":"Превышен доступный лимит количества или суммы возврата."},
+  "api.error.OrderRefundPending": {"az":"Əvvəlki geri ödənişin nəticəsini yoxlayın; yeni əməliyyat başlamayın.","en":"Check the previous refund before starting another operation.","ru":"Проверьте результат предыдущего возврата, прежде чем создавать новый."},
+  "api.error.OrderRefundQuoteChanged": {"az":"Geri ödəniş limiti dəyişib. Məlumatları yeniləyin.","en":"The refund limit changed. Refresh the details.","ru":"Лимит возврата изменился. Обновите данные."}
+}

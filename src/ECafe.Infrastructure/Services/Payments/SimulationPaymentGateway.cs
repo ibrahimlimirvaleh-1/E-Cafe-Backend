@@ -5,10 +5,26 @@ using ECafe.Domain.Enums;
 
 namespace ECafe.Infrastructure.Services.Payments;
 
-public sealed class SimulationPaymentGateway : IPaymentGateway
+public sealed class SimulationPaymentGateway : IPaymentGateway, IOrderRefundGateway
 {
     public string Name => "simulation";
     public bool IsTest => true;
+
+    /// <summary>Mehsul refundunu yalniz simulyasiyada gozlemeye qoyur; real bank ve ilkin odenis deyismir.</summary>
+    public Task<OrderRefundGatewayResult> SubmitAsync(Payment payment, OrderRefund refund, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new OrderRefundGatewayResult(payment.ProviderRef!, refund.ProviderReference,
+            refund.Amount, refund.CurrencyCode, true, OrderRefundState.Pending));
+    }
+
+    /// <summary>Eyni davamli test emeliyyatinin veziyyetini oxuyur; yeni refund yaratmir.</summary>
+    public Task<OrderRefundGatewayResult> VerifyAsync(Payment payment, OrderRefund refund, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        return Task.FromResult(new OrderRefundGatewayResult(payment.ProviderRef!, refund.ProviderReference,
+            refund.Amount, refund.CurrencyCode, true, refund.State));
+    }
 
     /// <summary>Kart qəbul etmədən davamlı test əməliyyatı yaradır; təkrar çağırış mövcud istinadı dəyişmir.</summary>
     public Task CreateCheckoutAsync(Payment payment, CancellationToken cancellationToken)

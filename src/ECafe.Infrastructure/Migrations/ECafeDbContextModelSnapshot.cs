@@ -1913,6 +1913,162 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("order_item_cancellations", "ops");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderRefund", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTest")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastCheckedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ManagerNote")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderReference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("QuoteFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SourcePaymentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TableSessionId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("TableSessionId");
+
+                    b.HasIndex("RestaurantId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("RestaurantId", "OrderId", "RequestedAt");
+
+                    b.HasIndex(new[] { "SourcePaymentId" }, "order_refunds_one_active_payment")
+                        .IsUnique()
+                        .HasFilter("\"State\" IN (1,2)");
+
+                    b.ToTable("order_refunds", "billing", t =>
+                        {
+                            t.HasCheckConstraint("order_refunds_amount_check", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("order_refunds_completion_check", "(\"State\" IN (3,4)) = (\"CompletedAt\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("order_refunds_state_check", "\"State\" IN (1,2,3,4)");
+
+                            t.HasCheckConstraint("order_refunds_test_check", "\"IsTest\" = TRUE");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderRefundLine", b =>
+                {
+                    b.Property<int>("OrderRefundId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("OrderItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("NameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("OrderRefundId", "OrderItemId");
+
+                    b.HasIndex("OrderItemId");
+
+                    b.ToTable("order_refund_lines", "billing", t =>
+                        {
+                            t.HasCheckConstraint("order_refund_lines_amount_quantity_check", "\"Quantity\" > 0 AND \"Amount\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>
                 {
                     b.Property<long>("Id")
@@ -2198,6 +2354,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<int?>("OrderId")
                         .HasColumnType("integer")
                         .HasColumnName("order_id");
+
+                    b.Property<string>("OrderLineSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("order_line_snapshot");
 
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("timestamp with time zone")
@@ -8001,6 +8161,54 @@ namespace ECafe.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderRefund", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("SourcePaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.TableSession", null)
+                        .WithMany()
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderRefundLine", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.OrderItem", null)
+                        .WithMany()
+                        .HasForeignKey("OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.OrderRefund", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("OrderRefundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.OrderStockReservation", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.InventoryItem", null)
@@ -9050,6 +9258,11 @@ namespace ECafe.Infrastructure.Migrations
             modelBuilder.Entity("ECafe.Domain.Entities.OrderCancellationRequest", b =>
                 {
                     b.Navigation("StockReturnLines");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.OrderRefund", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.Permission", b =>

@@ -251,5 +251,12 @@ public enum ErrorCode
     WalkInTermsChanged = 5127,
     WalkInConsentRequired = 5128,
     OrderItemCancellationInvalid = 5129,
-    OrderItemCancellationConflict = 5130
+    OrderItemCancellationConflict = 5130,
+    OrderRefundRequestInvalid = 5131,
+    OrderRefundNotFound = 5132,
+    OrderRefundUnavailable = 5133,
+    OrderRefundKeyConflict = 5134,
+    OrderRefundLimitExceeded = 5135,
+    OrderRefundPending = 5136,
+    OrderRefundQuoteChanged = 5137
 }
