@@ -429,6 +429,16 @@
     "en": "No refundable products remain.",
     "ru": "Товаров для возврата не осталось."
   },
+  "ui.managerRefund.quantityExceeded": {
+    "az": "Bu məhsuldan maksimum {{count}} ədəd geri qaytara bilərsiniz.",
+    "en": "You cannot refund more than {{count}} of this product.",
+    "ru": "Нельзя вернуть более {{count}} шт. этого товара."
+  },
+  "ui.managerRefund.quantityInvalid": {
+    "az": "Müsbət tam ədəd daxil edin.",
+    "en": "Enter a positive whole number.",
+    "ru": "Введите положительное целое число."
+  },
   "api.literal.OrderRefundRequested": {
     "az": "Məhsul üzrə geri ödəniş yaradıldı",
     "en": "Product refund requested",
