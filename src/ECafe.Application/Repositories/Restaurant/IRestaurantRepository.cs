@@ -7,6 +7,7 @@ namespace ECafe.Application.Repositories.Restaurant
 
         Task AcquireScheduleLockAsync(int restaurantId, CancellationToken cancellationToken = default);
         Task<bool> HasPendingScheduleChangeAsync(int restaurantId, CancellationToken cancellationToken = default);
+        Task<bool?> GetReservationPreselectionEnabledAsync(int restaurantId, CancellationToken cancellationToken = default);
         IQueryable<Domain.Entities.Restaurant> GetActiveRestaurants();
 
         IQueryable<Domain.Entities.Restaurant> GetRestaurantsForList();

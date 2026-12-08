@@ -143,6 +143,10 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
 
         await _restaurantRepository.AcquireScheduleLockAsync(restaurantId, cancellationToken);
         var restaurant = await GetReservableRestaurantAsync(restaurantId);
+        if (request.PreselectionItems is { Count: > 0 })
+            ReservationPreselectionPolicy.EnsureCanCreateSelection(
+                await _restaurantRepository.GetReservationPreselectionEnabledAsync(restaurantId, cancellationToken)
+                    ?? throw new NotFoundException(ErrorCode.RestaurantNotFound));
         await EnsureRestaurantIsOpenAsync(restaurantId, request.ReservedAt);
         var arrivalCutoff = await _restaurantRepository.GetReservationArrivalCutoffAsync(restaurantId, request.ReservedAt, cancellationToken);
         if (!RestaurantReservationArrivalPolicy.Allows(request.ReservedAt.UtcDateTime, arrivalCutoff))

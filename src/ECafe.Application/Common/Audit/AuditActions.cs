@@ -7,6 +7,7 @@ namespace ECafe.Application.Common.Audit
         public const string MfaAuthenticatorReplaced = "MfaAuthenticatorReplaced";
         public const string RestaurantCreated = "RestaurantCreated";
         public const string RestaurantUpdated = "RestaurantUpdated";
+        public const string ReservationPreselectionSettingChanged = "ReservationPreselectionSettingChanged";
         public const string RestaurantDeactivated = "RestaurantDeactivated";
 
         public const string ContractCreated = "ContractCreated";
@@ -174,7 +175,8 @@ namespace ECafe.Application.Common.Audit
             new(96, OrderItemsCancelled, "Seçilmiş məhsullar ləğv edildi"),
             new(97, OrderItemsCancellationRequested, "Seçilmiş məhsullara ləğv sorğusu yaradıldı"),
             new(98, OrderRefundAuditActions.Requested, "Məhsul üzrə geri ödəniş yaradıldı"),
-            new(99, OrderRefundAuditActions.Updated, "Məhsul üzrə geri ödəniş yeniləndi")
+            new(99, OrderRefundAuditActions.Updated, "Məhsul üzrə geri ödəniş yeniləndi"),
+            new(100, ReservationPreselectionSettingChanged, "Rezervasiya ön seçim ayarı dəyişdirildi")
         ];
 
         public static string GetDisplayName(string? action)

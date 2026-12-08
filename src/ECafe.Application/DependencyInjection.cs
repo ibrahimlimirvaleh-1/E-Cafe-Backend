@@ -164,6 +164,7 @@ namespace ECafe.Application
             services.AddScoped<IInventoryLowStockNotifier, InventoryLowStockNotifier>();
             services.AddScoped<IRecipeService, RecipeManager>();
             services.AddScoped<IReservationService,ReservationManager>();
+            services.AddScoped<IReservationPreselectionService, ReservationPreselectionManager>();
             services.AddScoped<IReservationArrivalService, ReservationArrivalManager>();
             services.AddSingleton(TimeProvider.System);
             services.AddOptions<ReservationTimingOptions>()

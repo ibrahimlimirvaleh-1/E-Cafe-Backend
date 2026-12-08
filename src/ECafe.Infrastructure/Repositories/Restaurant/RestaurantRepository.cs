@@ -26,6 +26,11 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
             => Context.RestaurantScheduleChanges.AnyAsync(c => c.RestaurantId == restaurantId &&
                 c.State == ScheduleChangeState.Pending, cancellationToken);
 
+        /// <summary>Kilidden sonra ayari DB-den scalar oxuyur; evvel track edilmis restoranin kohne flag-ine guvenmir.</summary>
+        public Task<bool?> GetReservationPreselectionEnabledAsync(int restaurantId, CancellationToken cancellationToken = default)
+            => Query(row => row.Id == restaurantId && row.IsActive)
+                .Select(row => (bool?)row.ReservationPreselectionEnabled).SingleOrDefaultAsync(cancellationToken);
+
         public IQueryable<Domain.Entities.Restaurant> GetActiveRestaurants()
         {
             var activeContractStatusId = StatusIds.Contract(ContractStatus.Active);

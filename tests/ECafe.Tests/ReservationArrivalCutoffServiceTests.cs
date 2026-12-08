@@ -32,7 +32,7 @@ using Xunit;
 
 namespace ECafe.Tests;
 
-public sealed class ReservationArrivalCutoffServiceTests
+public sealed partial class ReservationArrivalCutoffServiceTests
 {
     [Theory]
     [InlineData(0, true)]

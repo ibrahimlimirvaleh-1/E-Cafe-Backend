@@ -58,7 +58,9 @@ public sealed class ReservationController : BaseController
             ReservedAt = request.ReservedAt,
             PeopleCount = request.PeopleCount,
             Note = request.Note,
-            AcceptsLimitedSeating = request.AcceptsLimitedSeating
+            AcceptsLimitedSeating = request.AcceptsLimitedSeating,
+            ExpectedDepositAmount = request.ExpectedDepositAmount,
+            PreselectionItems = request.PreselectionItems
         }, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, result);
