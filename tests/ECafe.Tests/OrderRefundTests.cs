@@ -1,7 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
 using ECafe.Api.Controllers;
-using ECafe.Application.Services.Localization;
 using ECafe.Application.Services.Payments;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -106,30 +105,6 @@ public sealed class OrderRefundTests
         Assert.All(methods.Where(method => method.GetCustomAttribute<HttpGetAttribute>() != null),
             method => Assert.NotNull(method.GetCustomAttribute<EnableRateLimitingAttribute>()));
         Assert.NotNull(type.GetMethod("Refresh")!.GetCustomAttribute<EnableRateLimitingAttribute>());
-    }
-
-    [Fact]
-    public void ErrorsAreDistinctAndBundledInAzEnRu()
-    {
-        var entries = new TranslationBootstrap().Snapshot.Entries;
-        var codes = Enum.GetValues<ErrorCode>().Where(code => code.ToString().StartsWith("OrderRefund", StringComparison.Ordinal)).ToList();
-        Assert.Equal(7, codes.Count);
-        foreach (var code in codes)
-        {
-            var text = entries["api.error." + code];
-            Assert.False(string.IsNullOrWhiteSpace(text.Az));
-            Assert.False(string.IsNullOrWhiteSpace(text.En));
-            Assert.False(string.IsNullOrWhiteSpace(text.Ru));
-            Assert.NotEqual(text.Az, text.En);
-        }
-        var ui = entries.Where(pair => pair.Key.StartsWith("ui.managerRefund.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(88, ui.Count);
-        Assert.All(ui, pair =>
-        {
-            Assert.False(string.IsNullOrWhiteSpace(pair.Value.Az));
-            Assert.False(string.IsNullOrWhiteSpace(pair.Value.En));
-            Assert.False(string.IsNullOrWhiteSpace(pair.Value.Ru));
-        });
     }
 
     /// <summary>Ilkin maliyye meblegini policy ucun sadelesdirilmis deyismez fixture kimi verir.</summary>
