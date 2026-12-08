@@ -1,12 +1,10 @@
-using ECafe.Application.Services.Localization;
-using ECafe.Application.Services.Localization.Concrete;
 using ECafe.Domain.Policies;
-using Microsoft.AspNetCore.Http;
 using Xunit;
 
 namespace ECafe.Tests;
 
-public sealed class ManagerRefundQuantityLocalizationTests
+public sealed class ManagerRefundQuantityLocalizationTests(OrderRefundLocalizationFixture fixture)
+    : IClassFixture<OrderRefundLocalizationFixture>
 {
     [Theory]
     [InlineData("az", 1, "Bu məhsuldan maksimum 1 ədəd geri qaytara bilərsiniz.")]
@@ -17,7 +15,7 @@ public sealed class ManagerRefundQuantityLocalizationTests
     [InlineData("ru", 4, "Нельзя вернуть более 4 шт. этого товара.")]
     public void ExceededQuantityMessageUsesTheCurrentLimitAndRequestedLanguage(string language, int count, string expected)
     {
-        var localizer = CreateLocalizer(language);
+        var localizer = fixture.CreateLocalizer(language);
 
         var message = localizer.Get("ui.managerRefund.quantityExceeded", "MISSING", new { count });
 
@@ -31,7 +29,7 @@ public sealed class ManagerRefundQuantityLocalizationTests
     [InlineData("ru", "Введите положительное целое число.")]
     public void InvalidQuantityMessageExplainsThePositiveWholeNumberRequirement(string language, string expected)
     {
-        var message = CreateLocalizer(language).Get("ui.managerRefund.quantityInvalid", "MISSING");
+        var message = fixture.CreateLocalizer(language).Get("ui.managerRefund.quantityInvalid", "MISSING");
 
         Assert.Equal(expected, message);
     }
@@ -39,18 +37,9 @@ public sealed class ManagerRefundQuantityLocalizationTests
     [Fact]
     public void LimitPlaceholderIsIdenticalInAllBundledLanguages()
     {
-        var entry = new TranslationBootstrap().Snapshot.Entries["ui.managerRefund.quantityExceeded"];
+        var entry = fixture.Snapshot.Entries["ui.managerRefund.quantityExceeded"];
 
         Assert.All(new[] { entry.Az, entry.En, entry.Ru }, message =>
             Assert.True(TranslationPolicy.Placeholders(message).SetEquals(["count"])));
-    }
-
-    /// <summary>Sorgunun secilmis dil lughetini lokal kontekste qoyur; global culture ve canli DB/cache deyismir.</summary>
-    private static TextLocalizer CreateLocalizer(string language)
-    {
-        var bootstrap = new TranslationBootstrap();
-        var context = new DefaultHttpContext();
-        context.Items[TextLocalizer.ContextKey] = bootstrap.Snapshot.ForLanguage(language);
-        return new(new HttpContextAccessor { HttpContext = context }, bootstrap);
     }
 }
