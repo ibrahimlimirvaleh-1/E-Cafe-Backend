@@ -39,6 +39,8 @@ public partial class ECafeDbContext : DbContext
     public DbSet<OrderRefundLine> OrderRefundLines { get; set; } = null!;
     public virtual DbSet<Permission> Permissions { get; set; } = null!;
     public virtual DbSet<Reservation> Reservations { get; set; } = null!;
+    public DbSet<ReservationSelectionRevision> ReservationSelectionRevisions { get; set; } = null!;
+    public DbSet<ReservationSelectionLine> ReservationSelectionLines { get; set; } = null!;
     public DbSet<ReservationArrivalAdjustment> ReservationArrivalAdjustments { get; set; } = null!;
     public virtual DbSet<ReservationPaymentProof> ReservationPaymentProofs { get; set; } = null!;
     public virtual DbSet<ReservationRefund> ReservationRefunds { get; set; } = null!;
@@ -146,6 +148,9 @@ public partial class ECafeDbContext : DbContext
 
         foreach (var entry in ChangeTracker.Entries())
         {
+            if (entry.Entity is ReservationSelectionRevision or ReservationSelectionLine &&
+                entry.State is EntityState.Modified or EntityState.Deleted)
+                throw new InvalidOperationException("Reservation selection history is immutable.");
             if (entry.Entity is AuditLog && entry.State is EntityState.Modified or EntityState.Deleted)
                 throw new InvalidOperationException("Audit logs are immutable and cannot be updated or deleted.");
             if (entry.Entity is TranslationRelease && entry.State is EntityState.Modified or EntityState.Deleted)

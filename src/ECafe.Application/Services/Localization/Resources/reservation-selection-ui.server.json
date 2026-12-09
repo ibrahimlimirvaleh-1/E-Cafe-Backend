@@ -1,0 +1,317 @@
+{
+  "ui.reservationSelection.reviewRequired": {
+    "az": "Seçimi yenidən nəzərdən keçirin",
+    "en": "Review the selection again",
+    "ru": "Проверьте выбор ещё раз"
+  },
+  "ui.reservationSelection.title": {
+    "az": "Saxlanmış məhsul seçimi",
+    "en": "Saved product selection",
+    "ru": "Сохранённый выбор"
+  },
+  "ui.reservationSelection.selection": {
+    "az": "Məhsul seçimi",
+    "en": "Product selection",
+    "ru": "Выбор товаров"
+  },
+  "ui.reservationSelection.history": {
+    "az": "Tarixçə",
+    "en": "History",
+    "ru": "История"
+  },
+  "ui.reservationSelection.saved": {
+    "az": "Saxlanıb",
+    "en": "Saved",
+    "ru": "Сохранено"
+  },
+  "ui.reservationSelection.draft": {
+    "az": "Qaralama · saxlanmayıb",
+    "en": "Draft · not saved",
+    "ru": "Черновик · не сохранён"
+  },
+  "ui.reservationSelection.version": {
+    "az": "Versiya {{count}}",
+    "en": "Version {{count}}",
+    "ru": "Версия {{count}}"
+  },
+  "ui.reservationSelection.edit": {
+    "az": "Redaktə et",
+    "en": "Edit",
+    "ru": "Изменить"
+  },
+  "ui.reservationSelection.save": {
+    "az": "Seçimi saxla",
+    "en": "Save selection",
+    "ru": "Сохранить выбор"
+  },
+  "ui.reservationSelection.cancel": {
+    "az": "Dəyişiklikdən imtina et",
+    "en": "Discard changes",
+    "ru": "Отменить изменения"
+  },
+  "ui.reservationSelection.clear": {
+    "az": "Bütün seçimi sil",
+    "en": "Remove all items",
+    "ru": "Удалить все товары"
+  },
+  "ui.reservationSelection.remove": {
+    "az": "Məhsulu sil",
+    "en": "Remove item",
+    "ru": "Удалить товар"
+  },
+  "ui.reservationSelection.add": {
+    "az": "Məhsul əlavə et",
+    "en": "Add item",
+    "ru": "Добавить товар"
+  },
+  "ui.reservationSelection.note": {
+    "az": "Müştəri qeydi",
+    "en": "Customer note",
+    "ru": "Примечание клиента"
+  },
+  "ui.reservationSelection.noNote": {
+    "az": "Qeyd yoxdur",
+    "en": "No note",
+    "ru": "Нет примечания"
+  },
+  "ui.reservationSelection.optional": {
+    "az": "İstəyə bağlıdır",
+    "en": "Optional",
+    "ru": "Необязательно"
+  },
+  "ui.reservationSelection.noteHint": {
+    "az": "Qeyd restorana çatdırılır; xüsusi istəyin yerinə yetirilməsi avtomatik zəmanət deyil.",
+    "en": "Your note is shared with the restaurant; special requests are not automatically guaranteed.",
+    "ru": "Примечание передаётся ресторану; выполнение особых пожеланий не гарантируется."
+  },
+  "ui.reservationSelection.initialPrice": {
+    "az": "İlkin qiymət",
+    "en": "Initial price",
+    "ru": "Первоначальная цена"
+  },
+  "ui.reservationSelection.priceHint": {
+    "az": "İlkin qiymət məlumatıdır, qiymətin dondurulması deyil. Cari qiymət və mövcudluq gəlişdə ayrıca yoxlanacaq.",
+    "en": "This is an initial price snapshot, not a price guarantee. Current prices and availability will be checked separately on arrival.",
+    "ru": "Это первоначальная цена, а не гарантия её сохранения. Актуальные цены и наличие проверят отдельно по прибытии."
+  },
+  "ui.reservationSelection.removed": {
+    "az": "Artıq satışda deyil",
+    "en": "No longer on sale",
+    "ru": "Больше не продаётся"
+  },
+  "ui.reservationSelection.excluded": {
+    "az": "Cəmə daxil deyil",
+    "en": "Excluded from total",
+    "ru": "Не входит в итог"
+  },
+  "ui.reservationSelection.total": {
+    "az": "Hesablana bilən cəm",
+    "en": "Calculable total",
+    "ru": "Рассчитываемая сумма"
+  },
+  "ui.reservationSelection.notPayment": {
+    "az": "Ödəniş deyil",
+    "en": "Not a payment",
+    "ru": "Не является оплатой"
+  },
+  "ui.reservationSelection.deposit": {
+    "az": "Rezervasiya depoziti",
+    "en": "Reservation deposit",
+    "ru": "Депозит бронирования"
+  },
+  "ui.reservationSelection.depositHint": {
+    "az": "Depozit ayrıca rezervasiya qaydaları ilə idarə olunur və yekun hesabdan çıxılır. Məhsullar əvvəlcədən ödənilmiş sayılmır.",
+    "en": "The deposit follows separate reservation rules and is credited against the final bill. Products are not prepaid.",
+    "ru": "Депозит регулируется отдельными правилами бронирования и учитывается в итоговом счёте. Товары не считаются предоплаченными."
+  },
+  "ui.reservationSelection.noStock": {
+    "az": "Ön seçim sifariş yaratmır, stok ayırmır və sərf etmir.",
+    "en": "Preselection does not create an order, reserve stock or consume stock.",
+    "ru": "Предварительный выбор не создаёт заказ, не резервирует и не расходует запасы."
+  },
+  "ui.reservationSelection.future": {
+    "az": "Gəlişdə qiymət razılığı və həqiqi sifarişə çevrilmə ayrıca hazırlanacaq.",
+    "en": "Arrival price consent and conversion to an actual order are separate future steps.",
+    "ru": "Согласование цены по прибытии и создание настоящего заказа будут доступны на следующих этапах."
+  },
+  "ui.reservationSelection.reduceOnly": {
+    "az": "Yalnız azaltma və silmə",
+    "en": "Reduce or remove only",
+    "ru": "Только уменьшение и удаление"
+  },
+  "ui.reservationSelection.reduceHint": {
+    "az": "Ayar bağlıdır. Yalnız son saxlanmış say azaldıla və məhsul silinə bilər; əlavə, artım, əvəzləmə və qeyd dəyişmə bağlıdır.",
+    "en": "The setting is off. Only reduce the latest saved quantities or remove items; additions, increases, replacements and note edits are unavailable.",
+    "ru": "Настройка выключена. Можно только уменьшить последнее сохранённое количество или удалить товар; добавление, увеличение, замена и изменение примечаний недоступны."
+  },
+  "ui.reservationSelection.readonly": {
+    "az": "Yalnız baxış",
+    "en": "Read only",
+    "ru": "Только просмотр"
+  },
+  "ui.reservationSelection.readonlyHint": {
+    "az": "Bu rezervasiyanın seçimi hazırda redaktə edilə bilməz. Saxlanmış versiya və tarixçə qalır.",
+    "en": "This reservation's selection cannot currently be edited. The saved version and history remain available.",
+    "ru": "Выбор для этого бронирования сейчас нельзя изменять. Сохранённая версия и история доступны."
+  },
+  "ui.reservationSelection.restaurantHint": {
+    "az": "Məhsul, say və qeydləri müştəri idarə edir. Restoran bu məlumatları yalnız oxuyur.",
+    "en": "The customer manages items, quantities and notes. The restaurant can only view them.",
+    "ru": "Товары, количество и примечания изменяет клиент. Ресторан может только просматривать данные."
+  },
+  "ui.reservationSelection.empty": {
+    "az": "Ön seçimdə məhsul yoxdur",
+    "en": "No products selected",
+    "ru": "Товары не выбраны"
+  },
+  "ui.reservationSelection.emptyHint": {
+    "az": "Rezervasiyanız qalır. Məhsul seçiminin silinməsi rezervasiyanı ləğv etmir.",
+    "en": "Your reservation remains. Removing product selections does not cancel it.",
+    "ru": "Бронирование сохраняется. Удаление выбранных товаров не отменяет его."
+  },
+  "ui.reservationSelection.loading": {
+    "az": "Seçim yüklənir…",
+    "en": "Loading selection…",
+    "ru": "Загрузка выбора…"
+  },
+  "ui.reservationSelection.loadFailed": {
+    "az": "Məhsul seçimi yüklənmədi. Yenidən yoxlayın.",
+    "en": "Could not load the product selection. Please try again.",
+    "ru": "Не удалось загрузить выбор товаров. Повторите попытку."
+  },
+  "ui.reservationSelection.invalidResponse": {
+    "az": "Server cavabı seçimlə uyğun gəlmir. Saxlanma təsdiqlənməyib.",
+    "en": "The server response does not match this selection. Saving is not confirmed.",
+    "ru": "Ответ сервера не соответствует выбору. Сохранение не подтверждено."
+  },
+  "ui.reservationSelection.denied": {
+    "az": "Bu rezervasiyanın məhsul seçiminə giriş yoxdur.",
+    "en": "You do not have access to this reservation's selection.",
+    "ru": "Нет доступа к выбору товаров этого бронирования."
+  },
+  "ui.reservationSelection.refresh": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить ещё раз"
+  },
+  "ui.reservationSelection.saving": {
+    "az": "Seçim saxlanılır… Hələ uğurlu kimi göstərilmir.",
+    "en": "Saving selection… It is not confirmed yet.",
+    "ru": "Сохранение выбора… Успех ещё не подтверждён."
+  },
+  "ui.reservationSelection.success": {
+    "az": "Seçim saxlanıldı. Server versiyası yeniləndi.",
+    "en": "Selection saved. The server version has been updated.",
+    "ru": "Выбор сохранён. Серверная версия обновлена."
+  },
+  "ui.reservationSelection.failed": {
+    "az": "Seçim saxlanılmadı. Qaralamanız qorunur.",
+    "en": "Selection was not saved. Your draft is preserved.",
+    "ru": "Выбор не сохранён. Черновик сохранён для проверки."
+  },
+  "ui.reservationSelection.unknown": {
+    "az": "Saxlanma nəticəsi bilinmir. Yeni sorğu göndərmədən həmin əməliyyatın nəticəsini yoxlayın.",
+    "en": "The save outcome is unknown. Check the same operation before sending another request.",
+    "ru": "Результат сохранения неизвестен. Проверьте ту же операцию, прежде чем отправлять новый запрос."
+  },
+  "ui.reservationSelection.check": {
+    "az": "Nəticəni yoxla",
+    "en": "Check outcome",
+    "ru": "Проверить результат"
+  },
+  "ui.reservationSelection.retry": {
+    "az": "Eyni sorğunu təkrar yoxla",
+    "en": "Retry the same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.reservationSelection.conflict": {
+    "az": "Seçim başqa cihazda dəyişib",
+    "en": "Selection changed on another device",
+    "ru": "Выбор изменён на другом устройстве"
+  },
+  "ui.reservationSelection.conflictHint": {
+    "az": "Qaralamanız tətbiq edilmədi. Son saxlanmış versiya qorunur; avtomatik əvəzləmə aparılmır.",
+    "en": "Your draft was not applied. The latest saved version is preserved; nothing is overwritten automatically.",
+    "ru": "Черновик не применён. Последняя сохранённая версия защищена; автоматической перезаписи нет."
+  },
+  "ui.reservationSelection.latest": {
+    "az": "Son saxlanmış seçim",
+    "en": "Latest saved selection",
+    "ru": "Последний сохранённый выбор"
+  },
+  "ui.reservationSelection.myDraft": {
+    "az": "Mənim qaralamam",
+    "en": "My draft",
+    "ru": "Мой черновик"
+  },
+  "ui.reservationSelection.restart": {
+    "az": "Son seçimlə yenidən başla",
+    "en": "Start again from latest selection",
+    "ru": "Начать с последнего сохранённого выбора"
+  },
+  "ui.reservationSelection.archivedDraft": {
+    "az": "Əvvəlki qaralama · yalnız baxış",
+    "en": "Previous draft · read only",
+    "ru": "Предыдущий черновик · только просмотр"
+  },
+  "ui.reservationSelection.storageUnavailable": {
+    "az": "Təhlükəsiz bərpa yaddaşı əlçatan deyil. Saxlanma göndərilmədi.",
+    "en": "Safe recovery storage is unavailable. No save was sent.",
+    "ru": "Безопасное хранилище восстановления недоступно. Запрос сохранения не отправлен."
+  },
+  "ui.reservationSelection.busy": {
+    "az": "Başqa tabda seçim saxlanılır. Əvvəl həmin nəticəni yoxlayın.",
+    "en": "The selection is being saved in another tab. Check that outcome first.",
+    "ru": "Выбор сохраняется в другой вкладке. Сначала проверьте результат."
+  },
+  "ui.reservationSelection.invalidDraft": {
+    "az": "Seçim bu rejimə uyğun deyil. Son saxlanmış say və qeydləri yoxlayın.",
+    "en": "The draft is not valid in this mode. Check the latest saved quantities and notes.",
+    "ru": "Черновик недопустим в этом режиме. Проверьте последние сохранённые количества и примечания."
+  },
+  "ui.reservationSelection.quantityDecrease": {
+    "az": "{{name}} sayını azalt",
+    "en": "Decrease quantity of {{name}}",
+    "ru": "Уменьшить количество: {{name}}"
+  },
+  "ui.reservationSelection.quantityIncrease": {
+    "az": "{{name}} sayını artır",
+    "en": "Increase quantity of {{name}}",
+    "ru": "Увеличить количество: {{name}}"
+  },
+  "ui.reservationSelection.historyEmpty": {
+    "az": "Dəyişiklik tarixçəsi yoxdur",
+    "en": "No change history",
+    "ru": "История изменений пуста"
+  },
+  "ui.reservationSelection.historyPages": {
+    "az": "Seçim tarixçəsinin səhifələri",
+    "en": "Selection history pages",
+    "ru": "Страницы истории выбора"
+  },
+  "ui.reservationSelection.currentVersion": {
+    "az": "Son saxlanmış versiya",
+    "en": "Latest saved version",
+    "ru": "Последняя сохранённая версия"
+  },
+  "ui.reservationSelection.noteLocked": {
+    "az": "Qeyd dəyişdirilə bilməz",
+    "en": "Note cannot be changed",
+    "ru": "Примечание нельзя изменить"
+  },
+  "ui.reservationSelection.removedHint": {
+    "az": "Satışdan çıxmış məhsul yalnız açıq silmə əməliyyatı ilə çıxarılır; sayı və qeydi dəyişdirilmir.",
+    "en": "An unavailable item is removed only by an explicit remove action; its quantity and note cannot be changed.",
+    "ru": "Недоступный товар удаляется только явным действием; количество и примечание изменять нельзя."
+  },
+  "ui.reservationSelection.catalogTitle": {
+    "az": "Menyudan seçim",
+    "en": "Choose from menu",
+    "ru": "Выбор из меню"
+  },
+  "ui.reservationSelection.unchanged": {
+    "az": "Saxlanmamış dəyişiklik yoxdur",
+    "en": "No unsaved changes",
+    "ru": "Нет несохранённых изменений"
+  }
+}

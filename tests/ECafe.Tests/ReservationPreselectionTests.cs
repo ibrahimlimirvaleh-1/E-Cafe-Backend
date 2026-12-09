@@ -37,7 +37,7 @@ public sealed class ReservationPreselectionTests
         Assert.False(value.CanCreateSelection);
         Assert.False(value.ExistingSelectionSupported);
         Assert.Equal(nameof(ErrorCode.PreselectionFlowNotReady), value.UnavailableReasonCode);
-        Assert.Equal(3, value.Blockers.Count);
+        Assert.Equal("arrivalConsentAndOrderConversion", Assert.Single(value.Blockers));
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.SetAsync(1, new(true, 1), default));
         Assert.Equal(ErrorCode.PreselectionFlowNotReady, error.Code);
         Assert.False((await f.Db.Restaurants.SingleAsync()).ReservationPreselectionEnabled);
@@ -212,7 +212,8 @@ public sealed class ReservationPreselectionTests
     [InlineData(true)]
     public async Task ReservationControllerPreservesCanonicalProductsAndOptionalDepositQuote(bool withQuote)
     {
-        IReadOnlyList<ReservationPreselectionItemRequest> items = [new(10, 1)];
+        IReadOnlyList<ReservationPreselectionItemRequest> items = [new(10, 1, "Az sekerli")];
+        var requestId = Guid.NewGuid();
         decimal? expectedDepositAmount = withQuote ? 12.50m : null;
         var mediator = new Mock<IMediator>();
         mediator.Setup(value => value.Send<ReservationResponse>(It.IsAny<CreateReservationCommand>(), It.IsAny<CancellationToken>()))
@@ -220,9 +221,11 @@ public sealed class ReservationPreselectionTests
         using var services = new ServiceCollection().AddSingleton(mediator.Object).BuildServiceProvider();
         var controller = new ReservationController { ControllerContext = new ControllerContext
             { HttpContext = new DefaultHttpContext { RequestServices = services } } };
-        await controller.Create(1, new CreateReservationRequest { PreselectionItems = items, ExpectedDepositAmount = expectedDepositAmount }, default);
+        await controller.Create(1, new CreateReservationRequest { PreselectionItems = items, PreselectionRequestId = requestId,
+            ExpectedDepositAmount = expectedDepositAmount }, default);
         mediator.Verify(value => value.Send<ReservationResponse>(It.Is<CreateReservationCommand>(command =>
             command.RestaurantId == 1 && ReferenceEquals(command.PreselectionItems, items) &&
+            command.PreselectionRequestId == requestId && command.PreselectionItems![0].Note == "Az sekerli" &&
             command.ExpectedDepositAmount == expectedDepositAmount), It.IsAny<CancellationToken>()), Times.Once);
     }
 

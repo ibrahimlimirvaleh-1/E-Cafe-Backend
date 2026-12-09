@@ -165,6 +165,10 @@ namespace ECafe.Application
             services.AddScoped<IRecipeService, RecipeManager>();
             services.AddScoped<IReservationService,ReservationManager>();
             services.AddScoped<IReservationPreselectionService, ReservationPreselectionManager>();
+            services.AddScoped<ReservationSelectionAccess>();
+            services.AddScoped<ReservationSelectionManager>();
+            services.AddScoped<IReservationSelectionService>(provider => provider.GetRequiredService<ReservationSelectionManager>());
+            services.AddScoped<IReservationSelectionWriter>(provider => provider.GetRequiredService<ReservationSelectionManager>());
             services.AddScoped<IReservationArrivalService, ReservationArrivalManager>();
             services.AddSingleton(TimeProvider.System);
             services.AddOptions<ReservationTimingOptions>()

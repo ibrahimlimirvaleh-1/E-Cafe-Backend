@@ -32,6 +32,10 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.HasIndex(e => new { e.StatusId, e.ArrivedAt, e.WaitingEscalatedAt }, "reservations_waiting_lookup_idx");
             builder.Property(e => e.ConfirmedAt).HasColumnName("confirmed_at");
             builder.Property(e => e.CustomerUserId).HasColumnName("customer_user_id");
+            builder.Property(e => e.PreselectionRequestId).HasColumnName("preselection_request_id");
+            builder.Property(e => e.PreselectionRequestHash).HasColumnName("preselection_request_hash").HasMaxLength(64);
+            builder.HasIndex(e => new { e.RestaurantId, e.CustomerUserId, e.PreselectionRequestId })
+                .IsUnique().HasFilter("preselection_request_id IS NOT NULL");
             builder.Property(e => e.DepositAmount)
                 .HasPrecision(18, 2)
                 .HasColumnName("deposit_amount");

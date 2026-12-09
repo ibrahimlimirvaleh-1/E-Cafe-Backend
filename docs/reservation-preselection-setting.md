@@ -8,11 +8,9 @@ The complete preselection workflow does not exist yet. Readiness is deliberately
 
 Missing dependencies are represented by stable blocker codes:
 
-- `selectionStorage`: no canonical persisted reservation-selection aggregate exists.
-- `selectionRevisionAndHistory`: no server-owned selection snapshot/version/history exists.
 - `arrivalConsentAndOrderConversion`: no arrival-gated current-price/availability quote, customer consent, or conversion to an ordinary Order exists.
 
-Existing reservation Orders are not fabricated into preselection records. `existingSelectionSupported` is false. Reduction/deletion endpoints and arrival/consent controls are therefore not exposed as working features. Once storage exists, the approved off-state rule must permit only reductions/removals against the latest server-owned quantities, never additions, substitutions, or restoration of a previously reduced quantity. This dependency remains open; #84 is not the entire preordering system.
+Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) now supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Storage support is advertised separately on authenticated selection responses. Arrival/consent/Order conversion remains unavailable; #84 is not the entire preordering system.
 
 ## API V1
 

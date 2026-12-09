@@ -15,9 +15,34 @@
     "ru": "Настройка изменилась. Обновите данные и повторите попытку."
   },
   "api.error.PreselectionRequestInvalid": {
-    "az": "Ön seçim ayarı sorğusu düzgün deyil.",
-    "en": "The preselection setting request is invalid.",
-    "ru": "Некорректный запрос настройки предварительного выбора."
+    "az": "Ön seçim sorğusu düzgün deyil.",
+    "en": "The preselection request is invalid.",
+    "ru": "Некорректный запрос предварительного выбора."
+  },
+  "api.error.PreselectionRevisionConflict": {
+    "az": "Seçim başqa cihazda dəyişib. Son saxlanmış versiyanı yoxlayın; qaralamanız tətbiq edilməyib.",
+    "en": "The selection changed on another device. Review the latest saved version; your draft was not applied.",
+    "ru": "Выбор изменён на другом устройстве. Проверьте последнюю сохранённую версию; черновик не применён."
+  },
+  "api.error.PreselectionRequestConflict": {
+    "az": "Bu sorğu nömrəsi başqa dəyişiklik üçün istifadə edilib. İlkin sorğunun nəticəsini yoxlayın.",
+    "en": "This request ID was used for a different change. Check the original request outcome.",
+    "ru": "Этот идентификатор запроса использован для другого изменения. Проверьте результат исходного запроса."
+  },
+  "api.error.PreselectionReadOnly": {
+    "az": "Bu rezervasiyanın ön seçimi yalnız baxış üçündür. Dəyişiklik saxlanmadı.",
+    "en": "This reservation preselection is read-only. No changes were saved.",
+    "ru": "Предварительный выбор доступен только для просмотра. Изменения не сохранены."
+  },
+  "api.error.PreselectionItemUnavailable": {
+    "az": "Məhsul artıq satışda deyil. Onu yalnız olduğu kimi saxlayın və ya açıq şəkildə silin.",
+    "en": "The product is no longer on sale. Keep it unchanged or explicitly remove it.",
+    "ru": "Товар больше не продаётся. Оставьте его без изменений или явно удалите."
+  },
+  "api.error.PreselectionRequestNotFound": {
+    "az": "Bu sorğu üçün saxlanmış nəticə tapılmadı.",
+    "en": "No saved outcome was found for this request.",
+    "ru": "Сохранённый результат для этого запроса не найден."
   },
   "api.literal.ReservationPreselectionSettingChanged": {
     "az": "Rezervasiya ön seçim ayarı dəyişdirildi",

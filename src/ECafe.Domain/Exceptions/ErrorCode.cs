@@ -262,5 +262,10 @@ public enum ErrorCode
     PreselectionFlowNotReady = 5138,
     PreselectionDisabled = 5139,
     PreselectionSettingChanged = 5140,
-    PreselectionRequestInvalid = 5141
+    PreselectionRequestInvalid = 5141,
+    PreselectionRevisionConflict = 5142,
+    PreselectionRequestConflict = 5143,
+    PreselectionReadOnly = 5144,
+    PreselectionItemUnavailable = 5145,
+    PreselectionRequestNotFound = 5146
 }

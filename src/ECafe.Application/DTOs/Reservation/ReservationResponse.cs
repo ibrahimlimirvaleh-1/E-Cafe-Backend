@@ -4,6 +4,8 @@ public sealed class ReservationResponse
 {
     public int Id { get; init; }
     public int RestaurantId { get; init; }
+    public long? PreselectionRevision { get; init; }
+    public Guid? PreselectionRequestId { get; init; }
     public int TableId { get; init; }
     public DateTimeOffset ReservedAt { get; init; }
     public DateTimeOffset? ReservationArrivalCutoffAt { get; init; }

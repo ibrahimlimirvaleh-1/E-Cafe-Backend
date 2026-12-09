@@ -16,6 +16,7 @@
         public decimal? ExpectedDepositAmount { get; set; }
 
         public IReadOnlyList<ReservationPreselectionItemRequest>? PreselectionItems { get; set; }
+        public Guid? PreselectionRequestId { get; set; }
 
     }
 }

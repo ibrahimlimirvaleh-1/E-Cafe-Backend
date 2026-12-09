@@ -524,7 +524,8 @@ public sealed class ReservationPhysicalArrivalServiceTests
                 Mock.Of<IReservationPaymentProofRepository>(), Mock.Of<IFileRepository>(),
                 Mock.Of<IFileAccessUrlService>(), workflow.Object,
                 Mock.Of<IPaymentInstructionDetailsProtector>(),
-                Mock.Of<ILogger<ReservationManager>>(), Options.Create(new ReservationTimingOptions()));
+                Mock.Of<ILogger<ReservationManager>>(), Options.Create(new ReservationTimingOptions()),
+                Mock.Of<ECafe.Application.Services.Reservation.Abstract.IReservationSelectionWriter>());
         }
     }
 }

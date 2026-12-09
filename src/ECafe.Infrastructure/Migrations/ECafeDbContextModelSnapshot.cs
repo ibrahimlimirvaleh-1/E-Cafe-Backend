@@ -3087,6 +3087,15 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("people_count");
 
+                    b.Property<string>("PreselectionRequestHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("preselection_request_hash");
+
+                    b.Property<Guid?>("PreselectionRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("preselection_request_id");
+
                     b.Property<bool?>("RefundEligible")
                         .HasColumnType("boolean")
                         .HasColumnName("refund_eligible");
@@ -3160,6 +3169,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasIndex("TableId");
 
                     b.HasIndex("WaiterUserId");
+
+                    b.HasIndex("RestaurantId", "CustomerUserId", "PreselectionRequestId")
+                        .IsUnique()
+                        .HasFilter("preselection_request_id IS NOT NULL");
 
                     b.HasIndex(new[] { "RestaurantId", "TableId", "StatusId", "ReservedAt" }, "reservations_availability_lookup_idx");
 
@@ -3758,6 +3771,107 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasIndex(new[] { "ReservationRefundId", "SubmittedAt" }, "reservation_refund_transfers_refund_submitted_at_idx");
 
                     b.ToTable("reservation_refund_transfers", "billing");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReservationSelectionLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("InitialUnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("initial_unit_price");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<int>("RevisionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RevisionId", "ItemId")
+                        .IsUnique();
+
+                    b.ToTable("reservation_selection_lines", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_selection_price_nonnegative", "initial_unit_price >= 0");
+
+                            t.HasCheckConstraint("ck_selection_quantity_positive", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReservationSelectionRevision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_hash");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<long>("Revision")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("ReservationId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("ReservationId", "Revision")
+                        .IsUnique();
+
+                    b.ToTable("reservation_selection_revisions", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_selection_revision_positive", "revision > 0");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.ReservationStatusHistory", b =>
@@ -8714,6 +8828,34 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("SubmittedByUser");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.ReservationSelectionLine", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.ReservationSelectionRevision", "Revision")
+                        .WithMany("Lines")
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Revision");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReservationSelectionRevision", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Reservation", "Reservation")
+                        .WithMany("SelectionRevisions")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.ReservationStatusHistory", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.User", "ChangedByUser")
@@ -9304,6 +9446,8 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.Navigation("Refunds");
 
+                    b.Navigation("SelectionRevisions");
+
                     b.Navigation("StatusHistory");
 
                     b.Navigation("TableSessions");
@@ -9326,6 +9470,11 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("StatusHistory");
 
                     b.Navigation("TransferAttempts");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReservationSelectionRevision", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.Restaurant", b =>
