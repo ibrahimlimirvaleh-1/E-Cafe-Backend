@@ -3918,6 +3918,19 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDefaultValue(60)
                         .HasColumnName("reservation_pre_block_minutes");
 
+                    b.Property<bool>("ReservationPreselectionEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("reservation_preselection_enabled");
+
+                    b.Property<long>("ReservationPreselectionVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L)
+                        .HasColumnName("reservation_preselection_version");
+
                     b.Property<int?>("RestaurantGroupId")
                         .HasColumnType("integer")
                         .HasColumnName("restaurant_group_id");

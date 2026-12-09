@@ -1,0 +1,27 @@
+{
+  "api.error.PreselectionFlowNotReady": {
+    "az": "Öncədən məhsul seçimi axını hələ hazır deyil. Ayarı aktivləşdirmək mümkün deyil.",
+    "en": "The reservation product preselection flow is not ready. This setting cannot be enabled.",
+    "ru": "Предварительный выбор блюд при бронировании ещё не готов. Включить настройку нельзя."
+  },
+  "api.error.PreselectionDisabled": {
+    "az": "Bu restoranda rezervasiya zamanı yeni məhsul seçimi bağlıdır. Məhsulsuz davam edin.",
+    "en": "New product preselection is disabled for this restaurant. Continue without products.",
+    "ru": "Новый предварительный выбор блюд для этого ресторана отключён. Продолжите без блюд."
+  },
+  "api.error.PreselectionSettingChanged": {
+    "az": "Ayar dəyişib. Yeniləyib yenidən yoxlayın.",
+    "en": "The setting has changed. Refresh and try again.",
+    "ru": "Настройка изменилась. Обновите данные и повторите попытку."
+  },
+  "api.error.PreselectionRequestInvalid": {
+    "az": "Ön seçim ayarı sorğusu düzgün deyil.",
+    "en": "The preselection setting request is invalid.",
+    "ru": "Некорректный запрос настройки предварительного выбора."
+  },
+  "api.literal.ReservationPreselectionSettingChanged": {
+    "az": "Rezervasiya ön seçim ayarı dəyişdirildi",
+    "en": "Reservation preselection setting changed",
+    "ru": "Настройка предварительного выбора изменена"
+  }
+}

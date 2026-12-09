@@ -32,6 +32,13 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.ShowMobileDownloadLink)
                 .HasDefaultValue(false)
                 .HasColumnName("show_mobile_download_link");
+            builder.Property(e => e.ReservationPreselectionEnabled)
+                .HasDefaultValue(false)
+                .HasColumnName("reservation_preselection_enabled");
+            builder.Property(e => e.ReservationPreselectionVersion)
+                .HasDefaultValue(1L)
+                .IsConcurrencyToken()
+                .HasColumnName("reservation_preselection_version");
             builder.Property(e => e.Location)
                 .HasMaxLength(200)
                 .HasColumnName("location");

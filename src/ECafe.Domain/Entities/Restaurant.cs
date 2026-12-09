@@ -50,6 +50,10 @@ public partial class Restaurant : AuditableSoftDeletableEntity<int>
 
     public bool ShowMobileDownloadLink { get; set; }
 
+    public bool ReservationPreselectionEnabled { get; set; }
+
+    public long ReservationPreselectionVersion { get; set; } = 1;
+
     public virtual List<File>? Files { get; set; }
 
     public virtual RestaurantGroup? RestaurantGroup { get; set; }

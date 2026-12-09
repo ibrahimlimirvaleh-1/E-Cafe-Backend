@@ -1,0 +1,257 @@
+{
+  "ui.preselection.title": {
+    "az": "Rezervasiya ayarları",
+    "en": "Reservation settings",
+    "ru": "Настройки бронирования"
+  },
+  "ui.preselection.back": {
+    "az": "Restorana qayıt",
+    "en": "Back to restaurant",
+    "ru": "К ресторану"
+  },
+  "ui.preselection.ownRestaurant": {
+    "az": "Yalnız öz restoranınız",
+    "en": "Your restaurant only",
+    "ru": "Только ваш ресторан"
+  },
+  "ui.preselection.settingTitle": {
+    "az": "Öncədən məhsul seçimi",
+    "en": "Product preselection",
+    "ru": "Предварительный выбор товаров"
+  },
+  "ui.preselection.switchLabel": {
+    "az": "Rezervasiyada menyu seçimi",
+    "en": "Menu selection for reservations",
+    "ru": "Выбор меню при бронировании"
+  },
+  "ui.preselection.switchHint": {
+    "az": "Rezervasiya üçün isteğe bağlı məhsul seçimi.",
+    "en": "Optional product selection for a reservation.",
+    "ru": "Необязательный выбор товаров для бронирования."
+  },
+  "ui.preselection.on": {
+    "az": "Açıq",
+    "en": "On",
+    "ru": "Включено"
+  },
+  "ui.preselection.off": {
+    "az": "Bağlı",
+    "en": "Off",
+    "ru": "Выключено"
+  },
+  "ui.preselection.notReady": {
+    "az": "Aktivləşdirmək mümkün deyil. Ön seçimin saxlanması, tarixçəsi, gəlişdə qiymət və razılıq yoxlaması, sifarişə çevrilməsi tam hazır deyil.",
+    "en": "Cannot enable. Selection storage and history, arrival price and consent checks, and order conversion are not fully ready.",
+    "ru": "Включение недоступно. Хранение и история выбора, проверка цены и согласия при прибытии и создание заказа ещё не готовы."
+  },
+  "ui.preselection.available": {
+    "az": "Yeni rezervasiyalar üçün ön seçim əlçatandır. Bu, hazırlığı başlatmır.",
+    "en": "Preselection is available for new reservations. This does not start preparation.",
+    "ru": "Предвыбор доступен для новых бронирований. Подготовка при этом не начинается."
+  },
+  "ui.preselection.unavailable": {
+    "az": "Yeni ön seçim hazırda əlçatan deyil.",
+    "en": "New preselection is currently unavailable.",
+    "ru": "Новый предвыбор сейчас недоступен."
+  },
+  "ui.preselection.blocker.selectionStorage": {
+    "az": "Məhsul seçiminin ayrıca saxlanması hazır deyil.",
+    "en": "Separate selection storage is not ready.",
+    "ru": "Отдельное хранение выбора ещё не готово."
+  },
+  "ui.preselection.blocker.selectionRevisionAndHistory": {
+    "az": "Seçimin versiyası və tarixçəsi hazır deyil.",
+    "en": "Selection revision and history are not ready.",
+    "ru": "Версии и история выбора ещё не готовы."
+  },
+  "ui.preselection.blocker.arrivalConsentAndOrderConversion": {
+    "az": "Gəliş, cari qiymətə razılıq və sifarişə çevrilmə hazır deyil.",
+    "en": "Arrival checks, current-price consent and order conversion are not ready.",
+    "ru": "Проверка прибытия, согласие с текущей ценой и создание заказа ещё не готовы."
+  },
+  "ui.preselection.blocker.unknown": {
+    "az": "Əlavə hazırlıq şərti tamamlanmayıb.",
+    "en": "An additional readiness requirement is incomplete.",
+    "ru": "Дополнительное условие готовности не выполнено."
+  },
+  "ui.preselection.scope": {
+    "az": "Əhatə",
+    "en": "Scope",
+    "ru": "Область действия"
+  },
+  "ui.preselection.initialState": {
+    "az": "İlkin vəziyyət",
+    "en": "Initial state",
+    "ru": "Начальное состояние"
+  },
+  "ui.preselection.closeTitle": {
+    "az": "Yeni ön seçimləri bağlamaq istəyirsiniz?",
+    "en": "Turn off new preselections?",
+    "ru": "Отключить новый предвыбор?"
+  },
+  "ui.preselection.closeHint": {
+    "az": "Əvvəl saxlanmış məhsul seçimləri qorunur. Rezervasiyalar, adi sifarişlər və depozit dəyişmir.",
+    "en": "Previously saved selections are preserved. Reservations, ordinary orders and deposits do not change.",
+    "ru": "Ранее сохранённый выбор остаётся. Бронирования, обычные заказы и депозиты не меняются."
+  },
+  "ui.preselection.reductionOnly": {
+    "az": "Ayar bağlı ikən yalnız sayı azaltmaq və məhsul silmək olar; əlavə, əvəzləmə və artırma qəbul edilmir.",
+    "en": "While off, quantities may only be reduced and products removed; additions, replacements and increases are rejected.",
+    "ru": "При отключении можно лишь уменьшать количество и удалять товары; добавление, замена и увеличение отклоняются."
+  },
+  "ui.preselection.existingUnavailable": {
+    "az": "Bu versiyada əvvəlki məhsul seçimlərini dəyişmək əlçatan deyil.",
+    "en": "Editing earlier product selections is unavailable in this release.",
+    "ru": "Изменение предыдущего выбора товаров недоступно в этой версии."
+  },
+  "ui.preselection.cancel": {
+    "az": "Vaz keç",
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "ui.preselection.closeAction": {
+    "az": "Yeni ön seçimi bağla",
+    "en": "Turn off new preselection",
+    "ru": "Отключить новый предвыбор"
+  },
+  "ui.preselection.preservedTitle": {
+    "az": "Əvvəlki seçimlər qorunur",
+    "en": "Earlier selections are preserved",
+    "ru": "Предыдущий выбор сохраняется"
+  },
+  "ui.preselection.preservedHint": {
+    "az": "Ayarı bağlamaq əvvəl saxlanmış seçimləri və rezervasiyanı silmir. Seçimin tam silinməsi də rezervasiyanın ləğvi deyil.",
+    "en": "Turning this off does not delete saved selections or the reservation. Removing an entire selection is not reservation cancellation.",
+    "ru": "Отключение не удаляет сохранённый выбор или бронирование. Удаление всего выбора не отменяет бронирование."
+  },
+  "ui.preselection.rulesTitle": {
+    "az": "İş prinsipi",
+    "en": "Processing rules",
+    "ru": "Правила обработки"
+  },
+  "ui.preselection.reservationOnlyTitle": {
+    "az": "Rezervasiya üçün",
+    "en": "For reservations",
+    "ru": "Для бронирований"
+  },
+  "ui.preselection.reservationOnlyHint": {
+    "az": "Adi masa sifarişləri dəyişmir.",
+    "en": "Ordinary table orders do not change.",
+    "ru": "Обычные заказы за столом не меняются."
+  },
+  "ui.preselection.arrivalRuleTitle": {
+    "az": "Gəlişdən sonra hazırlıq",
+    "en": "Preparation after arrival",
+    "ru": "Приготовление после прибытия"
+  },
+  "ui.preselection.arrivalRuleHint": {
+    "az": "Gəliş təsdiqi, qiymət yoxlaması və mövcud ofisiant–mətbəx axını tələb olunur.",
+    "en": "Arrival confirmation, price checks and the existing waiter–kitchen flow are required.",
+    "ru": "Нужны подтверждение прибытия, проверка цены и существующий процесс официант–кухня."
+  },
+  "ui.preselection.stockRuleTitle": {
+    "az": "Ön seçim stok ayırmır",
+    "en": "Preselection reserves no stock",
+    "ru": "Предвыбор не резервирует склад"
+  },
+  "ui.preselection.stockRuleHint": {
+    "az": "Stok mətbəxə göndəriləndə ayrılır, hazırlıq başlayanda sərf edilir.",
+    "en": "Stock is reserved on kitchen dispatch and consumed when preparation starts.",
+    "ru": "Запас резервируется при отправке на кухню и расходуется с началом приготовления."
+  },
+  "ui.preselection.paymentRuleTitle": {
+    "az": "Ayrıca məhsul ödənişi yoxdur",
+    "en": "No separate product payment",
+    "ru": "Без отдельной оплаты товаров"
+  },
+  "ui.preselection.paymentRuleHint": {
+    "az": "Depozit öz qaydaları ilə yekun hesabdan çıxılır.",
+    "en": "The deposit is deducted from the final bill under its existing rules.",
+    "ru": "Депозит вычитается из итогового счёта по существующим правилам."
+  },
+  "ui.preselection.loading": {
+    "az": "Məlumatlar yüklənir…",
+    "en": "Loading details…",
+    "ru": "Загрузка данных…"
+  },
+  "ui.preselection.refresh": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить снова"
+  },
+  "ui.preselection.saving": {
+    "az": "Saxlanılır…",
+    "en": "Saving…",
+    "ru": "Сохранение…"
+  },
+  "ui.preselection.loadFailed": {
+    "az": "Ayarı yükləmək olmadı. Yenidən yoxlayın.",
+    "en": "Could not load the setting. Check again.",
+    "ru": "Не удалось загрузить настройку. Проверьте снова."
+  },
+  "ui.preselection.denied": {
+    "az": "Bu ayar yalnız seçilmiş öz restoranının səlahiyyətli menecerinə açıqdır.",
+    "en": "This setting is limited to an authorized manager of the currently selected restaurant.",
+    "ru": "Настройка доступна только уполномоченному менеджеру выбранного ресторана."
+  },
+  "ui.preselection.invalidResponse": {
+    "az": "Ayarın server cavabı düzgün deyil.",
+    "en": "The server setting response is invalid.",
+    "ru": "Некорректный ответ сервера с настройкой."
+  },
+  "ui.preselection.changed": {
+    "az": "Ayar başqa əməliyyatda dəyişib. Cari vəziyyəti yenidən yükləyin.",
+    "en": "Another operation changed this setting. Reload its current state.",
+    "ru": "Другая операция изменила настройку. Загрузите её актуальное состояние."
+  },
+  "ui.preselection.saveUncertain": {
+    "az": "Ayarın saxlanması təsdiqlənmədi. Yenidən dəyişməzdən əvvəl cari vəziyyəti yoxlayın.",
+    "en": "Saving was not confirmed. Check the current state before changing it again.",
+    "ru": "Сохранение не подтверждено. Проверьте состояние перед повторным изменением."
+  },
+  "ui.preselection.enabledSaved": {
+    "az": "Ayar açıldı.",
+    "en": "The setting was turned on.",
+    "ru": "Настройка включена."
+  },
+  "ui.preselection.disabledSaved": {
+    "az": "Yeni ön seçim bağlandı. Əvvəlki məlumatlar qorundu.",
+    "en": "New preselection is off. Earlier data was preserved.",
+    "ru": "Новый предвыбор отключён. Предыдущие данные сохранены."
+  },
+  "ui.preselection.menuTitle": {
+    "az": "Restoran menyusu",
+    "en": "Restaurant menu",
+    "ru": "Меню ресторана"
+  },
+  "ui.preselection.menuReadonly": {
+    "az": "Menyuya baxa bilərsiniz. Bu versiyada rezervasiyaya məhsul əlavə etmək əlçatan deyil.",
+    "en": "You can browse the menu. Adding products to a reservation is unavailable in this release.",
+    "ru": "Меню можно просматривать. Добавление товаров к бронированию недоступно в этой версии."
+  },
+  "ui.preselection.menuLoadFailed": {
+    "az": "Menyu yüklənmədi.",
+    "en": "Could not load the menu.",
+    "ru": "Не удалось загрузить меню."
+  },
+  "ui.preselection.backToTables": {
+    "az": "Masa seçiminə qayıt",
+    "en": "Back to table selection",
+    "ru": "К выбору стола"
+  },
+  "ui.preselection.confirmBooking": {
+    "az": "Rezervasiyanı təsdiqləyin",
+    "en": "Confirm reservation",
+    "ru": "Подтвердите бронирование"
+  },
+  "ui.preselection.confirmHint": {
+    "az": "Seçilmiş masa və qonaq sayı ilə davam edin. Məhsul seçimi və ayrıca məhsul ödənişi yaradılmır.",
+    "en": "Continue with the selected table and guest count. No product selection or separate product payment is created.",
+    "ru": "Продолжите с выбранным столом и числом гостей. Выбор товаров и отдельный платёж за них не создаются."
+  },
+  "ui.preselection.reserveAction": {
+    "az": "Rezervasiyanı yarat",
+    "en": "Create reservation",
+    "ru": "Создать бронирование"
+  }
+}

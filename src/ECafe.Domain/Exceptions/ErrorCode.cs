@@ -258,5 +258,9 @@ public enum ErrorCode
     OrderRefundKeyConflict = 5134,
     OrderRefundLimitExceeded = 5135,
     OrderRefundPending = 5136,
-    OrderRefundQuoteChanged = 5137
+    OrderRefundQuoteChanged = 5137,
+    PreselectionFlowNotReady = 5138,
+    PreselectionDisabled = 5139,
+    PreselectionSettingChanged = 5140,
+    PreselectionRequestInvalid = 5141
 }
