@@ -40,9 +40,9 @@
     "ru": "Выключено"
   },
   "ui.preselection.notReady": {
-    "az": "Aktivləşdirmək mümkün deyil. Ön seçimin saxlanması, tarixçəsi, gəlişdə qiymət və razılıq yoxlaması, sifarişə çevrilməsi tam hazır deyil.",
-    "en": "Cannot enable. Selection storage and history, arrival price and consent checks, and order conversion are not fully ready.",
-    "ru": "Включение недоступно. Хранение и история выбора, проверка цены и согласия при прибытии и создание заказа ещё не готовы."
+    "az": "Aktivləşdirmək mümkün deyil. Gəlişdə cari qiymət və razılıq yoxlaması, həqiqi sifarişə çevrilmə tam hazır deyil.",
+    "en": "Cannot enable preselection. Arrival price checks, consent and conversion to an actual order are not fully ready.",
+    "ru": "Нельзя включить предварительный выбор. Проверка актуальной цены по прибытии, согласие и создание настоящего заказа ещё не готовы."
   },
   "ui.preselection.available": {
     "az": "Yeni rezervasiyalar üçün ön seçim əlçatandır. Bu, hazırlığı başlatmır.",

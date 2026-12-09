@@ -85,7 +85,8 @@ public sealed class ReservationCancellationNotificationTests
                 Mock.Of<IAuditLogService>(), transactions.Object, Mock.Of<IReservationPaymentInstructionRepository>(),
                 Mock.Of<IReservationPaymentProofRepository>(), Mock.Of<IFileRepository>(), Mock.Of<IFileAccessUrlService>(),
                 Mock.Of<IWorkflowActionService>(), Mock.Of<IPaymentInstructionDetailsProtector>(),
-                Mock.Of<ILogger<ReservationManager>>(), Options.Create(new ReservationTimingOptions()));
+                Mock.Of<ILogger<ReservationManager>>(), Options.Create(new ReservationTimingOptions()),
+                Mock.Of<ECafe.Application.Services.Reservation.Abstract.IReservationSelectionWriter>());
         }
     }
 

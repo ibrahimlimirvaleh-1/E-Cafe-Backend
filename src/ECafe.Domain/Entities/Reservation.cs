@@ -9,6 +9,10 @@ public partial class Reservation : AuditableSoftDeletableEntity<int>
 
     public int CustomerUserId { get; set; }
 
+    public Guid? PreselectionRequestId { get; set; }
+    public string? PreselectionRequestHash { get; set; }
+    public ICollection<ReservationSelectionRevision> SelectionRevisions { get; set; } = new List<ReservationSelectionRevision>();
+
     public int TableId { get; set; }
 
     public int? WaiterUserId { get; set; }

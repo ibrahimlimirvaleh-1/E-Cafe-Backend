@@ -4,12 +4,12 @@ namespace ECafe.Domain.Policies;
 
 public static class ReservationPreselectionPolicy
 {
-    // Saxlanma, versiya/tarixce ve raziliqli Order kecidi hele movcud deyil; konfiqurasiya bunlari hazir ede bilmez.
+    // Saxlanma ayrica movcuddur; gelis raziligi ve Order kecidi yoxlanmadan rollout acilmir.
     public static bool Ready => false;
     public static bool ExistingSelectionSupported => false;
     public static IReadOnlyList<string> Blockers { get; } = Array.AsReadOnly(new[]
     {
-        "selectionStorage", "selectionRevisionAndHistory", "arrivalConsentAndOrderConversion"
+        "arrivalConsentAndOrderConversion"
     });
 
     /// <summary>Istifadecinin flag-i deyil, canli ayar ve hazir axin yeni secime icaze verir.</summary>

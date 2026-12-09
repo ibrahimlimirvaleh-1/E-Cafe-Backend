@@ -77,6 +77,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
     private readonly IPaymentInstructionDetailsProtector _paymentInstructionDetailsProtector;
     private readonly ILogger<ReservationManager> _logger;
     private readonly ReservationTimingOptions _timingOptions;
+    private readonly IReservationSelectionWriter _selectionWriter;
 
     public ReservationManager(
         IHttpContextAccessor httpContextAccessor,
@@ -99,7 +100,8 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         IWorkflowActionService workflowActionService,
         IPaymentInstructionDetailsProtector paymentInstructionDetailsProtector,
         ILogger<ReservationManager> logger,
-        IOptions<ReservationTimingOptions> timingOptions)
+        IOptions<ReservationTimingOptions> timingOptions,
+        IReservationSelectionWriter selectionWriter)
         : base(httpContextAccessor, mapper, configuration)
     {
         _tableRepository = tableRepository;
@@ -120,6 +122,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         _paymentInstructionDetailsProtector = paymentInstructionDetailsProtector;
         _logger = logger;
         _timingOptions = timingOptions.Value;
+        _selectionWriter = selectionWriter;
     }
 
     public async Task<ReservationResponse> CreateReservationAsync(
@@ -130,6 +133,8 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         ValidateRestaurantId(restaurantId);
 
         var userId = GetCurrentUserId();
+        var replay = await _selectionWriter.FindCreationAsync(restaurantId, request, cancellationToken);
+        if (replay is not null) return MapResponse(replay);
         ValidateReservationTime(request.ReservedAt);
 
         var table = await GetReservableTableAsync(
@@ -159,6 +164,13 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
             restaurantId,
             userId,
             cancellationToken);
+
+        replay = await _selectionWriter.FindCreationAsync(restaurantId, request, cancellationToken);
+        if (replay is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return MapResponse(replay);
+        }
 
         if (await _reservationRepository.HasActiveReservationForCustomerOnUtcDayAsync(
                 restaurantId,
@@ -206,6 +218,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
                 ? ReservationHistoryTexts.NoDepositConfirmed
                 : ReservationHistoryTexts.Created
         });
+        await _selectionWriter.AttachInitialAsync(reservation, request, cancellationToken);
         await _reservationRepository.Add(reservation);
         await _reservationRepository.SaveChangesAsync();
         await NotifyRestaurantResponsibleUserAsync(restaurantId, table, reservation);
@@ -1408,7 +1421,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         };
     }
 
-    /// <summary>Rezervasiyanın depozit hüququnu və xidmət vəziyyətini göstərir; köhnə kart/hesab rekviziti və çek linkini heç bir rola çıxarmır.</summary>
+    /// <summary>Depozit, sessiya ve secim reviziyasini ayri gosterir; kohne kart/hesab rekviziti ve cek linkini hec bir rola cixarmir.</summary>
     private ReservationResponse MapResponse(Domain.Entities.Reservation reservation)
     {
         var refund = reservation.Refunds.SingleOrDefault();
@@ -1419,6 +1432,8 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         {
             Id = reservation.Id,
             RestaurantId = reservation.RestaurantId,
+            PreselectionRequestId = reservation.PreselectionRequestId,
+            PreselectionRevision = reservation.PreselectionRequestId.HasValue ? reservation.SelectionRevisions.Max(row => (long?)row.Revision) : null,
             TableId = reservation.TableId,
             ReservedAt = ToUtcOffset(reservation.ReservedAt)!.Value,
             ReservationArrivalCutoffAt = ToUtcOffset(reservation.ReservationArrivalCutoffAt),

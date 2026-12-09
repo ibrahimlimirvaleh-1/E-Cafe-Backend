@@ -60,7 +60,8 @@ public sealed class ReservationController : BaseController
             Note = request.Note,
             AcceptsLimitedSeating = request.AcceptsLimitedSeating,
             ExpectedDepositAmount = request.ExpectedDepositAmount,
-            PreselectionItems = request.PreselectionItems
+            PreselectionItems = request.PreselectionItems,
+            PreselectionRequestId = request.PreselectionRequestId
         }, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, result);
