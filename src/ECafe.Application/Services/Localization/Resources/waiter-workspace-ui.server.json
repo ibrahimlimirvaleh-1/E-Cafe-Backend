@@ -1,0 +1,87 @@
+{
+  "ui.workspace.sent": {
+    "az": "Göndərilib",
+    "en": "Sent",
+    "ru": "Отправлен"
+  },
+  "ui.workspace.stages": {
+    "az": "Sifariş mərhələləri",
+    "en": "Order stages",
+    "ru": "Этапы заказа"
+  },
+  "ui.workspace.products": {
+    "az": "Məhsul",
+    "en": "Product",
+    "ru": "Продукт"
+  },
+  "ui.workspace.quantity": {
+    "az": "Say",
+    "en": "Qty",
+    "ru": "Кол-во"
+  },
+  "ui.workspace.onPage": {
+    "az": "Bu səhifədəki sifarişlər",
+    "en": "Orders on this page",
+    "ru": "Заказы на этой странице"
+  },
+  "ui.workspace.filter": {
+    "az": "Sifariş vəziyyəti",
+    "en": "Order status",
+    "ru": "Статус заказа"
+  },
+  "ui.workspace.all": {
+    "az": "Hamısı",
+    "en": "All",
+    "ru": "Все"
+  },
+  "ui.workspace.ready": {
+    "az": "Hazır",
+    "en": "Ready",
+    "ru": "Готовые"
+  },
+  "ui.workspace.active": {
+    "az": "Aktiv",
+    "en": "Active",
+    "ru": "Активные"
+  },
+  "ui.workspace.served": {
+    "az": "Təqdim edilən",
+    "en": "Served",
+    "ru": "Поданные"
+  },
+  "ui.workspace.noMatches": {
+    "az": "Bu səhifədə seçilmiş vəziyyətdə sifariş yoxdur.",
+    "en": "No orders with this status on this page.",
+    "ru": "На этой странице нет заказов с выбранным статусом."
+  },
+  "ui.workspace.summary": {
+    "az": "Masa xülasəsi",
+    "en": "Table summary",
+    "ru": "Сводка стола"
+  },
+  "ui.workspace.opened": {
+    "az": "Başlanğıc",
+    "en": "Opened",
+    "ru": "Открыт"
+  },
+  "ui.workspace.total": {
+    "az": "Hesabın cəmi",
+    "en": "Bill total",
+    "ru": "Итого по счёту"
+  },
+  "ui.workspace.remaining": {
+    "az": "Qalıq məbləğ",
+    "en": "Remaining balance",
+    "ru": "Остаток к оплате"
+  },
+  "ui.workspace.addOrder": {
+    "az": "Əlavə sifariş",
+    "en": "Add order",
+    "ru": "Добавить заказ"
+  },
+  "ui.workspace.viewBill": {
+    "az": "Hesaba bax",
+    "en": "View bill",
+    "ru": "Посмотреть счёт"
+  }
+}
