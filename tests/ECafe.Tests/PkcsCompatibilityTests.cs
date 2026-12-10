@@ -17,7 +17,11 @@ public sealed class PkcsCompatibilityTests
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         Assert.NotNull(informationalVersion);
 
-        Assert.Equal(new Version(10, 0, 15), Version.Parse(informationalVersion.Split('+')[0]));
+        // Shared framework daha yeni patch yükləyə bilər; təhlükəsizlik minimumu aşağı salınmır.
+        var minimumPatchedVersion = new Version(10, 0, 15);
+        var loadedVersion = Version.Parse(informationalVersion.Split('+')[0]);
+        Assert.True(loadedVersion >= minimumPatchedVersion,
+            $"PKCS must be at least {minimumPatchedVersion}; loaded {loadedVersion}.");
     }
 
     [Fact]
