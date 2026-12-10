@@ -8,9 +8,9 @@ The complete preselection workflow does not exist yet. Readiness is deliberately
 
 Missing dependencies are represented by stable blocker codes:
 
-- `arrivalConsentAndOrderConversion`: no arrival-gated current-price/availability quote, customer consent, or conversion to an ordinary Order exists.
+- `arrivalConsentAndOrderConversion`: the stable compound blocker remains until conversion to an ordinary Order (C) and full end-to-end verification (D) are complete. Stage B now implements arrival-gated current-price/availability offers and explicit customer consent; this does not unlock activation.
 
-Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) now supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Storage support is advertised separately on authenticated selection responses. Arrival/consent/Order conversion remains unavailable; #84 is not the entire preordering system.
+Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The [arrival offer API](reservation-product-offer.md) adds B offers/consent for existing stored choices after factual arrival. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Storage support is advertised separately on authenticated selection responses. Order conversion remains unavailable; #84 is not the entire preordering system.
 
 ## API V1
 

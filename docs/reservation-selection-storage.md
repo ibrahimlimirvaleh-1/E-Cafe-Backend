@@ -6,7 +6,7 @@ Stage A persists reservation-linked product snapshots and per-product customer n
 
 Production rollout remains CLOSED: `ReservationPreselectionPolicy.Ready`, #84 `canEnable`, `canCreateSelection` and the legacy `existingSelectionSupported` flag remain false. New reservations with products are rejected even if a stored restaurant setting is true. Authenticated storage reads expose `storageSupported: true` independently. Existing selections may only reduce/remove while the complete flow is unavailable. No synthetic selection is backfilled from old Orders or the removed unsaved cart.
 
-Remaining stages are B (arrival-gated current price/availability quote and explicit customer consent), C (idempotent ordinary Order conversion using existing waiter/kitchen/stock/billing safeguards), and D (full end-to-end verification before enabling #84). Snapshot prices are not guaranteed future prices. A customer note is not a promise that a special request will be fulfilled.
+[Stage B](reservation-product-offer.md) now separately provides an arrival-gated current price/availability offer and explicit customer consent for stored selections. Remaining stages are C (idempotent ordinary Order conversion using existing waiter/kitchen/stock/billing safeguards) and D (full end-to-end verification before enabling #84). Snapshot prices are not guaranteed future prices. A customer note is not a promise that a special request will be fulfilled.
 
 ## API V1
 

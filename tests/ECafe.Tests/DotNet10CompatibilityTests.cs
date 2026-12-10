@@ -18,7 +18,7 @@ public sealed class DotNet10CompatibilityTests
         Assert.Equal(".NETCoreApp,Version=v10.0", applicationType.Assembly
             .GetCustomAttribute<TargetFrameworkAttribute>()!.FrameworkName);
         Assert.Equal(10, Environment.Version.Major);
-        Assert.True(Environment.Version >= new Version(10, 0, 15));
+        Assert.True(Environment.Version >= new Version(10, 0, 16));
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 ## Scope
 
 - All eight projects target `net10.0`, including tests and the translation-seed tool.
-- SDK: `10.0.404`; ASP.NET/Core runtime: `10.0.15`.
+- SDK: `10.0.405`; ASP.NET/Core runtime: `10.0.16`.
 - EF Core: `10.0.15`; Npgsql EF provider: `10.0.3`.
 - JWT bearer, SignalR Redis and distributed Redis cache: `10.0.15`.
 - API and migrator images explicitly use Ubuntu 24.04 (`noble`), including the
@@ -19,7 +19,7 @@ Swashbuckle and the existing API documentation format are retained.
 
 ## Developer prerequisites
 
-Install SDK `10.0.404` or a later **10.0.4xx patch**, not just the .NET runtime.
+Install SDK `10.0.405` or a later **10.0.4xx patch**, not just the .NET runtime.
 `global.json` deliberately rejects older servicing patches and preview SDKs.
 The isolated validation SDK is not a machine-wide SDK installation.
 
@@ -42,7 +42,7 @@ tests continue to exercise row locks, competing requests, stock/cost accounting,
 payment/session completion and tenant boundaries. Redis tests include separate
 ACL identities, connection admission and actual stop/restart recovery.
 
-Pkcs regression tests now verify the loaded `10.0.15` implementation: the shared
+PKCS regression tests verify the loaded implementation is at least `10.0.15`, while the current runtime minimum is `10.0.16`: the shared
 framework can supply it without a separate entry in the API dependency manifest.
 EF 10 design-time tools introduce `Newtonsoft.Json/13.0.4`; the regression test
 checks that patched version and ensures it does not replace the API's
@@ -116,3 +116,13 @@ use it only as a short emergency rollback while addressing the failure.
 - [EF Core 10 breaking changes](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes)
 - [Npgsql EF 10 release notes](https://www.npgsql.org/efcore/release-notes/10.0.html)
 - [.NET 10 Ubuntu container change](https://learn.microsoft.com/en-us/dotnet/core/compatibility/containers/10.0/default-images-use-ubuntu)
+
+## Security servicing update — 2026-12-10
+
+PR #197 restore was blocked by NU1903 for transitive Microsoft.Bcl.Cryptography 10.0.2. API pins Microsoft.Bcl.Cryptography 10.0.16, so both API and its test graph resolve the patched package without upgrading unrelated IdentityModel/EF dependencies or suppressing NuGet audit.
+
+API/migrator, alert relay and alternative Sentry/MinIO Docker runtime targets use 10.0.16-noble; all three SDK build stages and global.json use the corresponding 10.0.405 SDK. Keep the same Ubuntu family and non-root users. Rebuild images to apply the new runtime; no live deployment or database migration is part of this change.
+
+CVE-2026-128145 also covers .NET runtime/System.Text.Json/System.Formats.Cbor 10.0.0–10.0.15. Shared-framework runtime minimum and resolved standalone package guards prevent regression. Standalone JSON/CBOR packages are not added when the shared framework supplies them. Existing EF/JWT/cache/PKCS package pins are retained; the previously approved PKCS test permits newer runtime patches.
+
+References: https://github.com/advisories/GHSA-jhxf-6qff-p2jg and https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json . Validation receipts are maintained in the Code Review workspace before separate commit/push approval.

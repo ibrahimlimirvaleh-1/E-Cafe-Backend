@@ -104,3 +104,15 @@ claim that the whole application or infrastructure has no security risks.
 - https://github.com/dotnet/runtime/security/advisories/GHSA-846f-f764-76mx
 - https://github.com/dotnet/runtime/security/advisories/GHSA-2fmv-rv2c-59x7
 - https://www.nuget.org/packages/System.Security.Cryptography.Pkcs/9.0.23
+
+## BCL cryptography and runtime servicing — 2026-12-10
+
+PR #197 failed during audited restore with NU1903 for Microsoft.Bcl.Cryptography 10.0.2, resolved through API JWT/IdentityModel dependencies. This is separate from the earlier PKCS informational-version assertion. Add the direct API reference at 10.0.16, which fixes the runtime graph used by API and tests. NuGetAudit=true, NuGetAuditMode=all and NU1900–NU1905 error handling stay enabled.
+
+Microsoft advisory GHSA-jhxf-6qff-p2jg / CVE-2026-128145 identifies 10.0.16 as the patched .NET 10 release for Microsoft.Bcl.Cryptography, System.Text.Json, System.Formats.Cbor and runtime deliveries. The matching SDK is 10.0.405. All existing .NET runtime Docker targets and their SDK build stages are patched on the same noble/.NET10 family. No database, signing key, TLS/auth/session/business rule or major framework upgrade is introduced.
+
+BclCryptographySecurityTests checks the actual built API and test dependency manifests. DotNet10CompatibilityTests now requires runtime >=10.0.16. Existing PKCS, MIME/PDF and authentication regressions remain relevant. Audit success means no known advisories were reported by the configured feed at validation time; it is not a claim of complete application security. Rebuild/redeploy requires a separate authorized release step.
+
+- https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+- https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16
+- https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json

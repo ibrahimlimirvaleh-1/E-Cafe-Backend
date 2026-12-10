@@ -41,6 +41,9 @@ public partial class ECafeDbContext : DbContext
     public virtual DbSet<Reservation> Reservations { get; set; } = null!;
     public DbSet<ReservationSelectionRevision> ReservationSelectionRevisions { get; set; } = null!;
     public DbSet<ReservationSelectionLine> ReservationSelectionLines { get; set; } = null!;
+    public DbSet<ReservationProductOffer> ReservationProductOffers { get; set; } = null!;
+    public DbSet<ReservationProductOfferLine> ReservationProductOfferLines { get; set; } = null!;
+    public DbSet<ReservationProductConsent> ReservationProductConsents { get; set; } = null!;
     public DbSet<ReservationArrivalAdjustment> ReservationArrivalAdjustments { get; set; } = null!;
     public virtual DbSet<ReservationPaymentProof> ReservationPaymentProofs { get; set; } = null!;
     public virtual DbSet<ReservationRefund> ReservationRefunds { get; set; } = null!;
@@ -131,19 +134,34 @@ public partial class ECafeDbContext : DbContext
     public override int SaveChanges()
     {
         ApplyAuditInformation();
-        return base.SaveChanges();
+        return base.SaveChanges(true);
+    }
+
+    /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsinin dəyişməzliyini qoruyur.</summary>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        EnsureImmutableProductOfferHistory();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         ApplyAuditInformation();
-        return base.SaveChangesAsync(cancellationToken);
+        return base.SaveChangesAsync(true, cancellationToken);
+    }
+
+    /// <summary>Async bool overload-u yalnız B tarixçəsi qorumasını əlavə edir; mövcud audit semantikası və cancellation saxlanılır.</summary>
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        EnsureImmutableProductOfferHistory();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     /// <summary>Yazıdan əvvəl dəyişməz tarixçəni qoruyur, soft-delete və audit tarixlərini eyni saxlamaya tətbiq edir.</summary>
     private void ApplyAuditInformation()
     {
         EnsureImmutableTranslationHistory();
+        EnsureImmutableProductOfferHistory();
         var now = DateTime.UtcNow;
 
         foreach (var entry in ChangeTracker.Entries())
