@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS build
 WORKDIR /src
 COPY global.json ./
 
@@ -13,7 +13,7 @@ RUN dotnet restore src/ECafe.Api/ECafe.Api.csproj
 COPY . .
 RUN dotnet publish src/ECafe.Api/ECafe.Api.csproj -c Release -o /app/publish /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble AS runtime
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
     && rm -rf /var/lib/apt/lists/*
