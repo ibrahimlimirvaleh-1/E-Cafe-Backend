@@ -1,0 +1,357 @@
+{
+  "ui.arrivalOffer.title": {
+    "az": "Cari təklif və razılıq",
+    "en": "Current offer and consent",
+    "ru": "Текущее предложение и согласие"
+  },
+  "ui.arrivalOffer.current": {
+    "az": "Cari təklif",
+    "en": "Current offer",
+    "ru": "Текущее предложение"
+  },
+  "ui.arrivalOffer.original": {
+    "az": "İlkin saxlanmış seçim",
+    "en": "Original saved selection",
+    "ru": "Исходный сохранённый выбор"
+  },
+  "ui.arrivalOffer.history": {
+    "az": "Razılıq tarixçəsi",
+    "en": "Consent history",
+    "ru": "История согласий"
+  },
+  "ui.arrivalOffer.product": {
+    "az": "Məhsul",
+    "en": "Product",
+    "ru": "Товар"
+  },
+  "ui.arrivalOffer.quantity": {
+    "az": "Say",
+    "en": "Quantity",
+    "ru": "Количество"
+  },
+  "ui.arrivalOffer.initialPrice": {
+    "az": "İlkin qiymət",
+    "en": "Initial price",
+    "ru": "Первоначальная цена"
+  },
+  "ui.arrivalOffer.currentPrice": {
+    "az": "Cari qiymət",
+    "en": "Current price",
+    "ru": "Текущая цена"
+  },
+  "ui.arrivalOffer.total": {
+    "az": "Cari yekun",
+    "en": "Current total",
+    "ru": "Текущая сумма"
+  },
+  "ui.arrivalOffer.lineTotal": {
+    "az": "Sətir məbləği",
+    "en": "Line amount",
+    "ru": "Сумма строки"
+  },
+  "ui.arrivalOffer.priceChange": {
+    "az": "Qiymət fərqi",
+    "en": "Price change",
+    "ru": "Изменение цены"
+  },
+  "ui.arrivalOffer.initialTotal": {
+    "az": "İlkin seçim məbləği",
+    "en": "Original selection amount",
+    "ru": "Сумма исходного выбора"
+  },
+  "ui.arrivalOffer.selectedInitial": {
+    "az": "Seçilmiş mövcud məhsulların ilkin məbləği",
+    "en": "Initial amount of selected available products",
+    "ru": "Первоначальная сумма выбранных доступных товаров"
+  },
+  "ui.arrivalOffer.notPayment": {
+    "az": "Ödəniş deyil",
+    "en": "Not a payment",
+    "ru": "Не является оплатой"
+  },
+  "ui.arrivalOffer.notOrder": {
+    "az": "Bu hələ mətbəx sifarişi deyil",
+    "en": "This is not yet a kitchen order",
+    "ru": "Это ещё не заказ для кухни"
+  },
+  "ui.arrivalOffer.noStock": {
+    "az": "Mövcudluq yoxlaması stok ayırmır və hazırlığı başlatmır.",
+    "en": "Availability checks do not reserve stock or start preparation.",
+    "ru": "Проверка наличия не резервирует запасы и не запускает приготовление."
+  },
+  "ui.arrivalOffer.future": {
+    "az": "Həqiqi sifarişə çevrilmə ayrıca mərhələdir. Bu ekran sifariş, stok sərfi və məhsul ödənişi yaratmır.",
+    "en": "Conversion to an actual order is a separate stage. This screen does not create an order, consume stock or charge for products.",
+    "ru": "Создание настоящего заказа — отдельный этап. Этот экран не создаёт заказ, не расходует запасы и не списывает оплату за товары."
+  },
+  "ui.arrivalOffer.deposit": {
+    "az": "Rezervasiya depoziti",
+    "en": "Reservation deposit",
+    "ru": "Депозит бронирования"
+  },
+  "ui.arrivalOffer.depositHint": {
+    "az": "Depozit ayrıca, mövcud rezervasiya qaydası ilə yekun hesabdan çıxılır. Məhsullar əvvəlcədən ödənilmiş sayılmır.",
+    "en": "The deposit is credited separately under existing reservation rules. Products are not prepaid.",
+    "ru": "Депозит учитывается отдельно по действующим правилам бронирования. Товары не считаются предоплаченными."
+  },
+  "ui.arrivalOffer.note": {
+    "az": "Müştəri qeydi",
+    "en": "Customer note",
+    "ru": "Примечание клиента"
+  },
+  "ui.arrivalOffer.noNote": {
+    "az": "Qeyd yoxdur",
+    "en": "No note",
+    "ru": "Нет примечания"
+  },
+  "ui.arrivalOffer.noteHint": {
+    "az": "Qeydlər yalnız oxunur. Xüsusi istəyin yerinə yetirilməsi avtomatik zəmanət deyil.",
+    "en": "Notes are read only. Special requests are not automatically guaranteed.",
+    "ru": "Примечания доступны только для чтения. Выполнение особых пожеланий не гарантируется."
+  },
+  "ui.arrivalOffer.unavailable": {
+    "az": "Mövcud deyil",
+    "en": "Unavailable",
+    "ru": "Нет в наличии"
+  },
+  "ui.arrivalOffer.removed": {
+    "az": "Artıq satışda deyil",
+    "en": "No longer on sale",
+    "ru": "Больше не продаётся"
+  },
+  "ui.arrivalOffer.excluded": {
+    "az": "Təklifdən çıxarılıb",
+    "en": "Removed from this offer",
+    "ru": "Убрано из предложения"
+  },
+  "ui.arrivalOffer.excludedHint": {
+    "az": "Mövcud olmayan və ya çıxarılmış məhsul yekuna və razılıq verilən sətirlərə daxil deyil. İlkin seçimdə qalır.",
+    "en": "Unavailable or excluded products are not included in the total or accepted items. The original selection is preserved.",
+    "ru": "Недоступные и исключённые товары не входят в сумму или согласованные позиции. Исходный выбор сохраняется."
+  },
+  "ui.arrivalOffer.remove": {
+    "az": "Təklifdən çıxar",
+    "en": "Remove from this offer",
+    "ru": "Убрать из предложения"
+  },
+  "ui.arrivalOffer.recheck": {
+    "az": "Təklifi yenidən yoxla",
+    "en": "Recheck offer",
+    "ru": "Проверить предложение заново"
+  },
+  "ui.arrivalOffer.refresh": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить ещё раз"
+  },
+  "ui.arrivalOffer.loading": {
+    "az": "Cari təklif yoxlanılır…",
+    "en": "Checking the current offer…",
+    "ru": "Проверка текущего предложения…"
+  },
+  "ui.arrivalOffer.loadFailed": {
+    "az": "Cari təklif yüklənmədi. Saxlanmış seçim dəyişməyib.",
+    "en": "Could not load the current offer. The saved selection has not changed.",
+    "ru": "Не удалось загрузить текущее предложение. Сохранённый выбор не изменён."
+  },
+  "ui.arrivalOffer.denied": {
+    "az": "Bu rezervasiyanın cari təklifinə giriş yoxdur.",
+    "en": "You do not have access to this reservation's offer.",
+    "ru": "Нет доступа к текущему предложению этого бронирования."
+  },
+  "ui.arrivalOffer.notArrived": {
+    "az": "Təklif faktiki gəliş təsdiqləndikdən sonra açılacaq.",
+    "en": "The offer will be available after actual arrival is confirmed.",
+    "ru": "Предложение станет доступно после подтверждения фактического прибытия."
+  },
+  "ui.arrivalOffer.readOnly": {
+    "az": "Yalnız baxış",
+    "en": "Read only",
+    "ru": "Только просмотр"
+  },
+  "ui.arrivalOffer.customerOnly": {
+    "az": "Müştəri öz hesabından təsdiq etməlidir. Əməkdaş onun əvəzinə razılıq verə bilməz.",
+    "en": "The customer must confirm from their own account. Staff cannot consent on their behalf.",
+    "ru": "Клиент должен подтвердить из своей учётной записи. Сотрудник не может дать согласие за него."
+  },
+  "ui.arrivalOffer.awaiting": {
+    "az": "Müştərinin təsdiqi gözlənilir",
+    "en": "Awaiting customer confirmation",
+    "ru": "Ожидается подтверждение клиента"
+  },
+  "ui.arrivalOffer.consentLabel": {
+    "az": "Məhsul, say, cari qiymət və {{amount}} yekun təkliflə razıyam.",
+    "en": "I agree to these products, quantities, current prices and the final offer of {{amount}}.",
+    "ru": "Я согласен с товарами, количеством, текущими ценами и итоговым предложением на {{amount}}."
+  },
+  "ui.arrivalOffer.consentHint": {
+    "az": "Qiymət dəyişməsə də açıq razılıq lazımdır. Baxış özü təsdiq sayılmır.",
+    "en": "Explicit consent is required even if prices are unchanged. Viewing is not confirmation.",
+    "ru": "Явное согласие требуется даже при неизменных ценах. Просмотр не является подтверждением."
+  },
+  "ui.arrivalOffer.confirm": {
+    "az": "{{amount}} təklifi təsdiqlə",
+    "en": "Confirm {{amount}} offer",
+    "ru": "Подтвердить предложение на {{amount}}"
+  },
+  "ui.arrivalOffer.pending": {
+    "az": "Razılıq saxlanılır… Hələ təsdiqlənməyib.",
+    "en": "Saving consent… It is not confirmed yet.",
+    "ru": "Согласие сохраняется… Оно ещё не подтверждено."
+  },
+  "ui.arrivalOffer.unknown": {
+    "az": "Nəticə bilinmir. Yeni razılıq yaratmadan eyni əməliyyatın nəticəsini yoxlayın.",
+    "en": "The outcome is unknown. Check the same operation before creating another consent.",
+    "ru": "Результат неизвестен. Проверьте ту же операцию, прежде чем создавать новое согласие."
+  },
+  "ui.arrivalOffer.check": {
+    "az": "Nəticəni yoxla",
+    "en": "Check outcome",
+    "ru": "Проверить результат"
+  },
+  "ui.arrivalOffer.retry": {
+    "az": "Eyni niyyəti təkrar göndər",
+    "en": "Retry the same intent",
+    "ru": "Повторить то же намерение"
+  },
+  "ui.arrivalOffer.saved": {
+    "az": "Razılıq saxlanılıb",
+    "en": "Consent saved",
+    "ru": "Согласие сохранено"
+  },
+  "ui.arrivalOffer.accepted": {
+    "az": "Razılıq verilən məhsullar",
+    "en": "Accepted products",
+    "ru": "Согласованные товары"
+  },
+  "ui.arrivalOffer.acceptedAt": {
+    "az": "Təsdiq vaxtı",
+    "en": "Confirmed at",
+    "ru": "Время подтверждения"
+  },
+  "ui.arrivalOffer.acceptedTotal": {
+    "az": "Razılıq verilən yekun",
+    "en": "Accepted total",
+    "ru": "Согласованная сумма"
+  },
+  "ui.arrivalOffer.currentConsent": {
+    "az": "Cari təklifə razılıq var",
+    "en": "Current offer has consent",
+    "ru": "Текущее предложение согласовано"
+  },
+  "ui.arrivalOffer.newConsent": {
+    "az": "Yeni təklifə yenidən razılıq lazımdır",
+    "en": "Updated offer requires new consent",
+    "ru": "Обновлённое предложение требует нового согласия"
+  },
+  "ui.arrivalOffer.historical": {
+    "az": "Əvvəlki razılıq · cari təklif üçün keçərli deyil",
+    "en": "Previous consent · not valid for the current offer",
+    "ru": "Предыдущее согласие · недействительно для текущего предложения"
+  },
+  "ui.arrivalOffer.stale": {
+    "az": "Təklif dəyişib",
+    "en": "The offer has changed",
+    "ru": "Предложение изменилось"
+  },
+  "ui.arrivalOffer.staleHint": {
+    "az": "Əvvəlki baxış saxlanır. Yeni qiymət, say və mövcudluğu ayrıca yoxlayıb yenidən açıq razılıq verin.",
+    "en": "Your previous review is preserved. Recheck the updated prices, quantities and availability, then consent explicitly again.",
+    "ru": "Предыдущий просмотр сохранён. Проверьте обновлённые цены, количество и наличие и снова дайте явное согласие."
+  },
+  "ui.arrivalOffer.previous": {
+    "az": "Əvvəlki baxış",
+    "en": "Previous review",
+    "ru": "Предыдущий просмотр"
+  },
+  "ui.arrivalOffer.updated": {
+    "az": "Yenilənmiş təklif",
+    "en": "Updated offer",
+    "ru": "Обновлённое предложение"
+  },
+  "ui.arrivalOffer.useUpdated": {
+    "az": "Yenilənmiş təklifi nəzərdən keçir",
+    "en": "Review updated offer",
+    "ru": "Рассмотреть обновлённое предложение"
+  },
+  "ui.arrivalOffer.subsetHint": {
+    "az": "Məhsulu çıxarma ilkin seçimi dəyişmir. Yeni yekun yoxlanmalı və ayrıca təsdiqlənməlidir.",
+    "en": "Removing a product does not change the original selection. The new total must be checked and confirmed separately.",
+    "ru": "Исключение товара не меняет исходный выбор. Новую сумму нужно проверить и подтвердить отдельно."
+  },
+  "ui.arrivalOffer.empty": {
+    "az": "Təsdiqlənəcək məhsul yoxdur",
+    "en": "No products to confirm",
+    "ru": "Нет товаров для подтверждения"
+  },
+  "ui.arrivalOffer.emptyHint": {
+    "az": "Razılıq və sifariş yaradılmır. Rezervasiyanız və ilkin seçimin tarixçəsi qalır.",
+    "en": "No consent or order is created. Your reservation and original selection history remain.",
+    "ru": "Согласие и заказ не создаются. Бронирование и история исходного выбора сохраняются."
+  },
+  "ui.arrivalOffer.version": {
+    "az": "Seçim versiyası {{count}}",
+    "en": "Selection version {{count}}",
+    "ru": "Версия выбора {{count}}"
+  },
+  "ui.arrivalOffer.historyEmpty": {
+    "az": "Razılıq tarixçəsi yoxdur",
+    "en": "No consent history",
+    "ru": "История согласий пуста"
+  },
+  "ui.arrivalOffer.historyPages": {
+    "az": "Razılıq tarixçəsinin səhifələri",
+    "en": "Consent history pages",
+    "ru": "Страницы истории согласий"
+  },
+  "ui.arrivalOffer.invalidResponse": {
+    "az": "Server cavabı bu təkliflə uyğun gəlmir. Razılıq təsdiqlənməyib.",
+    "en": "The server response does not match this offer. Consent is not confirmed.",
+    "ru": "Ответ сервера не соответствует предложению. Согласие не подтверждено."
+  },
+  "ui.arrivalOffer.storageUnavailable": {
+    "az": "Təhlükəsiz bərpa yaddaşı əlçatan deyil. Razılıq göndərilmədi.",
+    "en": "Safe recovery storage is unavailable. Consent was not sent.",
+    "ru": "Безопасное хранилище восстановления недоступно. Согласие не отправлено."
+  },
+  "ui.arrivalOffer.busy": {
+    "az": "Başqa tabda eyni təklif təsdiqlənir. Əvvəl həmin nəticəni yoxlayın.",
+    "en": "The same offer is being confirmed in another tab. Check that outcome first.",
+    "ru": "То же предложение подтверждается в другой вкладке. Сначала проверьте результат."
+  },
+  "ui.arrivalOffer.inactive": {
+    "az": "Bu rezervasiya üçün razılıq hazırda əlçatan deyil.",
+    "en": "Consent is not currently available for this reservation.",
+    "ru": "Согласие сейчас недоступно для этого бронирования."
+  },
+  "ui.arrivalOffer.samePrice": {
+    "az": "Qiymət dəyişməyib. Yenə açıq təsdiq tələb olunur.",
+    "en": "Prices are unchanged. Explicit confirmation is still required.",
+    "ru": "Цены не изменились. Явное подтверждение всё равно необходимо."
+  },
+  "ui.arrivalOffer.priceUp": {
+    "az": "Qiymət artıb",
+    "en": "Price increased",
+    "ru": "Цена выросла"
+  },
+  "ui.arrivalOffer.priceDown": {
+    "az": "Qiymət azalıb",
+    "en": "Price decreased",
+    "ru": "Цена снизилась"
+  },
+  "ui.arrivalOffer.changes": {
+    "az": "Dəyişikliklər",
+    "en": "Changes",
+    "ru": "Изменения"
+  },
+  "ui.arrivalOffer.terms": {
+    "az": "Təklif şərtləri",
+    "en": "Offer terms",
+    "ru": "Условия предложения"
+  },
+  "ui.arrivalOffer.noBypass": {
+    "az": "Hesaba giriş yoxdursa bu axında razılıq mümkün deyil; şifahi təsdiq və əməkdaş vasitəsilə təsdiq yoxdur.",
+    "en": "Consent is not possible in this flow without account access; verbal or staff confirmation is not supported.",
+    "ru": "Без доступа к учётной записи согласие в этом сценарии невозможно; устное подтверждение или подтверждение сотрудником не предусмотрено."
+  }
+}

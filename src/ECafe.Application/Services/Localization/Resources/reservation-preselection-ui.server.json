@@ -40,9 +40,9 @@
     "ru": "Выключено"
   },
   "ui.preselection.notReady": {
-    "az": "Aktivləşdirmək mümkün deyil. Gəlişdə cari qiymət və razılıq yoxlaması, həqiqi sifarişə çevrilmə tam hazır deyil.",
-    "en": "Cannot enable preselection. Arrival price checks, consent and conversion to an actual order are not fully ready.",
-    "ru": "Нельзя включить предварительный выбор. Проверка актуальной цены по прибытии, согласие и создание настоящего заказа ещё не готовы."
+    "az": "Aktivləşdirmək mümkün deyil. Həqiqi sifarişə çevrilmə və tam axının yoxlanması tamamlanmayıb.",
+    "en": "Cannot enable preselection. Conversion to an actual order and full end-to-end verification are not complete.",
+    "ru": "Нельзя включить предварительный выбор. Создание настоящего заказа и полная сквозная проверка ещё не завершены."
   },
   "ui.preselection.available": {
     "az": "Yeni rezervasiyalar üçün ön seçim əlçatandır. Bu, hazırlığı başlatmır.",
@@ -65,9 +65,9 @@
     "ru": "Версии и история выбора ещё не готовы."
   },
   "ui.preselection.blocker.arrivalConsentAndOrderConversion": {
-    "az": "Gəliş, cari qiymətə razılıq və sifarişə çevrilmə hazır deyil.",
-    "en": "Arrival checks, current-price consent and order conversion are not ready.",
-    "ru": "Проверка прибытия, согласие с текущей ценой и создание заказа ещё не готовы."
+    "az": "Həqiqi sifarişə çevrilmə və tam axının yoxlanması hazır deyil.",
+    "en": "Conversion to an actual order and full end-to-end verification are not ready.",
+    "ru": "Создание настоящего заказа и полная сквозная проверка ещё не готовы."
   },
   "ui.preselection.blocker.unknown": {
     "az": "Əlavə hazırlıq şərti tamamlanmayıb.",

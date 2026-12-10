@@ -130,9 +130,9 @@
     "ru": "Предварительный выбор не создаёт заказ, не резервирует и не расходует запасы."
   },
   "ui.reservationSelection.future": {
-    "az": "Gəlişdə qiymət razılığı və həqiqi sifarişə çevrilmə ayrıca hazırlanacaq.",
-    "en": "Arrival price consent and conversion to an actual order are separate future steps.",
-    "ru": "Согласование цены по прибытии и создание настоящего заказа будут доступны на следующих этапах."
+    "az": "Həqiqi sifarişə çevrilmə və tam axının aktivləşdirilməsi ayrıca mərhələlərdir.",
+    "en": "Conversion to an actual order and activation of the complete flow are separate stages.",
+    "ru": "Создание настоящего заказа и активация полного процесса — отдельные этапы."
   },
   "ui.reservationSelection.reduceOnly": {
     "az": "Yalnız azaltma və silmə",

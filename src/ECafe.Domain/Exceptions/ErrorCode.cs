@@ -267,5 +267,13 @@ public enum ErrorCode
     PreselectionRequestConflict = 5143,
     PreselectionReadOnly = 5144,
     PreselectionItemUnavailable = 5145,
-    PreselectionRequestNotFound = 5146
+    PreselectionRequestNotFound = 5146,
+    ProductOfferRequestInvalid = 5147,
+    ProductOfferArrivalRequired = 5148,
+    ProductOfferUnavailable = 5149,
+    ProductOfferChanged = 5150,
+    ProductOfferRequestConflict = 5151,
+    ProductOfferRequestNotFound = 5152,
+    ProductOfferEmpty = 5153,
+    ProductOfferAlreadyConsented = 5154
 }

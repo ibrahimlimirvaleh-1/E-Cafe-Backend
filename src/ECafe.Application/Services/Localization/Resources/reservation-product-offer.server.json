@@ -1,0 +1,42 @@
+{
+  "api.error.ProductOfferRequestInvalid": {
+    "az": "Cari təklif sorğusu düzgün deyil. Məlumatları yoxlayın.",
+    "en": "The current offer request is invalid. Check the details.",
+    "ru": "Некорректный запрос текущего предложения. Проверьте данные."
+  },
+  "api.error.ProductOfferArrivalRequired": {
+    "az": "Cari təklifə baxmaq və razılıq vermək üçün əvvəl faktiki gəliş təsdiqlənməlidir.",
+    "en": "Physical arrival must be confirmed before reviewing and accepting the current offer.",
+    "ru": "Перед просмотром и принятием предложения необходимо подтвердить фактическое прибытие."
+  },
+  "api.error.ProductOfferUnavailable": {
+    "az": "Bu rezervasiya üçün cari təklifə razılıq hazırda mümkün deyil.",
+    "en": "Consent to the current offer is not available for this reservation right now.",
+    "ru": "Сейчас согласие на текущее предложение для этого бронирования недоступно."
+  },
+  "api.error.ProductOfferChanged": {
+    "az": "Təklif və ya seçim dəyişib. Cari məlumatları yenidən yoxlayın və ayrıca razılıq verin.",
+    "en": "The offer or selection has changed. Review the current details and give fresh consent.",
+    "ru": "Предложение или выбор изменились. Проверьте актуальные данные и дайте новое согласие."
+  },
+  "api.error.ProductOfferRequestConflict": {
+    "az": "Bu sorğu nömrəsi başqa niyyətə aiddir. İlkin sorğunu və qaralamanızı yoxlayın.",
+    "en": "This request ID belongs to a different intent. Review the original request and your draft.",
+    "ru": "Этот идентификатор запроса относится к другому намерению. Проверьте исходный запрос и черновик."
+  },
+  "api.error.ProductOfferRequestNotFound": {
+    "az": "Bu sorğu üçün saxlanmış nəticə tapılmadı.",
+    "en": "No saved outcome was found for this request.",
+    "ru": "Сохранённый результат для этого запроса не найден."
+  },
+  "api.error.ProductOfferEmpty": {
+    "az": "Təsdiq üçün uyğun məhsul yoxdur.",
+    "en": "There are no eligible products to confirm.",
+    "ru": "Нет подходящих товаров для подтверждения."
+  },
+  "api.error.ProductOfferAlreadyConsented": {
+    "az": "Bu təklif artıq təsdiqlənib. Saxlanmış cari nəticəni yoxlayın.",
+    "en": "This offer has already been accepted. Check the saved current outcome.",
+    "ru": "Это предложение уже принято. Проверьте сохранённый текущий результат."
+  }
+}

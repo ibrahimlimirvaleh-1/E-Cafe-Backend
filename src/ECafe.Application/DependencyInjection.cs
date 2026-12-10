@@ -166,6 +166,9 @@ namespace ECafe.Application
             services.AddScoped<IReservationService,ReservationManager>();
             services.AddScoped<IReservationPreselectionService, ReservationPreselectionManager>();
             services.AddScoped<ReservationSelectionAccess>();
+            services.AddScoped<ReservationProductOfferAccess>();
+            services.AddScoped<ReservationProductOfferTerms>();
+            services.AddScoped<IReservationProductOfferService, ReservationProductOfferManager>();
             services.AddScoped<ReservationSelectionManager>();
             services.AddScoped<IReservationSelectionService>(provider => provider.GetRequiredService<ReservationSelectionManager>());
             services.AddScoped<IReservationSelectionWriter>(provider => provider.GetRequiredService<ReservationSelectionManager>());
