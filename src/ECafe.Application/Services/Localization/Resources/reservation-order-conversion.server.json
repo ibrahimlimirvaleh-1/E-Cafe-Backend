@@ -1,0 +1,32 @@
+{
+  "api.error.ConversionRequestInvalid": {
+    "az": "Sifarişə çevrilmə sorğusu düzgün deyil.",
+    "en": "The order conversion request is invalid.",
+    "ru": "Некорректный запрос преобразования в заказ."
+  },
+  "api.error.ConversionUnavailable": {
+    "az": "Bu rezervasiyanın seçimini hazırda sifarişə çevirmək mümkün deyil.",
+    "en": "This reservation selection cannot currently be converted to an order.",
+    "ru": "Сейчас нельзя преобразовать выбор этого бронирования в заказ."
+  },
+  "api.error.ConversionConsentChanged": {
+    "az": "Qəbul edilmiş təklif və ya sessiya dəyişib. Cari təklifi və müştəri razılığını yenidən yoxlayın.",
+    "en": "The accepted offer or session has changed. Recheck the current offer and customer consent.",
+    "ru": "Принятое предложение или сессия изменились. Проверьте текущее предложение и согласие клиента."
+  },
+  "api.error.ConversionRequestConflict": {
+    "az": "Bu sorğu açarı başqa çevrilmə məlumatına aiddir.",
+    "en": "This request key belongs to different conversion details.",
+    "ru": "Этот ключ запроса относится к другим данным преобразования."
+  },
+  "api.error.ConversionRequestNotFound": {
+    "az": "Bu sorğu üçün saxlanmış çevrilmə nəticəsi tapılmadı.",
+    "en": "No saved conversion result was found for this request.",
+    "ru": "Для этого запроса сохранённый результат преобразования не найден."
+  },
+  "api.error.ConversionResultUnavailable": {
+    "az": "Saxlanmış sifariş nəticəsi hazırda əlçatan deyil. Yeni sifariş yaratmadan nəticəni yoxlayın.",
+    "en": "The saved order result is currently unavailable. Check the result without creating another order.",
+    "ru": "Сохранённый результат заказа сейчас недоступен. Проверьте результат, не создавая новый заказ."
+  }
+}

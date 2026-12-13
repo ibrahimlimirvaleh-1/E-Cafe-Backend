@@ -1,0 +1,287 @@
+{
+  "ui.orderConversion.title": {
+    "az": "Qəbul edilmiş seçimdən sifarişə",
+    "en": "Accepted selection to order",
+    "ru": "Из принятого выбора в заказ"
+  },
+  "ui.orderConversion.products": {
+    "az": "Müştərinin qəbul etdiyi məhsullar",
+    "en": "Products accepted by the customer",
+    "ru": "Товары, принятые клиентом"
+  },
+  "ui.orderConversion.readOnly": {
+    "az": "Yalnız baxış",
+    "en": "Read only",
+    "ru": "Только просмотр"
+  },
+  "ui.orderConversion.immutable": {
+    "az": "Məhsul, say, qəbul edilmiş qiymət və qeydlər burada dəyişdirilmir.",
+    "en": "Products, quantities, accepted prices and notes cannot be changed here.",
+    "ru": "Товары, количество, принятые цены и примечания здесь не изменяются."
+  },
+  "ui.orderConversion.acceptedPrice": {
+    "az": "Qəbul edilmiş qiymət",
+    "en": "Accepted price",
+    "ru": "Принятая цена"
+  },
+  "ui.orderConversion.customerNote": {
+    "az": "Müştəri qeydi",
+    "en": "Customer note",
+    "ru": "Примечание клиента"
+  },
+  "ui.orderConversion.acceptedTotal": {
+    "az": "Qəbul edilmiş yekun",
+    "en": "Accepted total",
+    "ru": "Принятая сумма"
+  },
+  "ui.orderConversion.historicalTotal": {
+    "az": "Tarixi qəbul cəmi",
+    "en": "Historical accepted total",
+    "ru": "Историческая принятая сумма"
+  },
+  "ui.orderConversion.historicalHint": {
+    "az": "Bu, qəbul edilmiş tarixi məbləğdir, cari ödəniləcək hesab deyil. Yenidən çevrilmə mümkün deyil.",
+    "en": "This is the historical accepted amount, not the current bill due. Conversion cannot be repeated.",
+    "ru": "Это историческая принятая сумма, а не текущий счёт к оплате. Повторное преобразование недоступно."
+  },
+  "ui.orderConversion.noteHint": {
+    "az": "Qeydlər yalnız oxunur. Xüsusi istəyin yerinə yetirilməsi avtomatik zəmanət deyil.",
+    "en": "Notes are read-only. Special requests are not automatically guaranteed.",
+    "ru": "Примечания доступны только для чтения. Выполнение особых пожеланий не гарантируется автоматически."
+  },
+  "ui.orderConversion.reviewTitle": {
+    "az": "Sifariş yaradılmasını yoxlayın",
+    "en": "Review order creation",
+    "ru": "Проверьте создание заказа"
+  },
+  "ui.orderConversion.reviewHint": {
+    "az": "Sifariş müştərinin qəbul etdiyi eyni məhsul, say, qiymət və qeydlərlə yaradılacaq.",
+    "en": "The order will use the exact products, quantities, prices and notes accepted by the customer.",
+    "ru": "Заказ будет создан с теми же товарами, количеством, ценами и примечаниями, которые принял клиент."
+  },
+  "ui.orderConversion.noAutomaticSend": {
+    "az": "Avtomatik mətbəx göndərişi yoxdur",
+    "en": "No automatic kitchen dispatch",
+    "ru": "Без автоматической отправки на кухню"
+  },
+  "ui.orderConversion.noStockOnCreate": {
+    "az": "Çevrilmə stok ayırmır və hazırlığı başlatmır. Mətbəxə göndəriş ayrıca əməliyyatdır.",
+    "en": "Conversion does not reserve stock or start preparation. Sending to the kitchen is a separate action.",
+    "ru": "Преобразование не резервирует запасы и не запускает приготовление. Отправка на кухню выполняется отдельно."
+  },
+  "ui.orderConversion.back": {
+    "az": "Geri",
+    "en": "Back",
+    "ru": "Назад"
+  },
+  "ui.orderConversion.confirm": {
+    "az": "Sifarişi yarat",
+    "en": "Create order",
+    "ru": "Создать заказ"
+  },
+  "ui.orderConversion.creating": {
+    "az": "Nəticə gözlənilir…",
+    "en": "Waiting for the result…",
+    "ru": "Ожидание результата…"
+  },
+  "ui.orderConversion.convert": {
+    "az": "Sifarişə çevir",
+    "en": "Convert to order",
+    "ru": "Преобразовать в заказ"
+  },
+  "ui.orderConversion.loading": {
+    "az": "Çevrilmə məlumatları yüklənir…",
+    "en": "Loading conversion details…",
+    "ru": "Загрузка данных преобразования…"
+  },
+  "ui.orderConversion.refresh": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить ещё раз"
+  },
+  "ui.orderConversion.loadFailed": {
+    "az": "Çevrilmə məlumatları yüklənmədi.",
+    "en": "Conversion details could not be loaded.",
+    "ru": "Не удалось загрузить данные преобразования."
+  },
+  "ui.orderConversion.denied": {
+    "az": "Bu çevrilmə məlumatlarına girişiniz yoxdur.",
+    "en": "You do not have access to this conversion information.",
+    "ru": "У вас нет доступа к данным этого преобразования."
+  },
+  "ui.orderConversion.invalidResponse": {
+    "az": "Çevrilmə cavabı təsdiqlənmədi. Nəticəni yenidən yoxlayın.",
+    "en": "The conversion response could not be verified. Check the result again.",
+    "ru": "Ответ преобразования не подтверждён. Проверьте результат ещё раз."
+  },
+  "ui.orderConversion.pending": {
+    "az": "Sorğunun nəticəsi gözlənilir. Yeni sifariş yaratmayın.",
+    "en": "Waiting for the request result. Do not create a new order.",
+    "ru": "Ожидание результата запроса. Не создавайте новый заказ."
+  },
+  "ui.orderConversion.unknown": {
+    "az": "Nəticə hələ bilinmir. Eyni əməliyyatın saxlanmış nəticəsini yoxlayın.",
+    "en": "The outcome is still unknown. Check the saved result of the same operation.",
+    "ru": "Результат пока неизвестен. Проверьте сохранённый результат той же операции."
+  },
+  "ui.orderConversion.check": {
+    "az": "Eyni əməliyyatın nəticəsini yoxla",
+    "en": "Check the same operation",
+    "ru": "Проверить ту же операцию"
+  },
+  "ui.orderConversion.retry": {
+    "az": "Eyni cəhdi təkrar et",
+    "en": "Retry the same attempt",
+    "ru": "Повторить ту же попытку"
+  },
+  "ui.orderConversion.saved": {
+    "az": "Sifariş yaradılması təsdiqləndi",
+    "en": "Order creation confirmed",
+    "ru": "Создание заказа подтверждено"
+  },
+  "ui.orderConversion.restored": {
+    "az": "Mövcud nəticə bərpa olundu",
+    "en": "Existing result restored",
+    "ru": "Существующий результат восстановлен"
+  },
+  "ui.orderConversion.order": {
+    "az": "Sifariş #{{id}}",
+    "en": "Order #{{id}}",
+    "ru": "Заказ №{{id}}"
+  },
+  "ui.orderConversion.openOrder": {
+    "az": "Mövcud sifarişə bax",
+    "en": "View existing order",
+    "ru": "Посмотреть существующий заказ"
+  },
+  "ui.orderConversion.notSent": {
+    "az": "Hələ mətbəxə göndərilməyib",
+    "en": "Not sent to the kitchen yet",
+    "ru": "Ещё не отправлен на кухню"
+  },
+  "ui.orderConversion.sent": {
+    "az": "Mətbəxə göndərilib",
+    "en": "Sent to the kitchen",
+    "ru": "Отправлен на кухню"
+  },
+  "ui.orderConversion.noReconversion": {
+    "az": "Bu rezervasiyanın ön seçimi artıq sifarişə çevrilib. Sonrakı ləğv yenidən çevrilməni açmır.",
+    "en": "This reservation selection has already been converted. Later cancellation does not allow another conversion.",
+    "ru": "Выбор этой брони уже преобразован в заказ. Последующая отмена не разрешает повторное преобразование."
+  },
+  "ui.orderConversion.ordinaryOrder": {
+    "az": "Yeni və ya əlavə məhsul üçün adi sifariş axınından istifadə edilir.",
+    "en": "Use the ordinary order flow for new or additional products.",
+    "ru": "Для новых или дополнительных товаров используйте обычный процесс заказа."
+  },
+  "ui.orderConversion.customerOnlyConsent": {
+    "az": "Yeni müştəri razılığı lazımdır. Müştəri yenilənmiş təklifi öz hesabından qəbul etməlidir.",
+    "en": "New customer consent is required. The customer must accept the updated offer from their own account.",
+    "ru": "Требуется новое согласие клиента. Клиент должен принять обновлённое предложение из своего аккаунта."
+  },
+  "ui.orderConversion.assignedOnly": {
+    "az": "Seçimi yalnız bu masanın məsul ofisiantı sifarişə çevirə bilər.",
+    "en": "Only the assigned waiter for this table may convert the selection.",
+    "ru": "Преобразовать выбор может только ответственный официант этого стола."
+  },
+  "ui.orderConversion.empty": {
+    "az": "Qəbul edilmiş məhsul yoxdur. Sifariş yaradılmır və rezervasiya ləğv edilmir.",
+    "en": "There are no accepted products. No order is created and the reservation is not cancelled.",
+    "ru": "Нет принятых товаров. Заказ не создаётся, бронирование не отменяется."
+  },
+  "ui.orderConversion.storageUnavailable": {
+    "az": "Təhlükəsiz nəticə bərpası mümkün deyil. Əməliyyat göndərilmədi.",
+    "en": "Safe result recovery is unavailable. The operation was not sent.",
+    "ru": "Безопасное восстановление результата недоступно. Операция не отправлена."
+  },
+  "ui.orderConversion.busy": {
+    "az": "Bu rezervasiya üçün başqa əməliyyat davam edir. Eyni nəticəni yoxlayın.",
+    "en": "Another operation is in progress for this reservation. Check the same result.",
+    "ru": "Для этой брони выполняется другая операция. Проверьте тот же результат."
+  },
+  "ui.orderConversion.changed": {
+    "az": "Şərtlər dəyişib. Son məlumatlara yenidən baxın; əvvəlki qəbul səssiz yenilənmir.",
+    "en": "Terms have changed. Review the latest information; the earlier acceptance is not silently updated.",
+    "ru": "Условия изменились. Проверьте последние данные; прежнее согласие не обновляется молча."
+  },
+  "ui.orderConversion.deposit": {
+    "az": "Rezervasiya depoziti",
+    "en": "Reservation deposit",
+    "ru": "Депозит бронирования"
+  },
+  "ui.orderConversion.depositHint": {
+    "az": "Depozit mövcud hesablaşma qaydaları ilə ayrıdır. Çevrilmə məhsul ödənişi yaratmır.",
+    "en": "The deposit remains separate under existing settlement rules. Conversion does not create a product payment.",
+    "ru": "Депозит учитывается отдельно по действующим правилам расчёта. Преобразование не создаёт оплату товаров."
+  },
+  "ui.orderConversion.stages": {
+    "az": "Ayrı mərhələlər",
+    "en": "Separate stages",
+    "ru": "Отдельные этапы"
+  },
+  "ui.orderConversion.consentStage": {
+    "az": "Müştərinin B razılığı",
+    "en": "Customer B consent",
+    "ru": "Согласие клиента на этапе B"
+  },
+  "ui.orderConversion.conversionStage": {
+    "az": "Sifarişə çevrilmə",
+    "en": "Order conversion",
+    "ru": "Преобразование в заказ"
+  },
+  "ui.orderConversion.sendStage": {
+    "az": "Mətbəxə göndəriş",
+    "en": "Kitchen dispatch",
+    "ru": "Отправка на кухню"
+  },
+  "ui.orderConversion.stockHint": {
+    "az": "Stok yalnız göndərişdə ayrılır, hazırlama başlayanda sərf edilir.",
+    "en": "Stock is reserved only at dispatch and consumed when preparation starts.",
+    "ru": "Запасы резервируются только при отправке и расходуются при начале приготовления."
+  },
+  "ui.orderConversion.stockBlocked": {
+    "az": "Bütün göndəriş dayandırılıb. Sifariş göndərilməmiş qalır; məhsullar dəyişdirilməyib.",
+    "en": "The entire dispatch stopped. The order remains unsent; products have not been changed.",
+    "ru": "Отправка всего заказа остановлена. Заказ не отправлен, товары не изменены."
+  },
+  "ui.orderConversion.separateSend": {
+    "az": "Mətbəxə göndərişi mövcud sifariş ekranından ayrıca edin.",
+    "en": "Send to the kitchen separately from the existing order screen.",
+    "ru": "Отправка на кухню выполняется отдельно на существующем экране заказа."
+  },
+  "ui.orderConversion.future": {
+    "az": "Tam axının yoxlanması və ön seçimin aktivləşdirilməsi ayrıca mərhələdir.",
+    "en": "Full-flow verification and preselection activation remain a separate stage.",
+    "ru": "Проверка полного процесса и активация предварительного выбора остаются отдельным этапом."
+  },
+  "ui.orderConversion.orderTab": {
+    "az": "Sifariş",
+    "en": "Order",
+    "ru": "Заказ"
+  },
+  "ui.orderConversion.history": {
+    "az": "Əməliyyat tarixçəsi",
+    "en": "Operation history",
+    "ru": "История операции"
+  },
+  "ui.orderConversion.unavailable": {
+    "az": "Çevrilmə hazırda mümkün deyil. Gəliş, əyləşmə və uyğun açıq sessiya server tərəfindən təsdiqlənməlidir.",
+    "en": "Conversion is currently unavailable. Arrival, seating and a matching open session must be verified by the server.",
+    "ru": "Преобразование сейчас недоступно. Сервер должен подтвердить прибытие, посадку и соответствующую открытую сессию."
+  },
+  "ui.orderConversion.currentProducts": {
+    "az": "Sifarişin cari məhsulları",
+    "en": "Current order products",
+    "ru": "Текущие товары заказа"
+  },
+  "ui.orderConversion.currentSubtotal": {
+    "az": "Bu sifarişin cari məhsul cəmi",
+    "en": "Current product subtotal for this order",
+    "ru": "Текущая сумма товаров этого заказа"
+  },
+  "ui.orderConversion.subtotalHint": {
+    "az": "Bu məbləğ bütün masanın hesabı və ya ödəniş təsdiqi deyil. Tarixi qəbul cəmi ayrıca saxlanır.",
+    "en": "This amount is not the entire table bill or payment confirmation. The historical accepted total is kept separately.",
+    "ru": "Эта сумма не является общим счётом стола или подтверждением оплаты. Историческая принятая сумма хранится отдельно."
+  }
+}

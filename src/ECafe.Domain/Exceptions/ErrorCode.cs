@@ -275,5 +275,11 @@ public enum ErrorCode
     ProductOfferRequestConflict = 5151,
     ProductOfferRequestNotFound = 5152,
     ProductOfferEmpty = 5153,
-    ProductOfferAlreadyConsented = 5154
+    ProductOfferAlreadyConsented = 5154,
+    ConversionRequestInvalid = 5155,
+    ConversionUnavailable = 5156,
+    ConversionConsentChanged = 5157,
+    ConversionRequestConflict = 5158,
+    ConversionRequestNotFound = 5159,
+    ConversionResultUnavailable = 5160
 }

@@ -44,6 +44,7 @@ public partial class ECafeDbContext : DbContext
     public DbSet<ReservationProductOffer> ReservationProductOffers { get; set; } = null!;
     public DbSet<ReservationProductOfferLine> ReservationProductOfferLines { get; set; } = null!;
     public DbSet<ReservationProductConsent> ReservationProductConsents { get; set; } = null!;
+    public DbSet<ReservationOrderConversion> ReservationOrderConversions { get; set; } = null!;
     public DbSet<ReservationArrivalAdjustment> ReservationArrivalAdjustments { get; set; } = null!;
     public virtual DbSet<ReservationPaymentProof> ReservationPaymentProofs { get; set; } = null!;
     public virtual DbSet<ReservationRefund> ReservationRefunds { get; set; } = null!;
@@ -137,10 +138,11 @@ public partial class ECafeDbContext : DbContext
         return base.SaveChanges(true);
     }
 
-    /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsinin dəyişməzliyini qoruyur.</summary>
+    /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsini və C-nin ömürlük conversion əlaqəsini qoruyur.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         EnsureImmutableProductOfferHistory();
+        EnsureImmutableOrderConversionHistory();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
@@ -150,10 +152,11 @@ public partial class ECafeDbContext : DbContext
         return base.SaveChangesAsync(true, cancellationToken);
     }
 
-    /// <summary>Async bool overload-u yalnız B tarixçəsi qorumasını əlavə edir; mövcud audit semantikası və cancellation saxlanılır.</summary>
+    /// <summary>Async bool overload-u B tarixçəsini və C conversion əlaqəsini qoruyur; mövcud audit semantikası və cancellation saxlanılır.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         EnsureImmutableProductOfferHistory();
+        EnsureImmutableOrderConversionHistory();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
@@ -162,6 +165,7 @@ public partial class ECafeDbContext : DbContext
     {
         EnsureImmutableTranslationHistory();
         EnsureImmutableProductOfferHistory();
+        EnsureImmutableOrderConversionHistory();
         var now = DateTime.UtcNow;
 
         foreach (var entry in ChangeTracker.Entries())
