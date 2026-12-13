@@ -8,9 +8,9 @@ The complete preselection workflow does not exist yet. Readiness is deliberately
 
 Missing dependencies are represented by stable blocker codes:
 
-- `arrivalConsentAndOrderConversion`: the stable compound blocker remains until conversion to an ordinary Order (C) and full end-to-end verification (D) are complete. Stage B now implements arrival-gated current-price/availability offers and explicit customer consent; this does not unlock activation.
+- `arrivalConsentAndOrderConversion`: the stable compound blocker remains until full end-to-end verification (D) is complete. Stage B implements arrival-gated current-price/availability offers and explicit customer consent; [Stage C](reservation-order-conversion.md) adds one-time conversion to an ordinary order and keeps kitchen send separate. Neither implementation alone unlocks activation.
 
-Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The [arrival offer API](reservation-product-offer.md) adds B offers/consent for existing stored choices after factual arrival. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Storage support is advertised separately on authenticated selection responses. Order conversion remains unavailable; #84 is not the entire preordering system.
+Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The [arrival offer API](reservation-product-offer.md) adds B offers/consent for existing stored choices after factual arrival, and C can convert an eligible accepted selection once. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Full initial creation-to-settlement verification remains D; #84 is not the entire preordering system.
 
 ## API V1
 

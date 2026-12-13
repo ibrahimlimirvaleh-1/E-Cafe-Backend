@@ -144,6 +144,8 @@ public sealed partial class OrderStockPostgresTests
         await using var f = await SelectionDatabaseAsync();
         await using var db = f.Context();
         var generator = db.GetService<IMigrationsSqlGenerator>();
+        foreach (var command in generator.Generate(new ECafe.Infrastructure.Migrations.ReservationOrderConversions().DownOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
         // B, A snapshot-una istinad edir; test bazasinda evvel sonrakı miqrasiyani geri qaytarir.
         foreach (var command in generator.Generate(new ECafe.Infrastructure.Migrations.ReservationProductOffers().DownOperations, db.Model))
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
