@@ -6,6 +6,16 @@ namespace ECafe.Tests;
 public sealed class KitchenQueueLocalizationTests
 {
     [Theory]
+    [InlineData("az", "Hazırlanacaq məhsul qalmayıb.")]
+    [InlineData("en", "Nothing left to prepare.")]
+    [InlineData("ru", "Нет товаров для приготовления.")]
+    public void EmptyRemainingProductsHaveClearQueueFeedback(string language, string expected)
+    {
+        var messages = new TranslationBootstrap().Snapshot.ForLanguage(language).Messages;
+        Assert.Equal(expected, messages["ui.kitchenQueue.noRemainingProducts"]);
+    }
+
+    [Theory]
     [InlineData("az", "Qəbuldan keçən vaxt", "Hazırlanma müddəti", "Hazır gözləyir")]
     [InlineData("en", "Time since acceptance", "Preparation time", "Waiting to be served")]
     [InlineData("ru", "Время после принятия", "Время приготовления", "Ожидает подачи")]
