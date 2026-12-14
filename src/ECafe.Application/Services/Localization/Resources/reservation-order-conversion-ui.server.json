@@ -250,9 +250,9 @@
     "ru": "Отправка на кухню выполняется отдельно на существующем экране заказа."
   },
   "ui.orderConversion.future": {
-    "az": "Tam axının yoxlanması və ön seçimin aktivləşdirilməsi ayrıca mərhələdir.",
-    "en": "Full-flow verification and preselection activation remain a separate stage.",
-    "ru": "Проверка полного процесса и активация предварительного выбора остаются отдельным этапом."
+    "az": "Sifarişə çevirmə və mətbəxə göndəriş ayrı əməliyyatlardır; cari sessiya və icazə qaydaları tətbiq olunur.",
+    "en": "Conversion and kitchen dispatch are separate operations, subject to current session and permission checks.",
+    "ru": "Преобразование и отправка на кухню выполняются отдельно с проверкой текущей сессии и прав."
   },
   "ui.orderConversion.orderTab": {
     "az": "Sifariş",

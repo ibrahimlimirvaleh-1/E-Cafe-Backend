@@ -221,14 +221,14 @@ public sealed partial class OrderStockPostgresTests
     }
 
     /// <summary>Real repository ve transaction ile musteri sessiyasini yalniz test cihazina baglayir.</summary>
-    private static ReservationSelectionManager SelectionService(ECafeDbContext db)
+    private static ReservationSelectionManager SelectionService(ECafeDbContext db, IHttpContextAccessor? requestAccessor = null)
     {
         var http = new DefaultHttpContext { User = new(new ClaimsIdentity([new(AuthenticationClaimTypes.UserId, "1001"),
             new(ClaimTypes.Role, "5"), new(AuthenticationClaimTypes.SessionVersion, "1"),
             new(AuthenticationClaimTypes.SessionId, "selection-device")], "test")) };
         var restaurants = new RestaurantRepository(db);
         var access = new ReservationSelectionAccess(new UserRepository(db), new UserRefreshTokenRepository(db),
-            new BaseRepository<RolePermission>(db), restaurants, Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), TimeProvider.System);
+            new BaseRepository<RolePermission>(db), restaurants, requestAccessor ?? Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), TimeProvider.System);
         return new(new ReservationRepository(db), restaurants, new TableRepository(db), new BaseRepository<ReservationSelectionRevision>(db),
             new BaseRepository<Item>(db), access, new Transactions(db), TimeProvider.System);
     }

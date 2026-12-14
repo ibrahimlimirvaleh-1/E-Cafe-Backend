@@ -80,9 +80,9 @@
     "ru": "Проверка наличия не резервирует запасы и не запускает приготовление."
   },
   "ui.arrivalOffer.future": {
-    "az": "Həqiqi sifarişə çevrilmə ayrıca mərhələdir. Bu ekran sifariş, stok sərfi və məhsul ödənişi yaratmır.",
-    "en": "Conversion to an actual order is a separate stage. This screen does not create an order, consume stock or charge for products.",
-    "ru": "Создание настоящего заказа — отдельный этап. Этот экран не создаёт заказ, не расходует запасы и не списывает оплату за товары."
+    "az": "Razılıq avtomatik sifariş yaratmır. Məsul ofisiant sifarişə çevirməni ayrıca təsdiqləyir.",
+    "en": "Consent does not create an order automatically. The assigned waiter confirms conversion separately.",
+    "ru": "Согласие не создаёт заказ автоматически. Ответственный официант подтверждает преобразование отдельно."
   },
   "ui.arrivalOffer.deposit": {
     "az": "Rezervasiya depoziti",

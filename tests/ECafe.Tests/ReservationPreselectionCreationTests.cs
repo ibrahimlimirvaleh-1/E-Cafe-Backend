@@ -8,22 +8,20 @@ namespace ECafe.Tests;
 
 public sealed partial class ReservationArrivalCutoffServiceTests
 {
-    [Theory]
-    [InlineData(false, ErrorCode.PreselectionDisabled)]
-    [InlineData(true, ErrorCode.PreselectionFlowNotReady)]
-    public async Task PreselectionCreateUsesCurrentScalarAfterLockAndDoesNotCreateAReservation(bool liveEnabled, ErrorCode expected)
+    [Fact]
+    public async Task PreselectionCreateUsesDisabledCurrentScalarAfterLockAndDoesNotCreateAReservation()
     {
         var f = new Fixture();
-        f.Restaurant.ReservationPreselectionEnabled = !liveEnabled;
+        f.Restaurant.ReservationPreselectionEnabled = true;
         var locked = false;
         f.Restaurants.Setup(repo => repo.AcquireScheduleLockAsync(2, It.IsAny<CancellationToken>()))
             .Callback(() => locked = true).Returns(Task.CompletedTask);
         f.Restaurants.Setup(repo => repo.GetReservationPreselectionEnabledAsync(2, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { Assert.True(locked); return liveEnabled; });
+            .ReturnsAsync(() => { Assert.True(locked); return false; });
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.CreateReservationAsync(2,
             new CreateReservationRequest { TableId = 3, PeopleCount = 2, ReservedAt = new(f.Cutoff),
                 PreselectionItems = [new(10, 1)] }));
-        Assert.Equal(expected, error.Code);
+        Assert.Equal(ErrorCode.PreselectionDisabled, error.Code);
         Assert.Null(f.Created);
         f.Reservations.Verify(repo => repo.SaveChangesAsync(), Times.Never);
     }

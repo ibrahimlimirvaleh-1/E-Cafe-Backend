@@ -278,11 +278,12 @@ public sealed partial class OrderStockPostgresTests
     }
 
     /// <summary>Real repository ve row/advisory locks, yalniz saxta musteri principal/session ile isleyir.</summary>
-    private static ReservationProductOfferManager ProductOfferService(ECafeDbContext db, IApplicationDbTransactionFactory? transactions = null)
+    private static ReservationProductOfferManager ProductOfferService(ECafeDbContext db, IApplicationDbTransactionFactory? transactions = null,
+        IHttpContextAccessor? requestAccessor = null, TimeProvider? clock = null)
     {
         var http = new DefaultHttpContext { User = new(new ClaimsIdentity([new(AuthenticationClaimTypes.UserId, "1001"),
             new(ClaimTypes.Role, "5"), new(AuthenticationClaimTypes.SessionVersion, "1"), new(AuthenticationClaimTypes.SessionId, "selection-device")], "test")) };
-        var accessor = Mock.Of<IHttpContextAccessor>(value => value.HttpContext == http);
+        var accessor = requestAccessor ?? Mock.Of<IHttpContextAccessor>(value => value.HttpContext == http);
         var restaurants = new RestaurantRepository(db);
         var sessions = new UserRefreshTokenRepository(db);
         var users = new UserRepository(db);
@@ -292,7 +293,7 @@ public sealed partial class OrderStockPostgresTests
         var menu = new ItemRepository(db);
         return new(new ReservationRepository(db), restaurants, new TableRepository(db), menu, new BaseRepository<ReservationSelectionRevision>(db),
             new BaseRepository<ReservationProductOffer>(db), new BaseRepository<ReservationProductConsent>(db), selectionAccess, access,
-            new ReservationProductOfferTerms(menu), transactions ?? new Transactions(db), TimeProvider.System);
+            new ReservationProductOfferTerms(menu), transactions ?? new Transactions(db), clock ?? TimeProvider.System);
     }
 
     /// <summary>Her testin ilkin current quote-sini yaradir; canli rezervasiya yoxdur.</summary>

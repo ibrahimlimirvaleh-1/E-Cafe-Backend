@@ -4,13 +4,10 @@ namespace ECafe.Domain.Policies;
 
 public static class ReservationPreselectionPolicy
 {
-    // Saxlanma ayrica movcuddur; gelis raziligi ve Order kecidi yoxlanmadan rollout acilmir.
-    public static bool Ready => false;
-    public static bool ExistingSelectionSupported => false;
-    public static IReadOnlyList<string> Blockers { get; } = Array.AsReadOnly(new[]
-    {
-        "arrivalConsentAndOrderConversion"
-    });
+    // Tam A/B/C/D axini buraxilisa daxildir; restoran ayari yene ilkin false qalir.
+    public static bool Ready => true;
+    public static bool ExistingSelectionSupported => true;
+    public static IReadOnlyList<string> Blockers { get; } = Array.Empty<string>();
 
     /// <summary>Istifadecinin flag-i deyil, canli ayar ve hazir axin yeni secime icaze verir.</summary>
     public static void EnsureCanCreateSelection(bool enabled)

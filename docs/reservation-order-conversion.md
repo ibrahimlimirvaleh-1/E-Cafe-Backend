@@ -4,7 +4,7 @@
 
 C materializes the owning customer's exact accepted B terms into one ordinary Waiter-source Created order, on the seated reservation's matching open table session, by its actual assigned waiter. It does not send, reserve/consume stock, notify the kitchen, prepare products, charge/refund money or alter deposits. Creation and the existing kitchen-send operation remain separate.
 
-This is not D activation. New preselection creation and #84 Ready/canEnable/canCreateSelection remain closed. There is no production seed or bypass flag. The legacy B `canConvertToOrder:false` field is not C authority; new C context supplies `canConvert`. D must test the full flow from initial reservation+selection through arrival, seating, quote, consent, conversion, kitchen/stock and settlement in a separate test environment before activation. Do not ask the user to open a saved-selection record they do not have.
+C alone is not activation. The separate [D release](reservation-preselection-completion.md) completes initial selection integration and local full-flow verification; the restaurant setting continues to default off. There is no production seed or bypass flag. B `canConvertToOrder:false` is not C authority; C context supplies `canConvert`. All conversion, historical replay and separate kitchen-send boundaries below remain unchanged.
 
 ## V1 Routes
 

@@ -4,7 +4,7 @@
 
 Stage B reads the latest immutable A selection only after factual `ArrivedAt` was recorded through the existing reservation workflow. It persists a separate current-price/availability offer and the customer's explicit consent. It does not edit A, create an Order/kitchen task, reserve/consume stock, charge/refund products, or change reservation deposits, cancellation, no-show and settlement rules.
 
-Stage C (idempotent conversion into an ordinary Order) and D (full end-to-end verification before activation) remain separate. `ready`, `canEnable`, `canCreateSelection` and legacy `existingSelectionSupported` remain false. B works with existing canonical selections; it does not reopen the gated initial product-selection rollout or introduce a bypass flag.
+Stage C (one-time conversion into an ordinary Order) remains a separate waiter action. Stage D completes initial selection integration and local full-flow verification; the restaurant setting still defaults off and only its actual manager may enable it. B itself does not toggle that setting or introduce a bypass. See [D evidence and rollout](reservation-preselection-completion.md).
 
 ## API
 
