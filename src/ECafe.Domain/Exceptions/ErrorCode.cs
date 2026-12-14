@@ -281,5 +281,6 @@ public enum ErrorCode
     ConversionConsentChanged = 5157,
     ConversionRequestConflict = 5158,
     ConversionRequestNotFound = 5159,
-    ConversionResultUnavailable = 5160
+    ConversionResultUnavailable = 5160,
+    CatalogDepositAmountInvalid = 5161
 }

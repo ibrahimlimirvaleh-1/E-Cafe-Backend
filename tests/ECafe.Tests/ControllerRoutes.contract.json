@@ -349,6 +349,12 @@
   },
   {
     "Controller": "PublicRestaurantController",
+    "Action": "GetGroups",
+    "HttpMethod": "GET",
+    "Template": "api/v1/public/restaurants/groups"
+  },
+  {
+    "Controller": "PublicRestaurantController",
     "Action": "GetRestaurant",
     "HttpMethod": "GET",
     "Template": "api/v1/public/restaurants/{restaurantId}"

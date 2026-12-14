@@ -36,7 +36,7 @@ using File = ECafe.Domain.Entities.File;
 
 namespace ECafe.Application.Services.Restaurant.Concrete
 {
-    public class RestaurantManager : BaseManager, IRestaurantService
+    public partial class RestaurantManager : BaseManager, IRestaurantService
     {
         private readonly IRestaurantRepository _restaurantRepository;
         private readonly IRestaurantDepositService _restaurantDepositService;
@@ -53,6 +53,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
         private readonly IApplicationDbTransactionFactory _transactionFactory;
         private readonly ILogger<RestaurantManager> _logger;
         private readonly IRestaurantScheduleService _scheduleService;
+        private readonly TimeProvider _clock;
 
         public RestaurantManager(
             IHttpContextAccessor httpContextAccessor,
@@ -71,7 +72,8 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             IUserRepository userRepository,
             IPasswordSetupService passwordSetupService,
             IApplicationDbTransactionFactory transactionFactory,
-            IRestaurantScheduleService scheduleService)
+            IRestaurantScheduleService scheduleService,
+            TimeProvider? clock = null)
             : base(httpContextAccessor, mapper, configuration)
         {
             _restaurantRepository = restaurantRepository;
@@ -88,6 +90,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             _passwordSetupService = passwordSetupService;
             _transactionFactory = transactionFactory;
             _scheduleService = scheduleService;
+            _clock = clock ?? TimeProvider.System;
         }
 
         public async Task<PaginatedList<GetAllRestaurantsResponse>> GetAllRestaurantsAsync(
@@ -174,46 +177,6 @@ namespace ECafe.Application.Services.Restaurant.Concrete
                 PopulateCategoryItemFileUrlsAsync(response, restaurant));
 
             return response;
-        }
-
-        public async Task<PaginatedList<PublicRestaurantListItemDto>> GetPublicRestaurantsAsync(
-            PaginationFilter filter,
-            string? search,
-            DateOnly? reservationDate)
-        {
-            filter = PaginationFilterNormalizer.Normalize(filter);
-
-            var restaurantsQuery = _restaurantRepository.GetActiveRestaurants();
-
-            search = NormalizeFilter(search);
-            if (search is not null)
-            {
-                restaurantsQuery = RestaurantSearchQuery.Search(restaurantsQuery, search, GetContentLanguageId(), true);
-            }
-
-            var totalCount = await restaurantsQuery.CountAsync();
-            var restaurants = await restaurantsQuery
-                .OrderBy(r => r.Name)
-                .Skip((filter.PageNumber - 1) * filter.PageSize)
-                .Take(filter.PageSize)
-                .ToListAsync();
-
-            var responseTasks = restaurants.Select(MapToPublicListItemAsync);
-            var response = (await Task.WhenAll(responseTasks)).ToList();
-
-            if (reservationDate.HasValue)
-            {
-                var amounts = await _restaurantDepositService.GetAmountsForDateAsync(
-                    restaurants.Select(restaurant => restaurant.Id).ToArray(), reservationDate.Value);
-                foreach (var item in response)
-                    item.DepositAmount = amounts.GetValueOrDefault(item.Id);
-            }
-
-            return new PaginatedList<PublicRestaurantListItemDto>(
-                response,
-                totalCount,
-                filter.PageNumber,
-                filter.PageSize);
         }
 
         public async Task<PublicRestaurantProfileDto> GetPublicRestaurantProfileAsync(int restaurantId)
@@ -634,10 +597,11 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             return restaurant;
         }
 
-        private async Task<PublicRestaurantListItemDto> MapToPublicListItemAsync(Domain.Entities.Restaurant restaurant)
+        /// <summary>Kataloq kartını eyni sorğunun vaxt görüntüsü ilə qurur; fayl URL-lərini yalnız səhifədəki restoranlar üçün yaradır.</summary>
+        private async Task<PublicRestaurantListItemDto> MapToPublicListItemAsync(Domain.Entities.Restaurant restaurant, DateTimeOffset now)
         {
             var response = Mapper.Map<PublicRestaurantListItemDto>(restaurant);
-            var openState = BuildOpenState(restaurant);
+            var openState = BuildOpenState(restaurant, now);
             response.IsOpen = openState.IsOpen;
             response.OpenStatus = openState.OpenStatus;
             response.TodayWorkingHours = openState.TodayWorkingHours;
@@ -840,10 +804,12 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             response.TodayWorkingHours = openState.TodayWorkingHours;
         }
 
-        /// <summary>Faktiki açıq/bağlı vəziyyəti son rezervasiya gəlişindən ayırır və göstərilən iş gününün limitini cavaba əlavə edir.</summary>
-        private static RestaurantOpenStateDto BuildOpenState(Domain.Entities.Restaurant restaurant)
+        /// <summary>Faktiki açıq/bağlı vəziyyəti son rezervasiya gəlişindən ayırır; kataloqda verilən eyni vaxt görüntüsünü və göstərilən iş gününün limitini saxlayır.</summary>
+        private static RestaurantOpenStateDto BuildOpenState(Domain.Entities.Restaurant restaurant, DateTimeOffset? now = null)
         {
-            var localNow = GetRestaurantLocalNow(restaurant.TimeZone);
+            var localNow = now.HasValue
+                ? RestaurantTimeZoneConverter.ToRestaurantLocalTime(now.Value, restaurant.TimeZone)
+                : GetRestaurantLocalNow(restaurant.TimeZone);
             var today = localNow.DayOfWeek;
             var workingHours = restaurant.WorkingHours ?? [];
             var todayHours = workingHours.FirstOrDefault(hour => hour.DayOfWeek == today);

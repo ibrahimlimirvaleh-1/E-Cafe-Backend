@@ -42,6 +42,7 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
         [ErrorCode.ScheduleBookingPaused] = "Restoran bu vaxt üçün iş saatını dəyişməyi planlaşdırır. Razılaşma tamamlananadək bu vaxtda yeni rezervasiya qəbul edilmir.",
         [ErrorCode.ValidationFailed] = "Validation failed.",
         [ErrorCode.BadRequest] = "Bad request.",
+        [ErrorCode.CatalogDepositAmountInvalid] = "Enter a valid non-negative maximum deposit amount.",
         [ErrorCode.Forbidden] = "Access denied.",
         [ErrorCode.NotFound] = "Resource not found.",
         [ErrorCode.InternalServerError] = "Internal server error.",

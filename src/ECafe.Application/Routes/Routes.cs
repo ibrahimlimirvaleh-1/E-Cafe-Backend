@@ -264,6 +264,7 @@ public static class Routes
     public static class PublicRestaurant
     {
         public const string GetRestaurants = Base + "/public/restaurants";
+        public const string GetGroups = GetRestaurants + "/groups";
         public const string GetRestaurant = Base + "/public/restaurants/{restaurantId}";
         public const string GetMenu = Base + "/public/restaurants/{restaurantId}/menu";
         public const string GetStaff = Base + "/public/restaurants/{restaurantId}/staff";

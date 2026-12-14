@@ -1,0 +1,7 @@
+{
+  "api.error.CatalogDepositAmountInvalid": {
+    "az": "Maksimum depozit üçün sıfır və ya müsbət məbləğ daxil edin.",
+    "en": "Enter a valid non-negative maximum deposit amount.",
+    "ru": "Введите корректную неотрицательную максимальную сумму депозита."
+  }
+}
