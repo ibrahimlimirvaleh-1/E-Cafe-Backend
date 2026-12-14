@@ -134,7 +134,7 @@ public sealed class ReservationProductOfferTests
         Assert.True(read.ConsentCurrent);
         Assert.Equal(receipt.Consent.Id, read.Consent!.Id);
         Assert.False(read.CanConvertToOrder);
-        Assert.False(ReservationPreselectionPolicy.Ready);
+        Assert.True(ReservationPreselectionPolicy.Ready);
         Assert.Equal(2, await f.Db.ReservationSelectionRevisions.CountAsync());
         Assert.Empty(await f.Db.Orders.ToListAsync());
         Assert.Empty(await f.Db.Payments.ToListAsync());

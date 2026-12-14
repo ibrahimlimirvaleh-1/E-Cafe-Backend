@@ -39,8 +39,13 @@ public sealed class ReservationSelectionAccess(IUserRepository users, IUserRefre
                 throw new ForbiddenException(ErrorCode.AccessDenied);
             query = query.Where(user => user.UserRestaurants.Any(row => row.RestaurantId == restaurantId && row.IsActive && row.RoleId == selectedRole));
         }
-        else if (role != (int)RoleCode.Customer)
-            throw new ForbiddenException(ErrorCode.AccessDenied);
+        else
+        {
+            var selectedRole = http.HttpContext!.Request.Headers[RequestHeaderNames.ActiveRoleId].ToString();
+            if (role != (int)RoleCode.Customer || !string.IsNullOrEmpty(selectedRole) &&
+                selectedRole != ((int)RoleCode.Customer).ToString(CultureInfo.InvariantCulture))
+                throw new ForbiddenException(ErrorCode.AccessDenied);
+        }
         if (!await query.AnyAsync(token) || !await sessions.HasActiveUserSessionAsync(actor, device, clock.GetUtcNow().UtcDateTime))
             throw new ForbiddenException(ErrorCode.AccessDenied);
         return actor;

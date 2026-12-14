@@ -146,6 +146,12 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
             IsolationLevel.ReadCommitted,
             cancellationToken);
 
+        await _selectionWriter.LockCreationAsync(request, cancellationToken);
+        // Adi və məhsullu yaradılış eyni hesab → restoran sırasını saxlayır; mövcud hesab yoxlaması dəyişmir.
+        await _reservationRepository.AcquireCustomerReservationLockAsync(
+            restaurantId,
+            userId,
+            cancellationToken);
         await _restaurantRepository.AcquireScheduleLockAsync(restaurantId, cancellationToken);
         var restaurant = await GetReservableRestaurantAsync(restaurantId);
         if (request.PreselectionItems is { Count: > 0 })
@@ -159,11 +165,6 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         var (dayStartUtc, dayEndUtc) = RestaurantTimeZoneConverter.GetUtcDayRange(
             request.ReservedAt,
             restaurant.TimeZone);
-
-        await _reservationRepository.AcquireCustomerReservationLockAsync(
-            restaurantId,
-            userId,
-            cancellationToken);
 
         replay = await _selectionWriter.FindCreationAsync(restaurantId, request, cancellationToken);
         if (replay is not null)

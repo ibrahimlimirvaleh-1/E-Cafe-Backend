@@ -40,7 +40,7 @@ public sealed class ReservationOrderConversionTests
         Assert.Empty(await f.Db.Payments.ToListAsync());
         Assert.Equal(2, await f.Db.ReservationSelectionRevisions.CountAsync());
         Assert.Equal(1, await f.Db.ReservationProductConsents.CountAsync());
-        Assert.False(ReservationPreselectionPolicy.Ready);
+        Assert.True(ReservationPreselectionPolicy.Ready);
         Assert.True(receipt.Context.CanSendToKitchen);
         Assert.False(receipt.Context.CanConvert);
     }

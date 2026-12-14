@@ -1,0 +1,192 @@
+{
+  "ui.reservationCreate.chooseProducts": {
+    "az": "Məhsul seç",
+    "en": "Choose products",
+    "ru": "Выбрать товары"
+  },
+  "ui.reservationCreate.title": {
+    "az": "Rezervasiya üçün məhsul seç",
+    "en": "Choose reservation products",
+    "ru": "Выберите товары для бронирования"
+  },
+  "ui.reservationCreate.optional": {
+    "az": "İstəyə bağlı ön seçim",
+    "en": "Optional preselection",
+    "ru": "Необязательный предварительный выбор"
+  },
+  "ui.reservationCreate.add": {
+    "az": "Əlavə et",
+    "en": "Add",
+    "ru": "Добавить"
+  },
+  "ui.reservationCreate.remove": {
+    "az": "Sil",
+    "en": "Remove",
+    "ru": "Удалить"
+  },
+  "ui.reservationCreate.note": {
+    "az": "Bu məhsul üçün qeyd",
+    "en": "Note for this product",
+    "ru": "Примечание к товару"
+  },
+  "ui.reservationCreate.noNote": {
+    "az": "Qeyd yoxdur",
+    "en": "No note",
+    "ru": "Без примечания"
+  },
+  "ui.reservationCreate.initialPrice": {
+    "az": "İlkin qiymət",
+    "en": "Initial price",
+    "ru": "Первоначальная цена"
+  },
+  "ui.reservationCreate.invalidBooking": {
+    "az": "Rezervasiya məlumatlarını yenidən seçin.",
+    "en": "Select the reservation details again.",
+    "ru": "Выберите параметры бронирования заново."
+  },
+  "ui.reservationCreate.disabled": {
+    "az": "Yeni məhsul seçimi hazırda bağlıdır. Menyuya baxa və adi rezervasiya edə bilərsiniz.",
+    "en": "New product selections are currently disabled. You can browse the menu and make a regular reservation.",
+    "ru": "Новый выбор товаров сейчас отключён. Можно просмотреть меню и оформить обычное бронирование."
+  },
+  "ui.reservationCreate.loadFailed": {
+    "az": "Məlumat yüklənmədi. Yenidən yoxlayın.",
+    "en": "The information could not be loaded. Try again.",
+    "ru": "Не удалось загрузить данные. Повторите проверку."
+  },
+  "ui.reservationCreate.refresh": {
+    "az": "Yenilə",
+    "en": "Refresh",
+    "ru": "Обновить"
+  },
+  "ui.reservationCreate.storageUnavailable": {
+    "az": "Qaralamanı təhlükəsiz saxlamaq mümkün olmadı. Brauzerin yaddaş icazəsini yoxlayın.",
+    "en": "The draft could not be stored safely. Check browser storage permissions.",
+    "ru": "Не удалось безопасно сохранить черновик. Проверьте разрешения хранилища браузера."
+  },
+  "ui.reservationCreate.failed": {
+    "az": "Əməliyyat tamamlanmadı. Məlumatları yenidən yoxlayın.",
+    "en": "The operation did not complete. Check the details again.",
+    "ru": "Операция не завершена. Проверьте данные ещё раз."
+  },
+  "ui.reservationCreate.termsChanged": {
+    "az": "Masa və ya depozit şərtləri dəyişib. Yeni şərtləri yenidən nəzərdən keçirin.",
+    "en": "Table or deposit terms have changed. Review the updated terms.",
+    "ru": "Условия стола или депозита изменились. Проверьте новые условия."
+  },
+  "ui.reservationCreate.saving": {
+    "az": "Saxlanma nəticəsi yoxlanılır…",
+    "en": "Checking the saved result…",
+    "ru": "Проверяется результат сохранения…"
+  },
+  "ui.reservationCreate.unknown": {
+    "az": "Nəticə hələ məlum deyil. Yeni rezervasiya yaratmadan əvvəl eyni əməliyyatı yoxlayın.",
+    "en": "The result is not yet known. Check this operation before creating another reservation.",
+    "ru": "Результат пока неизвестен. Проверьте эту операцию перед созданием другого бронирования."
+  },
+  "ui.reservationCreate.check": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.reservationCreate.retry": {
+    "az": "Eyni sorğunu təkrar et",
+    "en": "Retry the same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.reservationCreate.review": {
+    "az": "Seçimi nəzərdən keçir",
+    "en": "Review selection",
+    "ru": "Проверить выбор"
+  },
+  "ui.reservationCreate.priceHint": {
+    "az": "İlkin qiymət məlumat üçündür. Gəlişdə cari qiymət və mövcudluq ayrıca razılaşdırılacaq.",
+    "en": "Initial prices are informational. Current prices and availability require separate agreement on arrival.",
+    "ru": "Первоначальные цены указаны для сведения. Текущие цены и наличие отдельно согласуются по прибытии."
+  },
+  "ui.reservationCreate.limitedUntil": {
+    "az": "Qonaqların masanı {{time}} vaxtınadək təhvil verməli olduğunu qəbul edirəm.",
+    "en": "I accept that the guests must vacate the table by {{time}}.",
+    "ru": "Я согласен, что гости должны освободить стол до {{time}}."
+  },
+  "ui.reservationCreate.back": {
+    "az": "Seçimə qayıt",
+    "en": "Back to selection",
+    "ru": "Вернуться к выбору"
+  },
+  "ui.reservationCreate.save": {
+    "az": "Rezervasiya və seçimi saxla",
+    "en": "Save reservation and selection",
+    "ru": "Сохранить бронирование и выбор"
+  },
+  "ui.reservationCreate.summary": {
+    "az": "Seçimin xülasəsi",
+    "en": "Selection summary",
+    "ru": "Сводка выбора"
+  },
+  "ui.reservationCreate.total": {
+    "az": "Məhsulların ilkin cəmi",
+    "en": "Initial product total",
+    "ru": "Первоначальная сумма товаров"
+  },
+  "ui.reservationCreate.deposit": {
+    "az": "Rezervasiya depoziti",
+    "en": "Reservation deposit",
+    "ru": "Депозит бронирования"
+  },
+  "ui.reservationCreate.depositHint": {
+    "az": "Depozit məhsul məbləğindən ayrıdır və mövcud rezervasiya qaydaları ilə hesablaşır.",
+    "en": "The deposit is separate from product prices and follows the existing reservation settlement rules.",
+    "ru": "Депозит отделён от стоимости товаров и учитывается по действующим правилам бронирования."
+  },
+  "ui.reservationCreate.noOrder": {
+    "az": "Ön seçim sifariş deyil; stok ayırmır, hazırlıq və məhsul ödənişi başlatmır.",
+    "en": "Preselection is not an order; it does not reserve stock, start preparation or charge for products.",
+    "ru": "Предварительный выбор не является заказом: он не резервирует остатки, не запускает приготовление или оплату товаров."
+  },
+  "ui.reservationCreate.unsaved": {
+    "az": "Qaralamadır. Rezervasiya və seçim serverdə təsdiqlənənədək saxlanmış sayılmır.",
+    "en": "Draft only. It is not saved until the server confirms both reservation and selection.",
+    "ru": "Это черновик. Он не сохранён, пока сервер не подтвердит бронирование и выбор."
+  },
+  "ui.reservationCreate.loading": {
+    "az": "Menyu yüklənir…",
+    "en": "Loading menu…",
+    "ru": "Меню загружается…"
+  },
+  "ui.reservationCreate.unavailable": {
+    "az": "Artıq satışda deyil",
+    "en": "No longer on sale",
+    "ru": "Больше не продаётся"
+  },
+  "ui.reservationCreate.busy": {
+    "az": "Bu rezervasiya üzrə başqa əməliyyat yoxlanılır.",
+    "en": "Another operation for this reservation is being checked.",
+    "ru": "Проверяется другая операция этого бронирования."
+  },
+  "ui.reservationCreate.denied": {
+    "az": "Bu rezervasiya üçün giriş hüququ yoxdur.",
+    "en": "You do not have access to this reservation.",
+    "ru": "Нет доступа к этому бронированию."
+  },
+  "ui.reservationCreate.invalidResponse": {
+    "az": "Saxlanmış nəticəni doğrulamaq mümkün olmadı. Eyni əməliyyatı yoxlayın.",
+    "en": "The saved result could not be verified. Check the same operation.",
+    "ru": "Не удалось проверить сохранённый результат. Проверьте ту же операцию."
+  },
+  "ui.reservationCreate.keyConflict": {
+    "az": "Sorğu açarı başqa məzmunla əlaqəlidir. Qaralama saxlanmış kimi göstərilmir. Rezervasiyalarınızı yoxlayın.",
+    "en": "This request key belongs to different content. The draft is not shown as saved. Check your reservations.",
+    "ru": "Этот ключ запроса связан с другим содержимым. Черновик не показан как сохранённый. Проверьте свои бронирования."
+  },
+  "ui.reservationCreate.reviewRequired": {
+    "az": "Məlumatları və seçimi yenidən nəzərdən keçirin.",
+    "en": "Review the details and selection again.",
+    "ru": "Проверьте данные и выбор заново."
+  },
+  "ui.reservationCreate.withoutProducts": {
+    "az": "Məhsulsuz rezervasiyaya qayıt",
+    "en": "Return to reservation without products",
+    "ru": "Вернуться к бронированию без товаров"
+  }
+}

@@ -26,22 +26,23 @@ namespace ECafe.Tests;
 public sealed class ReservationPreselectionTests
 {
     [Fact]
-    public async Task DefaultOffAndReadinessCannotBeActivatedByAClientFlag()
+    public async Task ReadyFlowStillDefaultsOffAndOnlyManagerCanEnableIt()
     {
         await using var f = new ReservationPreselectionFixture();
         var value = await f.Service.GetAsync(1, default);
         Assert.False(value.Enabled);
         Assert.Equal(1, value.Version);
-        Assert.False(value.Ready);
-        Assert.False(value.CanEnable);
+        Assert.True(value.Ready);
+        Assert.True(value.CanEnable);
         Assert.False(value.CanCreateSelection);
-        Assert.False(value.ExistingSelectionSupported);
-        Assert.Equal(nameof(ErrorCode.PreselectionFlowNotReady), value.UnavailableReasonCode);
-        Assert.Equal("arrivalConsentAndOrderConversion", Assert.Single(value.Blockers));
-        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.SetAsync(1, new(true, 1), default));
-        Assert.Equal(ErrorCode.PreselectionFlowNotReady, error.Code);
-        Assert.False((await f.Db.Restaurants.SingleAsync()).ReservationPreselectionEnabled);
-        Assert.Empty(f.Audit.Invocations);
+        Assert.True(value.ExistingSelectionSupported);
+        Assert.Equal(nameof(ErrorCode.PreselectionDisabled), value.UnavailableReasonCode);
+        Assert.Empty(value.Blockers);
+        var enabled = await f.Service.SetAsync(1, new(true, 1), default);
+        Assert.True(enabled.CanCreateSelection);
+        Assert.Equal(2, enabled.Version);
+        Assert.True((await f.Db.Restaurants.SingleAsync()).ReservationPreselectionEnabled);
+        Assert.Single(f.Audit.Invocations);
     }
 
     [Fact]
@@ -140,15 +141,15 @@ public sealed class ReservationPreselectionTests
     }
 
     [Fact]
-    public async Task EvenPersistedTrueCannotAdvertiseSelectionUntilTheWholeFlowExists()
+    public async Task EnabledReadyRestaurantAdvertisesSelectionButForeignScopeIsStillRejected()
     {
         await using var f = new ReservationPreselectionFixture();
         (await f.Db.Restaurants.SingleAsync()).ReservationPreselectionEnabled = true;
         await f.Db.SaveChangesAsync();
         var value = await f.Service.GetPublicAsync(1, default);
-        Assert.False(value.Enabled);
-        Assert.False(value.CanCreateSelection);
-        Assert.False(value.ExistingSelectionSupported);
+        Assert.True(value.Enabled);
+        Assert.True(value.CanCreateSelection);
+        Assert.True(value.ExistingSelectionSupported);
         await Assert.ThrowsAsync<NotFoundException>(() => f.Service.GetPublicAsync(2, default));
         await Assert.ThrowsAsync<ForbiddenException>(() => f.Service.GetAsync(2, default));
     }

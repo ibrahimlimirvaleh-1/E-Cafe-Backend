@@ -19,6 +19,13 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
     IBaseRepository<Domain.Entities.Item> menu, ReservationSelectionAccess access, IApplicationDbTransactionFactory transactions, TimeProvider clock)
     : IReservationSelectionService, IReservationSelectionWriter
 {
+    /// <summary>Mehsullu yaradilisda hesab kilidini restoran kilidinden evvel alir; legv edilmis sessiya ile yaziya icaze vermir.</summary>
+    public async Task LockCreationAsync(CreateReservationRequest request, CancellationToken token)
+    {
+        if (request.PreselectionItems is { Count: > 0 } || request.PreselectionRequestId.HasValue)
+            await access.LockCustomerAsync(token);
+    }
+
     public async Task<ReservationSelectionResponse> GetAsync(int reservationId, int? restaurantId, CancellationToken token)
     {
         var reservation = await LoadAsync(reservationId, restaurantId, token);
@@ -108,7 +115,12 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         var match = await reservations.Query(row => row.RestaurantId == restaurantId && row.CustomerUserId == actor &&
             row.PreselectionRequestId == request.PreselectionRequestId)
             .Select(row => new { row.Id, row.PreselectionRequestHash }).SingleOrDefaultAsync(token);
-        if (match is null) return null;
+        if (match is null)
+        {
+            if (request.PreselectionItems is not { Count: > 0 })
+                throw new BadRequestException(ErrorCode.PreselectionRequestInvalid);
+            return null;
+        }
         if (match.PreselectionRequestHash != hash)
             throw new BusinessRuleException(ErrorCode.PreselectionRequestConflict);
         var reservation = await reservations.GetByIdForCustomerAsync(match.Id, actor, token)
@@ -161,7 +173,7 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         => revisions.Query(row => row.ReservationId == reservationId).OrderByDescending(row => row.Revision)
             .Include(row => row.Lines).FirstOrDefaultAsync(token);
 
-    /// <summary>Menyu silinmesi tarixceni deyismir; excluded setirler hesablanan cemden ayrilir, aktivlesme capability-si verilmir.</summary>
+    /// <summary>Menyu silinməsi tarixçəni dəyişmir; excluded sətirlər cəmdən ayrılır, edit capability-si yalnız canlı own-customer və enabled ayarda verilir.</summary>
     private async Task<ReservationSelectionResponse> MapAsync(Domain.Entities.Reservation reservation, ReservationSelectionRevision? revision,
         bool restaurantView, CancellationToken token)
     {
@@ -176,7 +188,8 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         var mode = restaurantView || !editable ? "readOnly" : enabled && ReservationPreselectionPolicy.Ready ? "edit" : "reduceOnly";
         return new(reservation.Id, reservation.RestaurantId, revision?.Revision ?? 0, ReservationSelectionRequestPolicy.IsActive(reservation),
             mode, mode == "readOnly" ? nameof(ErrorCode.PreselectionReadOnly) : mode == "reduceOnly" ?
-                nameof(ErrorCode.PreselectionDisabled) : null, true, false, false, ReservationSelectionRequestPolicy.MaxNoteLength,
+                nameof(ErrorCode.PreselectionDisabled) : null, true, editable && !restaurantView && enabled && ReservationPreselectionPolicy.Ready,
+            false, ReservationSelectionRequestPolicy.MaxNoteLength,
             lines, lines.Sum(line => line.LineAmount ?? 0), revision?.ChangedAt);
     }
 

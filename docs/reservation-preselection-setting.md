@@ -4,13 +4,13 @@
 
 The per-restaurant setting defaults to false with version 1. Only the selected restaurant's actual manager with a live account, device session, manager assignment, EditRestaurantInfo permission, and active contract may read or change it. A global owner/admin role is not a manager grant; an account with another global role can use its genuine selected manager profile.
 
-The complete preselection workflow does not exist yet. Readiness is deliberately false in the server policy, not an environment/configuration flag. Even a previously persisted true setting cannot advertise product-selection capability or accept products in a new reservation.
+Stage D completes the initial reservation/selection integration and verifies the full local creation-to-settlement flow. Readiness is a server-owned release policy, not an environment/configuration bypass. The per-restaurant setting still defaults to false; the actual selected manager must explicitly enable it. See [D implementation and evidence](reservation-preselection-completion.md).
 
 Missing dependencies are represented by stable blocker codes:
 
-- `arrivalConsentAndOrderConversion`: the stable compound blocker remains until full end-to-end verification (D) is complete. Stage B implements arrival-gated current-price/availability offers and explicit customer consent; [Stage C](reservation-order-conversion.md) adds one-time conversion to an ordinary order and keeps kitchen send separate. Neither implementation alone unlocks activation.
+- No blockers remain in the completed D release. Older clients must continue to treat any unknown blocker as unavailable, not as permission to enable.
 
-Existing reservation Orders are not fabricated into preselection records. A separate [storage API](reservation-selection-storage.md) supports canonical snapshots, immutable revision history and reductions/removals of existing choices. The [arrival offer API](reservation-product-offer.md) adds B offers/consent for existing stored choices after factual arrival, and C can convert an eligible accepted selection once. The legacy public `existingSelectionSupported` rollout flag remains false and must not activate a new product-selection step. Full initial creation-to-settlement verification remains D; #84 is not the entire preordering system.
+Existing reservation Orders are not fabricated into preselection records. The [storage API](reservation-selection-storage.md) supports canonical snapshots, immutable history, enabled editing and off-mode reductions/removals. The [arrival offer API](reservation-product-offer.md) supplies B offers/consent after factual arrival, and C converts an eligible accepted selection once. D makes `existingSelectionSupported` true, but new creation still requires effective `canCreateSelection`; #84 is not a substitute for the whole workflow.
 
 ## API V1
 
@@ -24,7 +24,7 @@ Manager response: `restaurantId`, `enabled` (stored setting), `version`, `ready`
 
 Public response: `restaurantId`, `enabled` (effective setting AND readiness), `ready`, `canCreateSelection`, `existingSelectionSupported`, `unavailableReasonCode`.
 
-At this release `ready`, `canEnable`, `canCreateSelection`, and `existingSelectionSupported` are always false. The UI must not infer readiness from `enabled` alone, a prototype fixture, a cached response, or a client field.
+In D, `ready`, `canEnable`, and `existingSelectionSupported` are true. `canCreateSelection` additionally requires the live restaurant setting. The UI must not infer permission from stored `enabled` alone, a prototype fixture, cached response, or a client field. Existing disabled restaurants remain disabled; there is no data migration or auto-enable.
 
 `CreateReservationRequest` now explicitly recognizes optional `preselectionItems: [{itemId, quantity}]`. Null/empty preserves the ordinary reservation flow. Nonempty items are rejected after the shared restaurant schedule lock using a fresh scalar read, not a tracked earlier Restaurant. Unknown fields such as `items`, `cart`, `preorder`, or client capability overrides are rejected by strict JSON binding instead of being silently ignored. Both the controller and service preserve/enforce the canonical field.
 

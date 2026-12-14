@@ -130,9 +130,9 @@
     "ru": "Предварительный выбор не создаёт заказ, не резервирует и не расходует запасы."
   },
   "ui.reservationSelection.future": {
-    "az": "Həqiqi sifarişə çevrilmə və tam axının aktivləşdirilməsi ayrıca mərhələlərdir.",
-    "en": "Conversion to an actual order and activation of the complete flow are separate stages.",
-    "ru": "Создание настоящего заказа и активация полного процесса — отдельные этапы."
+    "az": "Gəlişdə cari təklifə müştəri razılığı və məsul ofisiantın ayrıca sifarişə çevirməsi tələb olunur.",
+    "en": "On arrival, the customer must accept the current offer before the assigned waiter separately converts it to an order.",
+    "ru": "По прибытии клиент должен принять текущее предложение, после чего ответственный официант отдельно преобразует его в заказ."
   },
   "ui.reservationSelection.reduceOnly": {
     "az": "Yalnız azaltma və silmə",

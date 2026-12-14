@@ -252,9 +252,10 @@ public sealed partial class OrderStockPostgresTests
     }
 
     /// <summary>Canli olmayan PG contexte C real transaction ve B service asilligi ile baglanir.</summary>
-    private static ReservationOrderConversionManager ConversionService(ECafeDbContext db, IAuditLogService? audit = null)
+    private static ReservationOrderConversionManager ConversionService(ECafeDbContext db, IAuditLogService? audit = null,
+        IHttpContextAccessor? requestAccessor = null)
     {
-        var accessor = ConversionAccessor();
+        var accessor = requestAccessor ?? ConversionAccessor();
         var permissions = new BaseRepository<RolePermission>(db);
         var sessions = new UserRefreshTokenRepository(db);
         var restaurants = new RestaurantRepository(db);

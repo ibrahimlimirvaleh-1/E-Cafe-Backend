@@ -81,9 +81,11 @@ public sealed partial class ReservationProductOfferManager
         if (!latest.Lines.Any(row => row.Included)) throw new BusinessRuleException(ErrorCode.ProductOfferEmpty);
         if (await consents.Query(row => row.OfferId == latest.Id).AnyAsync(token))
             throw new BusinessRuleException(ErrorCode.ProductOfferAlreadyConsented);
+        // Receipt ve fresh PG context eyni immutable vaxti qaytarmalidir; PG yalniz mikrosaniye saxlayir.
+        var acceptedAt = clock.GetUtcNow().UtcDateTime;
         var consent = new ReservationProductConsent { ReservationId = reservationId, OfferId = latest.Id,
             RequestId = request.RequestId, RequestHash = hash, ActorUserId = reservation.CustomerUserId,
-            AcceptedAt = clock.GetUtcNow().UtcDateTime };
+            AcceptedAt = new DateTime(acceptedAt.Ticks - acceptedAt.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc) };
         await consents.Add(consent);
         try { await consents.SaveChangesAsync(); }
         catch (DbUpdateException exception) when (exception.InnerException is System.Data.Common.DbException { SqlState: "23505" })

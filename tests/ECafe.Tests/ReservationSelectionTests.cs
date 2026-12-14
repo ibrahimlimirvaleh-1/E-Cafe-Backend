@@ -17,6 +17,17 @@ namespace ECafe.Tests;
 public sealed class ReservationSelectionTests
 {
     [Fact]
+    public async Task UnknownCreationKeyWithoutProductsCannotBecomeAnUnrecoverableOrdinaryBooking()
+    {
+        await using var f = new ReservationSelectionFixture();
+        var error = await Assert.ThrowsAsync<BadRequestException>(() => f.Service.FindCreationAsync(1,
+            new CreateReservationRequest { TableId = 1, PeopleCount = 2, ReservedAt = DateTimeOffset.UtcNow.AddHours(1),
+                PreselectionRequestId = Guid.NewGuid(), PreselectionItems = [] }, default));
+        Assert.Equal(ErrorCode.PreselectionRequestInvalid, error.Code);
+        Assert.Single(await f.Db.Reservations.ToListAsync());
+    }
+
+    [Fact]
     public async Task SavedSelectionRoundTripsSnapshotAndNoteWithoutUsingTheCurrentPrice()
     {
         await using var f = new ReservationSelectionFixture();
@@ -281,28 +292,30 @@ public sealed class ReservationSelectionTests
     }
 
     [Fact]
-    public void ActivationGateStillRejectsNewSelectionsAndRestaurantControllerHasNoMutations()
+    public void ReadyFlowStillRequiresTheRestaurantSettingAndRestaurantControllerHasNoMutations()
     {
-        Assert.False(ReservationPreselectionPolicy.Ready);
-        Assert.False(ReservationPreselectionPolicy.ExistingSelectionSupported);
-        Assert.Throws<BusinessRuleException>(() => ReservationPreselectionPolicy.EnsureCanCreateSelection(true));
+        Assert.True(ReservationPreselectionPolicy.Ready);
+        Assert.True(ReservationPreselectionPolicy.ExistingSelectionSupported);
+        ReservationPreselectionPolicy.EnsureCanCreateSelection(true);
+        Assert.Equal(ErrorCode.PreselectionDisabled, Assert.Throws<BusinessRuleException>(() => ReservationPreselectionPolicy.EnsureCanCreateSelection(false)).Code);
         Assert.Empty(typeof(RestaurantSelectionController).GetMethods().SelectMany(method => method.GetCustomAttributes(typeof(HttpPutAttribute), true)));
         Assert.Equal("5", Assert.Single(typeof(ReservationSelectionController).GetCustomAttributes(typeof(AuthorizeAttribute), true).Cast<AuthorizeAttribute>()).Roles);
     }
 
     [Fact]
-    public async Task EvenStoredEnabledDoesNotBypassReadinessAndAContractEndingOnlyStopsWrites()
+    public async Task EnabledReadyFlowAllowsEditsButAContractEndingOnlyStopsWrites()
     {
         await using var f = new ReservationSelectionFixture();
         (await f.Db.Restaurants.SingleAsync()).ReservationPreselectionEnabled = true;
         await f.Db.SaveChangesAsync();
-        Assert.Equal("reduceOnly", (await f.Service.GetAsync(100, null, default)).Mode);
-        await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.SaveAsync(100, Request(1, 4), default));
+        Assert.Equal("edit", (await f.Service.GetAsync(100, null, default)).Mode);
+        Assert.True((await f.Service.GetAsync(100, null, default)).CanCreateSelection);
+        Assert.Equal(2, (await f.Service.SaveAsync(100, Request(1, 4), default)).AppliedRevision);
         (await f.Db.RestaurantContracts.SingleAsync()).EndDate = DateTime.UtcNow.AddDays(-1);
         await f.Db.SaveChangesAsync();
         Assert.Equal("readOnly", (await f.Service.GetAsync(100, null, default)).Mode);
-        Assert.Single((await f.Service.HistoryAsync(100, null, 1, 20, default)).Items);
-        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.SaveAsync(100, Request(1, 2), default));
+        Assert.Equal(2, (await f.Service.HistoryAsync(100, null, 1, 20, default)).TotalCount);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => f.Service.SaveAsync(100, Request(2, 2), default));
         Assert.Equal(ErrorCode.PreselectionReadOnly, error.Code);
     }
 
