@@ -45,16 +45,18 @@ public sealed class RestaurantDepositService : BaseManager, IRestaurantDepositSe
             .FirstOrDefaultAsync(cancellationToken) ?? 0m;
     }
 
+    /// <summary>Bir tarix üçün restoranların depozitlərini toplu oxuyur; çağıranın ləğv siqnalını DB-yə ötürür, qaydasız ID-ni nəticəyə əlavə etmir.</summary>
     public async Task<IReadOnlyDictionary<int, decimal>> GetAmountsForDateAsync(
         IReadOnlyCollection<int> restaurantIds,
-        DateOnly reservationDate)
+        DateOnly reservationDate,
+        CancellationToken cancellationToken = default)
     {
         if (restaurantIds.Count == 0)
             return new Dictionary<int, decimal>();
 
         var ids = restaurantIds.ToArray();
         return await _rules.Query(rule => ids.Contains(rule.RestaurantId) && rule.ReservationDate == reservationDate)
-            .ToDictionaryAsync(rule => rule.RestaurantId, rule => rule.Amount);
+            .ToDictionaryAsync(rule => rule.RestaurantId, rule => rule.Amount, cancellationToken);
     }
 
     public Task SetRuleAsync(int restaurantId, DateOnly reservationDate, decimal amount)

@@ -12,8 +12,12 @@ namespace ECafe.Api.Controllers
     public class PublicRestaurantController : BaseController
     {
         [HttpGet(ApiRoutes.PublicRestaurant.GetRestaurants)]
-        public async Task<IActionResult> GetRestaurants([FromQuery] GetPublicRestaurantsQuery query)
-            => Ok(await Mediator.Send(query));
+        public async Task<IActionResult> GetRestaurants([FromQuery] GetPublicRestaurantsQuery query, CancellationToken cancellationToken = default)
+            => Ok(await Mediator.Send(query, cancellationToken));
+
+        [HttpGet(ApiRoutes.PublicRestaurant.GetGroups)]
+        public async Task<IActionResult> GetGroups(CancellationToken cancellationToken)
+            => Ok(await Mediator.Send(new GetPublicRestaurantGroupsQuery(), cancellationToken));
 
         [HttpGet(ApiRoutes.PublicRestaurant.GetRestaurant)]
         public async Task<IActionResult> GetRestaurant(int restaurantId)

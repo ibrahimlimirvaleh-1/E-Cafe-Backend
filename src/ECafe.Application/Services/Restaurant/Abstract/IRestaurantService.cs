@@ -28,7 +28,11 @@ namespace ECafe.Application.Services.Restaurant.Abstract
         Task<PaginatedList<PublicRestaurantListItemDto>> GetPublicRestaurantsAsync(
             PaginationFilter filter,
             string? search,
-            DateOnly? reservationDate);
+            DateOnly? reservationDate,
+            PublicRestaurantCatalogFilter? catalogFilter = null,
+            CancellationToken cancellationToken = default);
+
+        Task<List<PublicRestaurantGroupDto>> GetPublicRestaurantGroupsAsync(CancellationToken cancellationToken = default);
 
         Task<PublicRestaurantProfileDto> GetPublicRestaurantProfileAsync(int restaurantId);
 

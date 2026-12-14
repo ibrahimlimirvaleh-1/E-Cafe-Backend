@@ -1,0 +1,187 @@
+{
+  "ui.catalogFilters.filters": {
+    "az": "Filtrlər",
+    "en": "Filters",
+    "ru": "Фильтры"
+  },
+  "ui.catalogFilters.search": {
+    "az": "Restoran axtar",
+    "en": "Search restaurants",
+    "ru": "Поиск ресторанов"
+  },
+  "ui.catalogFilters.searchHint": {
+    "az": "Restoran, filial və ya məkan",
+    "en": "Restaurant, branch or location",
+    "ru": "Ресторан, филиал или место"
+  },
+  "ui.catalogFilters.searchAction": {
+    "az": "Axtar",
+    "en": "Search",
+    "ru": "Найти"
+  },
+  "ui.catalogFilters.apply": {
+    "az": "Filtrləri tətbiq et",
+    "en": "Apply filters",
+    "ru": "Применить фильтры"
+  },
+  "ui.catalogFilters.clear": {
+    "az": "Hamısını təmizlə",
+    "en": "Clear all",
+    "ru": "Очистить всё"
+  },
+  "ui.catalogFilters.remove": {
+    "az": "{{label}} filtrini sil",
+    "en": "Remove {{label}} filter",
+    "ru": "Удалить фильтр {{label}}"
+  },
+  "ui.catalogFilters.openNow": {
+    "az": "Hazırda açıqdır",
+    "en": "Open now",
+    "ru": "Открыто сейчас"
+  },
+  "ui.catalogFilters.openHint": {
+    "az": "İş saatlarına əsasən; boş masa və rezervasiya zəmanəti deyil.",
+    "en": "Based on working hours; not a table or reservation guarantee.",
+    "ru": "По графику работы; не гарантирует свободный стол или бронирование."
+  },
+  "ui.catalogFilters.date": {
+    "az": "Rezervasiya tarixi",
+    "en": "Reservation date",
+    "ru": "Дата бронирования"
+  },
+  "ui.catalogFilters.localToday": {
+    "az": "Bu gün · restoranın yerli tarixi",
+    "en": "Today · restaurant local date",
+    "ru": "Сегодня · местная дата ресторана"
+  },
+  "ui.catalogFilters.dateHint": {
+    "az": "Tarix seçilməzsə, hər restoranın yerli bu gününə görə hesablanır.",
+    "en": "Without a date, each restaurant uses its local today.",
+    "ru": "Если дата не выбрана, используется местная текущая дата каждого ресторана."
+  },
+  "ui.catalogFilters.deposit": {
+    "az": "Rezervasiya depoziti",
+    "en": "Reservation deposit",
+    "ru": "Депозит бронирования"
+  },
+  "ui.catalogFilters.all": {
+    "az": "Hamısı",
+    "en": "All",
+    "ru": "Все"
+  },
+  "ui.catalogFilters.free": {
+    "az": "Depozitsiz",
+    "en": "No deposit",
+    "ru": "Без депозита"
+  },
+  "ui.catalogFilters.maximum": {
+    "az": "Maksimum depozit",
+    "en": "Maximum deposit",
+    "ru": "Максимальный депозит"
+  },
+  "ui.catalogFilters.maximumLabel": {
+    "az": "Maksimum məbləğ (AZN)",
+    "en": "Maximum amount (AZN)",
+    "ru": "Максимальная сумма (AZN)"
+  },
+  "ui.catalogFilters.maximumHint": {
+    "az": "Boş saxlasanız, məbləğ məhdudlaşdırılmır. Depozit yemək qiyməti deyil.",
+    "en": "Leave blank for no limit. The deposit is not the food price.",
+    "ru": "Пустое поле — без ограничения. Депозит не является ценой еды."
+  },
+  "ui.catalogFilters.invalidMaximum": {
+    "az": "Sıfır və ya müsbət onluq məbləğ daxil edin.",
+    "en": "Enter zero or a positive decimal amount.",
+    "ru": "Введите ноль или положительную десятичную сумму."
+  },
+  "ui.catalogFilters.invalidDate": {
+    "az": "Düzgün rezervasiya tarixi seçin.",
+    "en": "Choose a valid reservation date.",
+    "ru": "Выберите корректную дату бронирования."
+  },
+  "ui.catalogFilters.group": {
+    "az": "Restoran qrupu / brend",
+    "en": "Restaurant group / brand",
+    "ru": "Группа ресторанов / бренд"
+  },
+  "ui.catalogFilters.groupsLoading": {
+    "az": "Restoran qrupları yüklənir…",
+    "en": "Loading restaurant groups…",
+    "ru": "Загрузка групп ресторанов…"
+  },
+  "ui.catalogFilters.groupsEmpty": {
+    "az": "Restoran qrupu yoxdur.",
+    "en": "No restaurant groups available.",
+    "ru": "Групп ресторанов нет."
+  },
+  "ui.catalogFilters.groupsFailed": {
+    "az": "Restoran qruplarını yükləmək mümkün olmadı.",
+    "en": "Could not load restaurant groups.",
+    "ru": "Не удалось загрузить группы ресторанов."
+  },
+  "ui.catalogFilters.groupUnavailable": {
+    "az": "Seçilmiş qrup əlçatan deyil",
+    "en": "Selected group unavailable",
+    "ru": "Выбранная группа недоступна"
+  },
+  "ui.catalogFilters.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Retry",
+    "ru": "Повторить"
+  },
+  "ui.catalogFilters.resultsFailed": {
+    "az": "Restoranları yükləmək mümkün olmadı. Seçimləriniz saxlanılıb.",
+    "en": "Could not load restaurants. Your filters are preserved.",
+    "ru": "Не удалось загрузить рестораны. Ваши фильтры сохранены."
+  },
+  "ui.catalogFilters.empty": {
+    "az": "Uyğun restoran tapılmadı",
+    "en": "No matching restaurants",
+    "ru": "Подходящие рестораны не найдены"
+  },
+  "ui.catalogFilters.emptyHint": {
+    "az": "Filtrləri dəyişin və ya təmizləyin.",
+    "en": "Change or clear your filters.",
+    "ru": "Измените или очистите фильтры."
+  },
+  "ui.catalogFilters.loading": {
+    "az": "Restoranlar yüklənir…",
+    "en": "Loading restaurants…",
+    "ru": "Загрузка ресторанов…"
+  },
+  "ui.catalogFilters.open": {
+    "az": "İş saatındadır",
+    "en": "Within working hours",
+    "ru": "В рабочее время"
+  },
+  "ui.catalogFilters.closed": {
+    "az": "İş saatı xaricindədir",
+    "en": "Outside working hours",
+    "ru": "Вне рабочего времени"
+  },
+  "ui.catalogFilters.hoursUnknown": {
+    "az": "İş saatı göstərilməyib",
+    "en": "Working hours unavailable",
+    "ru": "График не указан"
+  },
+  "ui.catalogFilters.depositDate": {
+    "az": "{{date}} üçün depozit",
+    "en": "Deposit for {{date}}",
+    "ru": "Депозит на {{date}}"
+  },
+  "ui.catalogFilters.view": {
+    "az": "Restorana bax",
+    "en": "View restaurant",
+    "ru": "Открыть ресторан"
+  },
+  "ui.catalogFilters.active": {
+    "az": "Tətbiq olunmuş filtrlər",
+    "en": "Applied filters",
+    "ru": "Применённые фильтры"
+  },
+  "ui.catalogFilters.maxChip": {
+    "az": "Depozit ≤ {{amount}} AZN",
+    "en": "Deposit ≤ {{amount}} AZN",
+    "ru": "Депозит ≤ {{amount}} AZN"
+  }
+}
