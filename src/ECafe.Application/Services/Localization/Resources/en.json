@@ -660,6 +660,7 @@
   "ui.kitchenQueue.start": "Start preparing",
   "ui.kitchenQueue.ready": "Mark ready",
   "ui.kitchenQueue.retry": "Retry",
+  "ui.kitchenQueue.noRemainingProducts": "Nothing left to prepare.",
   "ui.orders.loadFailed": "Could not load data.",
   "ui.orders.forbidden": "You do not have permission to view this information.",
   "ui.orders.notFound": "{{resource}} was not found or is no longer available.",

@@ -660,6 +660,7 @@
   "ui.kitchenQueue.start": "Начать приготовление",
   "ui.kitchenQueue.ready": "Отметить готовым",
   "ui.kitchenQueue.retry": "Повторить",
+  "ui.kitchenQueue.noRemainingProducts": "Нет товаров для приготовления.",
   "ui.orders.loadFailed": "Не удалось загрузить данные.",
   "ui.orders.forbidden": "У вас нет доступа к этим данным.",
   "ui.orders.notFound": "{{resource}} не найден или больше недоступен.",

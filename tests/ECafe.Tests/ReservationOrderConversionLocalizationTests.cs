@@ -7,6 +7,16 @@ namespace ECafe.Tests;
 public sealed class ReservationOrderConversionLocalizationTests
 {
     [Theory]
+    [InlineData("az", "Müştərinin təsdiqi")]
+    [InlineData("en", "Customer confirmation")]
+    [InlineData("ru", "Подтверждение клиента")]
+    public void CustomerConfirmationLabelDoesNotExposeInternalStageNames(string language, string expected)
+    {
+        var messages = new TranslationBootstrap().Snapshot.ForLanguage(language).Messages;
+        Assert.Equal(expected, messages["ui.orderConversion.consentStage"]);
+    }
+
+    [Theory]
     [InlineData("az")]
     [InlineData("en")]
     [InlineData("ru")]

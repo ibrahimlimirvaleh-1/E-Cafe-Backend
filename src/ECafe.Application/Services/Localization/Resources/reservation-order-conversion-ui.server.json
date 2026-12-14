@@ -220,9 +220,9 @@
     "ru": "Отдельные этапы"
   },
   "ui.orderConversion.consentStage": {
-    "az": "Müştərinin B razılığı",
-    "en": "Customer B consent",
-    "ru": "Согласие клиента на этапе B"
+    "az": "Müştərinin təsdiqi",
+    "en": "Customer confirmation",
+    "ru": "Подтверждение клиента"
   },
   "ui.orderConversion.conversionStage": {
     "az": "Sifarişə çevrilmə",

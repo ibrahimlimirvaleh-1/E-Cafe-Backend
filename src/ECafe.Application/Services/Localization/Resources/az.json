@@ -660,6 +660,7 @@
   "ui.kitchenQueue.start": "Hazırlamağa başla",
   "ui.kitchenQueue.ready": "Hazırdır",
   "ui.kitchenQueue.retry": "Təkrar",
+  "ui.kitchenQueue.noRemainingProducts": "Hazırlanacaq məhsul qalmayıb.",
   "ui.orders.loadFailed": "Məlumat yüklənmədi.",
   "ui.orders.forbidden": "Bu məlumatlara baxmaq icazəniz yoxdur.",
   "ui.orders.notFound": "{{resource}} tapılmadı və ya artıq əlçatan deyil.",
