@@ -1,0 +1,192 @@
+{
+  "ui.customerPreselection.reservationTitle": {
+    "az": "Rezervasiya #{{id}}",
+    "en": "Reservation #{{id}}",
+    "ru": "Бронирование №{{id}}"
+  },
+  "ui.customerPreselection.reservationDetails": {
+    "az": "Rezervasiya detalları və əməliyyatlar",
+    "en": "Reservation details and actions",
+    "ru": "Детали бронирования и действия"
+  },
+  "ui.customerPreselection.initialTotal": {
+    "az": "İlkin təxmini məbləğ",
+    "en": "Initial estimated amount",
+    "ru": "Первоначальная ориентировочная сумма"
+  },
+  "ui.customerPreselection.initialPriceHint": {
+    "az": "İlkin qiymət məlumat üçündür. Gəlişdə cari qiymət və mövcudluq ayrıca razılaşdırılır.",
+    "en": "Initial prices are estimates. Current prices and availability are agreed on arrival.",
+    "ru": "Первоначальные цены ориентировочные. Актуальные цены и наличие согласуются по прибытии."
+  },
+  "ui.customerPreselection.notOrder": {
+    "az": "Bu seçim hələ sifariş deyil. Təsdiqlənsə belə, ofisiant onu ayrıca sifarişə çevirməlidir.",
+    "en": "This selection is not an order yet. Even after confirmation, a waiter must convert it separately.",
+    "ru": "Этот выбор пока не является заказом. Даже после подтверждения официант должен отдельно создать заказ."
+  },
+  "ui.customerPreselection.perItem": {
+    "az": "bir ədəd üçün",
+    "en": "per item",
+    "ru": "за единицу"
+  },
+  "ui.customerPreselection.priceDelta": {
+    "az": "Dəyişiklik: {{amount}}",
+    "en": "Change: {{amount}}",
+    "ru": "Изменение: {{amount}}"
+  },
+  "ui.customerPreselection.removeTitle": {
+    "az": "“{{name}}” cari təklifdən çıxarılsın?",
+    "en": "Remove “{{name}}” from this offer?",
+    "ru": "Исключить «{{name}}» из текущего предложения?"
+  },
+  "ui.customerPreselection.removeHint": {
+    "az": "Yeni yekun göstəriləcək və təsdiq yenidən tələb olunacaq. Bu axında məhsulu geri əlavə etmək olmur.",
+    "en": "A new total will be shown and confirmation will be required again. This flow does not allow adding it back.",
+    "ru": "Будет показан новый итог, который нужно подтвердить заново. В этом процессе вернуть товар нельзя."
+  },
+  "ui.customerPreselection.removeConfirm": {
+    "az": "Çıxarılmanı təsdiqlə",
+    "en": "Confirm removal",
+    "ru": "Подтвердить исключение"
+  },
+  "ui.customerPreselection.keepProduct": {
+    "az": "Məhsulu saxla",
+    "en": "Keep product",
+    "ru": "Оставить товар"
+  },
+  "ui.customerPreselection.removedNotice": {
+    "az": "Məhsul cari təklifdən çıxarıldı. Yenilənmiş yekunu yoxlayın. Rezervasiyanız qüvvədədir.",
+    "en": "Product removed from this offer. Review the updated total. Your reservation remains in place.",
+    "ru": "Товар исключён из текущего предложения. Проверьте новый итог. Бронирование сохранено."
+  },
+  "ui.customerPreselection.status.beforeArrival": {
+    "az": "Gəlişiniz gözlənilir",
+    "en": "Awaiting your arrival",
+    "ru": "Ожидается ваше прибытие"
+  },
+  "ui.customerPreselection.status.saving": {
+    "az": "Nəticə yoxlanılır",
+    "en": "Checking result",
+    "ru": "Проверка результата"
+  },
+  "ui.customerPreselection.status.unknown": {
+    "az": "Nəticə hələ məlum deyil",
+    "en": "Result not yet known",
+    "ru": "Результат пока неизвестен"
+  },
+  "ui.customerPreselection.status.failed": {
+    "az": "Yenidən yoxlama tələb olunur",
+    "en": "Review required",
+    "ru": "Нужна повторная проверка"
+  },
+  "ui.customerPreselection.status.inactive": {
+    "az": "Yalnız baxış",
+    "en": "Read only",
+    "ru": "Только просмотр"
+  },
+  "ui.customerPreselection.status.empty": {
+    "az": "Təsdiqlənəcək məhsul yoxdur",
+    "en": "No products to confirm",
+    "ru": "Нет товаров для подтверждения"
+  },
+  "ui.customerPreselection.status.changed": {
+    "az": "Təklif dəyişib",
+    "en": "Offer changed",
+    "ru": "Предложение изменилось"
+  },
+  "ui.customerPreselection.status.confirmed": {
+    "az": "Seçiminiz təsdiqlənib",
+    "en": "Selection confirmed",
+    "ru": "Выбор подтверждён"
+  },
+  "ui.customerPreselection.status.offerNeeded": {
+    "az": "Cari qiymətlər yoxlanmalıdır",
+    "en": "Check current prices",
+    "ru": "Нужно проверить актуальные цены"
+  },
+  "ui.customerPreselection.status.awaiting": {
+    "az": "Seçimi təsdiqləyin",
+    "en": "Confirm your selection",
+    "ru": "Подтвердите выбор"
+  },
+  "ui.customerPreselection.confirmedTitle": {
+    "az": "Seçiminiz təsdiqləndi",
+    "en": "Your selection is confirmed",
+    "ru": "Ваш выбор подтверждён"
+  },
+  "ui.customerPreselection.confirmedHint": {
+    "az": "Ofisiantın bu seçimi sifarişə çevirməsi gözlənilir. Hələ mətbəxə göndərilməyib.",
+    "en": "Waiting for the waiter to convert this selection into an order. It has not been sent to the kitchen yet.",
+    "ru": "Ожидается создание заказа официантом. На кухню пока не отправлено."
+  },
+  "ui.customerPreselection.confirmedSavedHint": {
+    "az": "Bu məhsullar və yekun təsdiqinizlə saxlanıb. Bu təsdiq özü sifariş yaratmır.",
+    "en": "These products and total were saved with your confirmation. Confirmation itself does not create an order.",
+    "ru": "Эти товары и итог сохранены с вашим подтверждением. Само подтверждение не создаёт заказ."
+  },
+  "ui.customerPreselection.offerNeededHint": {
+    "az": "Gəlişdə cari qiymət və mövcudluğu yoxlayıb seçiminizi təsdiqləyə bilərsiniz.",
+    "en": "On arrival, check current prices and availability, then confirm your selection.",
+    "ru": "По прибытии можно проверить актуальные цены и наличие, затем подтвердить выбор."
+  },
+  "ui.customerPreselection.emptyHint": {
+    "az": "Cari təklifdə təsdiqlənəcək məhsul qalmayıb. Sifariş yaradılmayacaq; rezervasiyanız qüvvədədir.",
+    "en": "There are no products left to confirm. No order will be created; your reservation remains in place.",
+    "ru": "В текущем предложении нет товаров для подтверждения. Заказ не будет создан; бронирование сохранено."
+  },
+  "ui.customerPreselection.noteHint": {
+    "az": "Məhsul qeydləri xüsusi istəyinizi bildirir, yerinə yetirilməsinə zəmanət deyil.",
+    "en": "Product notes describe your requests; fulfilment is not guaranteed.",
+    "ru": "Примечания передают ваши пожелания, но не гарантируют их выполнение."
+  },
+  "ui.customerPreselection.depositHint": {
+    "az": "Rezervasiya depoziti: {{amount}}. Məhsul məbləğindən ayrıdır və mövcud rezervasiya qaydaları ilə hesablaşır.",
+    "en": "Reservation deposit: {{amount}}. Separate from the product amount and handled under existing reservation rules.",
+    "ru": "Депозит бронирования: {{amount}}. Учитывается отдельно от товаров по действующим правилам бронирования."
+  },
+  "ui.customerPreselection.historicalHint": {
+    "az": "Bu əvvəl saxlanmış təsdiqdir; cari təklif üçün qüvvədə deyil.",
+    "en": "This is a previously saved confirmation; it is not valid for the current offer.",
+    "ru": "Это ранее сохранённое подтверждение; для текущего предложения оно недействительно."
+  },
+  "ui.customerPreselection.orderCreated": {
+    "az": "Seçiminiz sifarişə çevrilib. Göndəriş və hazırlıq vəziyyətini sifarişdən izləyin.",
+    "en": "Your selection has been converted into an order. Follow its dispatch and preparation status in the order.",
+    "ru": "По вашему выбору создан заказ. Отправку и приготовление можно отслеживать в заказе."
+  },
+  "ui.customerPreselection.orderTitle": {
+    "az": "Seçiminizdən yaranan sifariş",
+    "en": "Order from your selection",
+    "ru": "Заказ из вашего выбора"
+  },
+  "ui.customerPreselection.orderCurrentAmount": {
+    "az": "Sifarişin cari məhsul məbləği",
+    "en": "Current order product amount",
+    "ru": "Текущая сумма товаров заказа"
+  },
+  "ui.customerPreselection.orderAmountHint": {
+    "az": "Bu, bütün masanın hesabı və ya ödəniş təsdiqi deyil.",
+    "en": "This is not the full table bill or proof of payment.",
+    "ru": "Это не полный счёт стола и не подтверждение оплаты."
+  },
+  "ui.customerPreselection.orderDetails": {
+    "az": "Sifarişə bax",
+    "en": "View order",
+    "ru": "Посмотреть заказ"
+  },
+  "ui.customerPreselection.orderHistory": {
+    "az": "İlkin qəbul edilmiş dəst",
+    "en": "Originally accepted products",
+    "ru": "Первоначально принятые товары"
+  },
+  "ui.customerPreselection.acceptedDetails": {
+    "az": "Təklif və müştəri təsdiqi",
+    "en": "Offer and customer confirmation",
+    "ru": "Предложение и подтверждение клиента"
+  },
+  "ui.customerPreselection.originalSelection": {
+    "az": "İlkin seçim və tarixçə",
+    "en": "Original selection and history",
+    "ru": "Первоначальный выбор и история"
+  }
+}
