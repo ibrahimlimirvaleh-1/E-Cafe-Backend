@@ -1,3 +1,4 @@
+using ECafe.Infrastructure.Authorization;
 using System.Reflection;
 using ECafe.Api.Controllers;
 using ECafe.Api.Security;
@@ -59,11 +60,12 @@ public sealed class ProductAnnouncementPolicyTests
     public void EndpointsRequireAuthenticationAdminRoleRateLimitAndBoundedJson()
     {
         var admin = typeof(AdminProductAnnouncementController);
-        Assert.Equal("1", admin.GetCustomAttribute<AuthorizeAttribute>()!.Roles);
+        Assert.Equal("1", admin.GetCustomAttribute<RequireRoleAttribute>()!.Roles);
+        Assert.Equal($"Permission:{(int)PermissionCode.ManageProductAnnouncements}", admin.GetCustomAttribute<HasPermissionAttribute>()!.Policy);
         Assert.Equal(16 * 1024, ((IRequestSizeLimitMetadata)admin.GetCustomAttribute<RequestSizeLimitAttribute>()!).MaxRequestBodySize);
         foreach (var type in new[] { admin, typeof(ProductAnnouncementController) })
         {
-            Assert.NotNull(type.GetCustomAttribute<AuthorizeAttribute>());
+            Assert.NotEmpty(type.GetCustomAttributes<AuthorizeAttribute>());
             Assert.True(type.GetCustomAttribute<ResponseCacheAttribute>()!.NoStore);
             Assert.Equal(RateLimitPolicyNames.ProductAnnouncements, type.GetCustomAttribute<EnableRateLimitingAttribute>()!.PolicyName);
         }

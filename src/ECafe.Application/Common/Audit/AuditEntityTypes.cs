@@ -2,6 +2,7 @@ namespace ECafe.Application.Common.Audit
 {
     public static class AuditEntityTypes
     {
+        public const string SiteHolidaySetting = "SiteHolidaySetting";
         public const string Restaurant = "Restaurant";
         public const string RestaurantCampaign = "RestaurantCampaign";
         public const string Contract = "Contract";

@@ -13,7 +13,7 @@ namespace ECafe.Api.Controllers;
 [Authorize]
 public sealed class ReservationRefundController : BaseController
 {
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpGet(ApiRoutes.ReservationRefund.GetRefund)]
     public async Task<IActionResult> GetRefund(
         [FromRoute] int reservationId,

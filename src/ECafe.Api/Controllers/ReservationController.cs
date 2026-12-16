@@ -1,15 +1,16 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Application.DTOs.Reservation;
 using ECafe.Application.Features.Commands.Reservation.Create;
 using ECafe.Application.Features.Queries.Reservation.GetById;
 using ECafe.Application.Features.Queries.Reservation.GetHistory;
 using ECafe.Application.Features.Queries.Reservation.GetMy;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "5")]
+[RequireRole(RoleCode.Customer)]
 public sealed class ReservationController : BaseController
 {
     [HttpGet(ApiRoutes.Reservation.GetMy)]

@@ -6,6 +6,7 @@ namespace ECafe.Infrastructure.Seeders
 {
     public static class RolePermissionSeeder
     {
+        /// <summary>Standart rol hüquqlarını qurur; qlobal görünüş, tərcümə, elan və mobil yayım hüquqları yalnız platforma admininə verilir.</summary>
         public static void Seed(ModelBuilder modelBuilder)
         {
             var rolePermissions = new List<RolePermission>();
@@ -38,6 +39,10 @@ namespace ECafe.Infrastructure.Seeders
                 PermissionCode.ViewRecipes,
                 PermissionCode.ManageRecipes,
                 PermissionCode.AssignRoles,
+                PermissionCode.ManageSiteAppearance,
+                PermissionCode.ManageTranslations,
+                PermissionCode.ManageProductAnnouncements,
+                PermissionCode.ManageMobileApp,
             });
 
             //Owner

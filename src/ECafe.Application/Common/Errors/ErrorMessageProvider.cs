@@ -9,6 +9,8 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.SiteHolidayInvalid] = "Bayram görünüşünün seçim və sorğu məlumatlarını yoxlayın.",
+        [ErrorCode.SiteHolidayChanged] = "Bayram ayarı dəyişib. Cari ayarı yenidən oxuyub seçiminizi yoxlayın.",
         [ErrorCode.CampaignInvalid] = "Kampaniyanın başlığını, mətnini və sorğu məlumatlarını yoxlayın.",
         [ErrorCode.CampaignNotFound] = "Kampaniya tapılmadı.",
         [ErrorCode.CampaignChanged] = "Kampaniya dəyişib. Cari versiyanı yenidən yükləyin.",

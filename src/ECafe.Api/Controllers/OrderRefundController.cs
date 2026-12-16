@@ -3,14 +3,13 @@ using ECafe.Application.DTOs.Payment;
 using ECafe.Application.Features.Payments;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using RefundRoutes = ECafe.Application.Routes.OrderRefundRoutes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "3")]
+[RequireRole(RoleCode.Manager)]
 [HasPermission(PermissionCode.ManagePayments)]
 [EnableRateLimiting(RateLimitPolicyNames.PaymentMutation)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

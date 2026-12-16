@@ -1,4 +1,6 @@
 {
+  "api.error.SiteHolidayInvalid":{"az":"Bayram görünüşünün seçim və sorğu məlumatlarını yoxlayın.","en":"Check the holiday appearance selection and request data.","ru":"Проверьте выбор праздничного оформления и данные запроса."},
+  "api.error.SiteHolidayChanged":{"az":"Bayram ayarı dəyişib. Cari ayarı yenidən oxuyub seçiminizi yoxlayın.","en":"The holiday setting changed. Reload it and review your selection.","ru":"Настройка праздника изменилась. Загрузите её и проверьте свой выбор."},
   "campaign.email.view":{"az":"Kampaniyaya baxın:","en":"View the campaign:","ru":"Посмотреть акцию:"},
   "campaign.email.unsubscribe":{"az":"Kampaniya məktublarından imtina etmək üçün:","en":"To unsubscribe from campaign emails:","ru":"Чтобы отказаться от писем об акциях:"},
   "notification.email.greeting":{"az":"Salam {name},","en":"Hello {name},","ru":"Здравствуйте, {name}!"},

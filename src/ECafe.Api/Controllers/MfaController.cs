@@ -1,15 +1,16 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using System.Net.Mime;
 using ECafe.Api.Security;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.Services.Auth.Abstract;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "1")]
+[RequireRole(RoleCode.SuperAdmin)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [RequestSizeLimit(4096)]
 public sealed class MfaController(IMfaService service) : BaseController

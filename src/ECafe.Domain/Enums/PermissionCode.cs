@@ -87,6 +87,18 @@ namespace ECafe.Domain.Enums
         RecordReservationArrival,
 
         [Description("Rezervasiya müştərisini masaya əyləşdirmək")]
-        SeatReservationGuest
+        SeatReservationGuest,
+
+        [Description("Saytın görünüşünü idarə etmək")]
+        ManageSiteAppearance = 29,
+
+        [Description("Platforma tərcümələrini idarə etmək")]
+        ManageTranslations = 30,
+
+        [Description("Platforma elanlarını idarə etmək")]
+        ManageProductAnnouncements = 31,
+
+        [Description("Mobil tətbiqin yayımını idarə etmək")]
+        ManageMobileApp = 32
     }
 }

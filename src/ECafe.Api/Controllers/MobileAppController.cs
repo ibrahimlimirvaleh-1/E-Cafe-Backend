@@ -1,3 +1,5 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Api.Security;
 using ECafe.Application.Features.MobileApp;
 using Microsoft.AspNetCore.Authorization;
@@ -11,23 +13,27 @@ public sealed class MobileAppController(
     IMobilePushInstallationService installations,
     IMobileReleaseArtifactService releaseArtifacts) : BaseController
 {
-    [Authorize(Roles = "1")]
+    [RequireRole(RoleCode.SuperAdmin)]
+    [HasPermission(PermissionCode.ManageMobileApp)]
     [HttpGet(ApiRoutes.MobileApp.RestaurantModule)]
     public async Task<IActionResult> GetRestaurantModule(int restaurantId)
         => Ok(await Mediator.Send(new GetMobileModuleQuery(restaurantId)));
 
-    [Authorize(Roles = "1")]
+    [RequireRole(RoleCode.SuperAdmin)]
+    [HasPermission(PermissionCode.ManageMobileApp)]
     [HttpPut(ApiRoutes.MobileApp.RestaurantModule)]
     public async Task<IActionResult> UpdateRestaurantModule(int restaurantId, [FromBody] UpdateMobileModuleRequest request)
         => Ok(await Mediator.Send(new UpdateMobileModuleCommand(
             restaurantId, request.MobilePushEnabled, request.ShowDownloadLink)));
 
-    [Authorize(Roles = "1")]
+    [RequireRole(RoleCode.SuperAdmin)]
+    [HasPermission(PermissionCode.ManageMobileApp)]
     [HttpGet(ApiRoutes.MobileApp.Publication)]
     public async Task<IActionResult> GetPublication()
         => Ok(await Mediator.Send(new GetMobilePublicationQuery()));
 
-    [Authorize(Roles = "1")]
+    [RequireRole(RoleCode.SuperAdmin)]
+    [HasPermission(PermissionCode.ManageMobileApp)]
     [HttpPut(ApiRoutes.MobileApp.Publication)]
     public async Task<IActionResult> UpdatePublication([FromBody] UpdateMobilePublicationRequest request)
         => Ok(await Mediator.Send(new UpdateMobilePublicationCommand(request.PublicDownloadEnabled)));

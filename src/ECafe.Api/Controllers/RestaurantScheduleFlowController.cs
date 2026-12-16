@@ -32,7 +32,7 @@ public sealed class RestaurantScheduleFlowController(IRestaurantScheduleService 
         [FromBody] ScheduleDecisionRequest request, CancellationToken cancellationToken)
         => Ok(await service.AcknowledgeSessionAsync(restaurantId, consentId, request, cancellationToken));
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.RestaurantScheduleFlow.Respond)]
     public async Task<IActionResult> Respond(int reservationId, [FromBody] ScheduleDecisionRequest request, CancellationToken cancellationToken)
         => Ok(await service.RespondAsync(reservationId, request, cancellationToken));
