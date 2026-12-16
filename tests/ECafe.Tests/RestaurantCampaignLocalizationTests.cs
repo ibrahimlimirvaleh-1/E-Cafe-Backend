@@ -20,7 +20,7 @@ public sealed class RestaurantCampaignLocalizationTests(TranslationBootstrap boo
         using var stream = assembly.GetManifestResourceStream(name)!;
         using var data = JsonDocument.Parse(stream);
         var entries = data.RootElement.EnumerateObject().ToArray();
-        Assert.Equal(50, entries.Length);
+        Assert.Equal(51, entries.Length);
         foreach (var entry in entries)
         {
             Assert.StartsWith("ui.restaurantCampaigns.", entry.Name);
@@ -30,6 +30,15 @@ public sealed class RestaurantCampaignLocalizationTests(TranslationBootstrap boo
             var placeholders = TranslationPolicy.Placeholders(entry.Value.GetProperty("az").GetString()!);
             Assert.True(placeholders.SetEquals(TranslationPolicy.Placeholders(text!)), entry.Name);
         }
+    }
+
+    [Theory]
+    [InlineData("az", "Şəkil yüklənmədi. Kampaniyanın saxlanması göndərilmədi. Şəkli yoxlayıb yenidən cəhd edin.")]
+    [InlineData("en", "The image could not be uploaded. No campaign save request was sent. Check the image and try again.")]
+    [InlineData("ru", "Не удалось загрузить изображение. Запрос на сохранение акции не отправлен. Проверьте изображение и повторите попытку.")]
+    public void UploadFailureExplainsThatNoCampaignSaveWasSent(string language, string expected)
+    {
+        Assert.Equal(expected, bootstrap.Snapshot.ForLanguage(language).Messages["ui.restaurantCampaigns.uploadFailed"]);
     }
 
     [Theory]
