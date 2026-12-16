@@ -30,9 +30,11 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
         var actor = await access.RequireManagerAsync(restaurantId, token);
         if (request is null || request.RequestId == Guid.Empty || request.ImageFileId is <= 0) throw Invalid();
         var text = RestaurantCampaignPolicy.Normalize(request.Title, request.Body);
-        var fingerprint = Fingerprint(text.Title, text.Body, request.ImageFileId);
+        var translations = NormalizeTranslations(request.Translations);
+        var fingerprint = Fingerprint(text.Title, text.Body, request.ImageFileId, translations);
         await using var transaction = await BeginWriteAsync(restaurantId, actor, token);
-        var existing = await repository.Query(row => row.RestaurantId == restaurantId && row.RequestId == request.RequestId).SingleOrDefaultAsync(token);
+        var existing = await repository.Query(row => row.RestaurantId == restaurantId && row.RequestId == request.RequestId)
+            .Include(row => row.Translations).SingleOrDefaultAsync(token);
         if (existing is not null)
         {
             if (existing.CreationFingerprint != fingerprint) throw new BusinessRuleException(ErrorCode.CampaignRequestConflict);
@@ -45,6 +47,7 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
             RestaurantId = restaurantId, RequestId = request.RequestId, CreationFingerprint = fingerprint,
             Title = text.Title, Body = text.Body, ImageFileId = image?.Id, CreatedAt = Now(), CreatedByUserId = actor
         };
+        ApplyTranslations(row, translations);
         await repository.Add(row);
         await repository.SaveChangesAsync();
         await AuditAsync(row, AuditActions.RestaurantCampaignCreated);
@@ -57,6 +60,7 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
         var actor = await access.RequireManagerAsync(restaurantId, token);
         if (request is null || request.ImageFileId is <= 0) throw Invalid();
         var text = RestaurantCampaignPolicy.Normalize(request.Title, request.Body);
+        var translations = NormalizeTranslations(request.Translations);
         await using var transaction = await BeginWriteAsync(restaurantId, actor, token);
         var row = await FindTrackedAsync(restaurantId, campaignId, token);
         EnsureVersion(row, request.ExpectedVersion);
@@ -64,6 +68,7 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
             row.ImageFileId = (await AttachImageAsync(request.ImageFileId, actor, token))?.Id;
         row.Title = text.Title;
         row.Body = text.Body;
+        ApplyTranslations(row, translations);
         Stamp(row, actor);
         await SaveAsync(row, AuditActions.RestaurantCampaignUpdated);
         await transaction.CommitAsync(token);
@@ -120,7 +125,8 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
 
     /// <summary>Restoranı uyğun gəlməyən ID üçün obyektin mövcudluğunu açıqlamır.</summary>
     private async Task<RestaurantCampaign> FindTrackedAsync(int restaurantId, int campaignId, CancellationToken token)
-        => await repository.QueryTracked(row => row.RestaurantId == restaurantId && row.Id == campaignId).SingleOrDefaultAsync(token)
+        => await repository.QueryTracked(row => row.RestaurantId == restaurantId && row.Id == campaignId)
+            .Include(row => row.Translations).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(ErrorCode.CampaignNotFound);
 
     /// <summary>Yeni məzmun və ya yayım əməliyyatı köhnə versiyanı səssiz əvəz edə bilmir.</summary>
@@ -153,9 +159,14 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
             new { campaignId = row.Id, version = row.Version, selectedRoleId = (int)RoleCode.Manager },
             entityType: AuditEntityTypes.RestaurantCampaign, entityId: row.Id);
 
-    /// <summary>Eyni yaratma niyyətini normallaşdırılmış ilkin məlumatlara bağlayır; sonrakı redaktə replay nəticəsini dəyişmir.</summary>
-    private static string Fingerprint(string title, string body, int? fileId)
-        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { title, body, fileId }))));
+    /// <summary>Əlavə dilləri normallaşdırılmış niyyətə bağlayır; tərcüməsiz əvvəlki sorğuların hash formatını dəyişmir.</summary>
+    private static string Fingerprint(string title, string body, int? fileId, IReadOnlyList<CampaignTranslation>? translations)
+    {
+        var content = translations is { Count: > 0 }
+            ? JsonSerializer.Serialize(new { title, body, fileId, translations })
+            : JsonSerializer.Serialize(new { title, body, fileId });
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
+    }
 
     /// <summary>Server saatını UTC olaraq saxlayır; avtomatik bitmə və ya yayım planlaması yaratmır.</summary>
     private DateTime Now() => clock.GetUtcNow().UtcDateTime;
@@ -167,7 +178,7 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
     private static ManagerCampaign Map(RestaurantCampaign row)
         => new(row.Id, row.RestaurantId, row.Title, row.Body, row.ImageFileId,
             row.ImageFileId.HasValue ? RestaurantCampaignRoutes.ImageUrl(row.RestaurantId, row.Id, false) : null,
-            row.IsPublished, row.Version, Offset(row.CreatedAt), NullableOffset(row.UpdatedAt), NullableOffset(row.PublishedAt));
+            row.IsPublished, row.Version, Offset(row.CreatedAt), NullableOffset(row.UpdatedAt), NullableOffset(row.PublishedAt), TranslationEntries(row));
 
     /// <summary>Npgsql və test providerlərinin DateTime.Kind fərqini açıq UTC ISO cavabına normallaşdırır.</summary>
     private static DateTimeOffset Offset(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));

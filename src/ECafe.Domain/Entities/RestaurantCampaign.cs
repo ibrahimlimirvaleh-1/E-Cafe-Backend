@@ -10,6 +10,7 @@ public sealed class RestaurantCampaign : BaseEntity<int>
     public string CreationFingerprint { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;
+    public ICollection<RestaurantCampaignTranslation> Translations { get; set; } = new List<RestaurantCampaignTranslation>();
     public int? ImageFileId { get; set; }
     public File? ImageFile { get; set; }
     public bool IsPublished { get; set; }

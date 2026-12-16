@@ -4455,6 +4455,33 @@ namespace ECafe.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaignTranslation", b =>
+                {
+                    b.Property<int>("RestaurantCampaignId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LanguageId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<long>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("RestaurantCampaignId", "LanguageId");
+
+                    b.HasIndex("LanguageId");
+
+                    b.ToTable("restaurant_campaign_translations", "core");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantContract", b =>
                 {
                     b.Property<int>("Id")
@@ -9378,6 +9405,25 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Restaurant");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaignTranslation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.RestaurantCampaign", "RestaurantCampaign")
+                        .WithMany("Translations")
+                        .HasForeignKey("RestaurantCampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Language");
+
+                    b.Navigation("RestaurantCampaign");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantContract", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.File", "File")
@@ -9982,6 +10028,11 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("UserRestaurants");
 
                     b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaign", b =>
+                {
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantGroup", b =>

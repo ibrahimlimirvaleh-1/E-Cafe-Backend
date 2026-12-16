@@ -14,7 +14,7 @@ public sealed class RelationalMultilingualModelTests
         using var db = Database();
         Assert.Null(db.Model.FindEntityType(typeof(EntityTranslation)));
         Type[] types = [typeof(CategoryTranslation), typeof(ItemTranslation), typeof(TableTranslation),
-            typeof(InventoryItemTranslation), typeof(UnitTranslation)];
+            typeof(InventoryItemTranslation), typeof(UnitTranslation), typeof(RestaurantCampaignTranslation)];
         Assert.Equal(types.OrderBy(type => type.Name), db.Model.GetEntityTypes()
             .Where(entity => typeof(EntityTranslation).IsAssignableFrom(entity.ClrType))
             .Select(entity => entity.ClrType).OrderBy(type => type.Name));

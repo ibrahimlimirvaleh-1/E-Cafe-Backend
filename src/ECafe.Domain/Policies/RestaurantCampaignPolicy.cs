@@ -20,4 +20,15 @@ public static class RestaurantCampaignPolicy
             throw new BadRequestException(ErrorCode.CampaignInvalid);
         return (title, body);
     }
+
+    /// <summary>Əlavə dilin boş sahəsini fallback üçün null saxlayır, əsas mətnin eyni ölçü və idarə simvolu hədlərini tətbiq edir.</summary>
+    public static (string? Title, string? Body) NormalizeTranslation(string? title, string? body)
+    {
+        title = string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+        body = string.IsNullOrWhiteSpace(body) ? null : body.Trim();
+        if (title != null && (title.Length > MaximumTitleLength || title.Any(char.IsControl)) ||
+            body != null && (body.Length > MaximumBodyLength || body.Any(c => char.IsControl(c) && c is not '\r' and not '\n' and not '\t')))
+            throw new BadRequestException(ErrorCode.CampaignInvalid);
+        return (title, body);
+    }
 }
