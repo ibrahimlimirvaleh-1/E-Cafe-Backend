@@ -204,6 +204,11 @@
     "en": "The operation was not confirmed. Check the current state; no successful save is assumed.",
     "ru": "Операция не подтверждена. Проверьте текущее состояние; сохранение не считается успешным."
   },
+  "ui.restaurantCampaigns.uploadFailed": {
+    "az": "Şəkil yüklənmədi. Kampaniyanın saxlanması göndərilmədi. Şəkli yoxlayıb yenidən cəhd edin.",
+    "en": "The image could not be uploaded. No campaign save request was sent. Check the image and try again.",
+    "ru": "Не удалось загрузить изображение. Запрос на сохранение акции не отправлен. Проверьте изображение и повторите попытку."
+  },
   "ui.restaurantCampaigns.changed": {
     "az": "Kampaniya dəyişib. Qaralamanız saxlanır; son versiyaya ayrıca baxın.",
     "en": "The campaign changed. Your draft is retained; explicitly review the latest version.",
