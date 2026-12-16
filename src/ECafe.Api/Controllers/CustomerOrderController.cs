@@ -1,15 +1,16 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Application.DTOs.Order;
 using ECafe.Shared.Http;
 using ECafe.Application.Features.Queries.Order;
 using ECafe.Application.Features.Commands.Order;
 using ECafe.Shared.DTOs;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "5")]
+[RequireRole(RoleCode.Customer)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class CustomerOrderController : BaseController
 {

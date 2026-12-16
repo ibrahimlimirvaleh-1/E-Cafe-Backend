@@ -1,12 +1,14 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Application.DTOs.Localization;
 using ECafe.Application.Features.Localization;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "1")]
+[RequireRole(RoleCode.SuperAdmin)]
+[HasPermission(PermissionCode.ManageTranslations)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class LocalizationAdminController : BaseController
 {

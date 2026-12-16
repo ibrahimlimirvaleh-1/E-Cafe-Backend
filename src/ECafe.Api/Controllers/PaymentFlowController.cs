@@ -27,7 +27,7 @@ public sealed class PaymentFlowController : BaseController
 
     /// <summary>Müştəri depozit üçün provayder ödəniş sessiyası yaradır.</summary>
     /// <remarks>Idempotency-Key UUID formatında məcburidir: eyni cəhdin təkrarında eyni açarı göndərin. Məbləğ serverdə rezervasiyadan götürülür. Kart, CVV, PIN, IBAN və çek body-si yoxdur. Test rejimində checkoutUrl null ola bilər.</remarks>
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.Payment.Checkout)]
     [ProducesResponseType(typeof(CheckoutPaymentResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> CreateCheckout(int reservationId, [FromHeader(Name = RequestHeaderNames.IdempotencyKey)] string key, CancellationToken cancellationToken)
@@ -35,7 +35,7 @@ public sealed class PaymentFlowController : BaseController
 
     /// <summary>Ödəniş nəticəsini provayderdən server üzərindən yoxlayır.</summary>
     /// <remarks>Browserdə uğur səhifəsinin açılması ödəniş sübutu deyil. Təkrar yoxlama ikinci ödəniş, təsdiq və bildiriş yaratmır. Vaxtından gec təsdiq rezervasiyanı bərpa etmir; ilkin ödənişə refund başladılır.</remarks>
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.Payment.Refresh)]
     [EnableRateLimiting(RateLimitPolicyNames.PaymentRefresh)]
     [ProducesResponseType(typeof(CheckoutPaymentResponse), StatusCodes.Status200OK)]
@@ -44,7 +44,7 @@ public sealed class PaymentFlowController : BaseController
 
     /// <summary>Simulyasiya rejimində yalnız öz test ödənişinin nəticəsini dəyişir.</summary>
     /// <remarks>Outcome: Pending, Succeeded, Failed, Cancelled. Real pul tutulmur. Payments:Mode=Simulation və EnableSimulation=true tələb olunur; Production host rejimində də test serveri üçün açıqdır. IsTest=false olan ödənişə tətbiq edilmir.</remarks>
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.Payment.TestOutcome)]
     [ProducesResponseType(typeof(CheckoutPaymentResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Simulate(int paymentId, [FromBody] SimulatePaymentRequest request, CancellationToken cancellationToken)
@@ -52,7 +52,7 @@ public sealed class PaymentFlowController : BaseController
 
     /// <summary>Yalnız test əməliyyatına bağlı refundun nəticəsini simulyasiya edir.</summary>
     /// <remarks>Outcome: Pending, Succeeded, Failed. Yeni kart/hesab və ya çek göndərilmir. Köhnə əl ilə ödənmiş depozit test provayderi ilə geri qaytarılmış sayıla bilməz. Real pul hərəkəti yoxdur.</remarks>
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.Payment.RefundTestOutcome)]
     [ProducesResponseType(typeof(ReservationRefundResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> SimulateRefund(int refundId, [FromBody] SimulatePaymentRequest request, CancellationToken cancellationToken)
@@ -60,7 +60,7 @@ public sealed class PaymentFlowController : BaseController
 
     /// <summary>Geri ödənişin nəticəsini serverdən provayderdə yoxlayır.</summary>
     /// <remarks>Yalnız öz refunduna giriş verilir. Rekvizit və ya müştərinin “aldım” təsdiqi tələb olunmur; provayder uğuru təsdiqləmədən məbləğ qaytarılmış sayılmır.</remarks>
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.Payment.RefundRefresh)]
     [EnableRateLimiting(RateLimitPolicyNames.PaymentRefresh)]
     [ProducesResponseType(typeof(ReservationRefundResponse), StatusCodes.Status200OK)]

@@ -15,7 +15,7 @@ public sealed class RestaurantScheduleController(IRestaurantScheduleService serv
     public async Task<IActionResult> Get(int restaurantId, CancellationToken cancellationToken)
         => Ok(await service.GetAsync(restaurantId, cancellationToken));
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpGet(ApiRoutes.RestaurantSchedule.CustomerOffer)]
     public async Task<IActionResult> CustomerOffer(int reservationId, CancellationToken cancellationToken)
         => Ok(await service.GetCustomerOfferAsync(reservationId, cancellationToken));

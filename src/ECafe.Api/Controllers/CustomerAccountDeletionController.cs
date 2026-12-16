@@ -1,15 +1,16 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Api.Security;
 using System.Net.Mime;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.Services.Auth.Abstract;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "5")]
+[RequireRole(RoleCode.Customer)]
 public sealed class CustomerAccountDeletionController(ICustomerAccountDeletionService service) : BaseController
 {
     [HttpGet(ApiRoutes.User.AccountDeletion)]

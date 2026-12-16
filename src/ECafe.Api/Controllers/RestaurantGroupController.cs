@@ -3,12 +3,11 @@ using ECafe.Application.Features.Queries.RestaurantGroup;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers
 {
-    [Authorize(Roles = "1")]
+    [RequireRole(RoleCode.SuperAdmin)]
     public class RestaurantGroupController : BaseController
     {
         [HasPermission(PermissionCode.ManageRestaurants)]

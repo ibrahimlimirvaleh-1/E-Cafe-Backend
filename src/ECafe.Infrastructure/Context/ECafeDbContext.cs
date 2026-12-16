@@ -73,6 +73,7 @@ public partial class ECafeDbContext : DbContext
     public virtual DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
     public DbSet<EmailChangeRequest> EmailChangeRequests { get; set; } = null!;
     public DbSet<ProductAnnouncement> ProductAnnouncements { get; set; } = null!;
+    public DbSet<SiteHolidaySetting> SiteHolidaySettings { get; set; } = null!;
     public DbSet<RestaurantCampaign> RestaurantCampaigns { get; set; } = null!;
     public DbSet<CampaignPublication> CampaignPublications { get; set; } = null!;
     public DbSet<CampaignBroadcastRecipient> CampaignBroadcastRecipients { get; set; } = null!;

@@ -16,7 +16,7 @@ namespace ECafe.Api.Controllers;
 [Authorize]
 public sealed class ReservationRefundFlowController : BaseController
 {
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationRefundFlow.RequestRefund)]
     [EnableRateLimiting(RateLimitPolicyNames.PaymentMutation)]
     public async Task<IActionResult> RequestRefund(
@@ -30,7 +30,7 @@ public sealed class ReservationRefundFlowController : BaseController
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationRefundFlow.SubmitRefundPayoutDetails)]
     [RetiredManualPayment]
     public async Task<IActionResult> SubmitRefundPayoutDetails(
@@ -47,7 +47,7 @@ public sealed class ReservationRefundFlowController : BaseController
         return Ok(result);
     }
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationRefundFlow.ConfirmRefundTransfer)]
     [RetiredManualPayment]
     public async Task<IActionResult> ConfirmRefundTransfer(
@@ -62,7 +62,7 @@ public sealed class ReservationRefundFlowController : BaseController
         return Ok(result);
     }
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationRefundFlow.DisputeRefundTransfer)]
     [RetiredManualPayment]
     public async Task<IActionResult> DisputeRefundTransfer(

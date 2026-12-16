@@ -286,5 +286,7 @@ public enum ErrorCode
     CampaignInvalid = 5162,
     CampaignNotFound = 5163,
     CampaignChanged = 5164,
-    CampaignRequestConflict = 5165
+    CampaignRequestConflict = 5165,
+    SiteHolidayInvalid = 5166,
+    SiteHolidayChanged = 5167
 }

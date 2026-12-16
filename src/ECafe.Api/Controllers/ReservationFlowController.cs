@@ -22,7 +22,7 @@ namespace ECafe.Api.Controllers;
 [Authorize]
 public sealed class ReservationFlowController : BaseController
 {
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationFlow.SubmitPaymentProof)]
     [RetiredManualPayment]
     [Consumes("multipart/form-data")]
@@ -39,7 +39,7 @@ public sealed class ReservationFlowController : BaseController
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
-    [Authorize(Roles = "5")]
+    [RequireRole(RoleCode.Customer)]
     [HttpPost(ApiRoutes.ReservationFlow.Cancel)]
     public async Task<IActionResult> Cancel(
         [FromRoute] int reservationId,

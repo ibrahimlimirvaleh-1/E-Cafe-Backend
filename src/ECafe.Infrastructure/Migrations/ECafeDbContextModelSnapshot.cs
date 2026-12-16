@@ -2841,6 +2841,38 @@ namespace ECafe.Infrastructure.Migrations
                             CreatedBy = "",
                             IsDeleted = false,
                             Name = "Rezervasiya müştərisini masaya əyləşdirmək"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Saytın görünüşünü idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Platforma tərcümələrini idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Platforma elanlarını idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Mobil tətbiqin yayımını idarə etmək"
                         });
                 });
 
@@ -5775,6 +5807,80 @@ namespace ECafe.Infrastructure.Migrations
                             CreatedBy = "",
                             Id = 0,
                             IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 29,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 30,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 31,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 32,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.SiteHolidaySetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PresetKey")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UpdatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("site_holiday_settings", "platform", t =>
+                        {
+                            t.HasCheckConstraint("site_holiday_enabled_preset", "NOT \"Enabled\" OR \"PresetKey\" IS NOT NULL");
+
+                            t.HasCheckConstraint("site_holiday_known_preset", "\"PresetKey\" IS NULL OR \"PresetKey\" IN ('newyear','novruz','ramazan','qurban','womens_day','victory_may','independence','national_salvation','armed_forces','sovereignty','independence_restoration','victory_november','flag_day','constitution','national_revival','solidarity')");
+
+                            t.HasCheckConstraint("site_holiday_revision_positive", "\"Revision\" > 0");
+
+                            t.HasCheckConstraint("site_holiday_singleton", "\"Id\" = 1");
                         });
                 });
 
@@ -9724,6 +9830,15 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Permission");
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.SiteHolidaySetting", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.Status", b =>

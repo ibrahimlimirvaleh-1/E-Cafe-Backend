@@ -1,12 +1,13 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Application.DTOs.Reservation.ArrivalOffer;
 using ECafe.Application.Routes;
 using ECafe.Application.Services.Reservation.Abstract;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "5")]
+[RequireRole(RoleCode.Customer)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class ReservationProductOfferController(IReservationProductOfferService service) : BaseController
 {

@@ -1,15 +1,17 @@
+using ECafe.Infrastructure.Authorization;
+using ECafe.Domain.Enums;
 using ECafe.Api.Security;
 using System.Net.Mime;
 using ECafe.Application.DTOs.ProductAnnouncements;
 using ECafe.Application.Services.ProductAnnouncements;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ApiRoutes = ECafe.Application.Routes.Routes;
 
 namespace ECafe.Api.Controllers;
 
-[Authorize(Roles = "1")]
+[RequireRole(RoleCode.SuperAdmin)]
+[HasPermission(PermissionCode.ManageProductAnnouncements)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [EnableRateLimiting(RateLimitPolicyNames.ProductAnnouncements)]
 [RequestSizeLimit(16 * 1024)]

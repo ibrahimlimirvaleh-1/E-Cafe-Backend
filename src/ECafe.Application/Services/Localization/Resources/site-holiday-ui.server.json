@@ -1,0 +1,372 @@
+{
+  "ui.holiday.appearance": {
+    "az": "Saytın görünüşü",
+    "en": "Site appearance",
+    "ru": "Оформление сайта"
+  },
+  "ui.holiday.browse": {
+    "az": "Restoranlara bax",
+    "en": "Explore restaurants",
+    "ru": "Посмотреть рестораны"
+  },
+  "ui.holiday.choose": {
+    "az": "Bayram mövzusu",
+    "en": "Holiday theme",
+    "ru": "Праздничная тема"
+  },
+  "ui.holiday.conflict": {
+    "az": "Ayar başqa admin tərəfindən dəyişdirilib. Qaralamanız qorunub. Son ayarı yükləyib müqayisə edin.",
+    "en": "Another administrator changed the setting. Your draft is retained. Load the latest setting to compare.",
+    "ru": "Другой администратор изменил настройку. Черновик сохранён. Загрузите последнюю настройку для сравнения."
+  },
+  "ui.holiday.denied": {
+    "az": "Bu ayar üçün aktiv platforma admini profili tələb olunur.",
+    "en": "This setting requires an active platform administrator profile.",
+    "ru": "Для этой настройки нужен активный профиль администратора платформы."
+  },
+  "ui.holiday.detail.floral": {
+    "az": "Çiçəkli süfrə və yüngül ləçək hərəkəti.",
+    "en": "A floral table with gentle drifting petals.",
+    "ru": "Цветочный стол и лёгкое движение лепестков."
+  },
+  "ui.holiday.detail.national": {
+    "az": "Milli rənglərdə təmkinli bayram dekoru.",
+    "en": "Restrained holiday decoration in national colours.",
+    "ru": "Сдержанный праздничный декор в национальных цветах."
+  },
+  "ui.holiday.detail.newyear": {
+    "az": "Qış süfrəsi və yüngül qar hərəkəti.",
+    "en": "A winter table with gentle snowfall.",
+    "ru": "Зимний стол и лёгкий снегопад."
+  },
+  "ui.holiday.detail.novruz": {
+    "az": "Bahar süfrəsi və yumşaq yarpaq hərəkəti.",
+    "en": "A spring table with softly moving leaves.",
+    "ru": "Весенний стол и мягкое движение листьев."
+  },
+  "ui.holiday.detail.qurban": {
+    "az": "Bayram süfrəsi və incə işıq hərəkəti.",
+    "en": "A festive table with subtle moving light.",
+    "ru": "Праздничный стол и мягкая игра света."
+  },
+  "ui.holiday.detail.ramazan": {
+    "az": "İsti fənər işığı və sakit qızılı parıltı.",
+    "en": "Warm lantern light and a quiet golden shimmer.",
+    "ru": "Тёплый свет фонаря и спокойное золотистое сияние."
+  },
+  "ui.holiday.draftView": {
+    "az": "Qaralama",
+    "en": "Draft",
+    "ru": "Черновик"
+  },
+  "ui.holiday.enabled": {
+    "az": "Bayram görünüşü aktivdir",
+    "en": "Holiday appearance enabled",
+    "ru": "Праздничное оформление включено"
+  },
+  "ui.holiday.group.national": {
+    "az": "Milli və dövlət bayramları",
+    "en": "National and state holidays",
+    "ru": "Национальные и государственные праздники"
+  },
+  "ui.holiday.group.seasonal": {
+    "az": "Dini və mövsümi bayramlar",
+    "en": "Religious and seasonal holidays",
+    "ru": "Религиозные и сезонные праздники"
+  },
+  "ui.holiday.group.special": {
+    "az": "Xüsusi günlər",
+    "en": "Special days",
+    "ru": "Особые дни"
+  },
+  "ui.holiday.heading.armed_forces": {
+    "az": "Bayram görüşlərinizi birlikdə planlayın.",
+    "en": "Plan your holiday gatherings together.",
+    "ru": "Планируйте праздничные встречи вместе."
+  },
+  "ui.holiday.heading.constitution": {
+    "az": "Birlikdə qeyd olunan xoş günlər.",
+    "en": "Happy days celebrated together.",
+    "ru": "Счастливые дни, отмеченные вместе."
+  },
+  "ui.holiday.heading.flag_day": {
+    "az": "Üç rəngin birləşdirdiyi görüşlər.",
+    "en": "Gatherings united by three colours.",
+    "ru": "Встречи, объединённые тремя цветами."
+  },
+  "ui.holiday.heading.independence": {
+    "az": "Birliyimizin bayramını paylaşaq.",
+    "en": "Share the celebration of our unity.",
+    "ru": "Разделим праздник нашего единства."
+  },
+  "ui.holiday.heading.independence_restoration": {
+    "az": "Birliyimizin sevincini paylaşaq.",
+    "en": "Share the joy of our unity.",
+    "ru": "Разделим радость нашего единства."
+  },
+  "ui.holiday.heading.national_revival": {
+    "az": "Birliyimizə ayrılan görüşlər.",
+    "en": "Gatherings for our unity.",
+    "ru": "Встречи ради нашего единства."
+  },
+  "ui.holiday.heading.national_salvation": {
+    "az": "Bir araya gəlmək üçün gözəl gün.",
+    "en": "A wonderful day to come together.",
+    "ru": "Прекрасный день, чтобы собраться вместе."
+  },
+  "ui.holiday.heading.newyear": {
+    "az": "Xoş görüşlərdən yeni xatirələrə.",
+    "en": "New memories from happy gatherings.",
+    "ru": "Новые воспоминания о тёплых встречах."
+  },
+  "ui.holiday.heading.novruz": {
+    "az": "Novruzun sevinci bir süfrədə.",
+    "en": "The joy of Novruz around one table.",
+    "ru": "Радость Новруза за одним столом."
+  },
+  "ui.holiday.heading.qurban": {
+    "az": "Bayramın bərəkəti bir süfrədə.",
+    "en": "Sharing the abundance of the holiday.",
+    "ru": "Праздничное изобилие за одним столом."
+  },
+  "ui.holiday.heading.ramazan": {
+    "az": "Bayramın sevinci birlikdə gözəldir.",
+    "en": "The joy of the holiday is better together.",
+    "ru": "Радость праздника прекраснее вместе."
+  },
+  "ui.holiday.heading.solidarity": {
+    "az": "Harada olsaq da, bir süfrədə.",
+    "en": "One table, wherever we are.",
+    "ru": "За одним столом, где бы мы ни были."
+  },
+  "ui.holiday.heading.sovereignty": {
+    "az": "Birlikdə daha mənalı günlərə.",
+    "en": "More meaningful days together.",
+    "ru": "К более значимым дням вместе."
+  },
+  "ui.holiday.heading.victory_may": {
+    "az": "Birlikdə qeyd etdiyimiz günlər.",
+    "en": "Days we celebrate together.",
+    "ru": "Дни, которые мы отмечаем вместе."
+  },
+  "ui.holiday.heading.victory_november": {
+    "az": "Bayramın sevincində bir araya gələk.",
+    "en": "Come together in celebration.",
+    "ru": "Соберёмся вместе в радости праздника."
+  },
+  "ui.holiday.heading.womens_day": {
+    "az": "Gözəl görüşlərə ayrılan bir gün.",
+    "en": "A day for wonderful gatherings.",
+    "ru": "День для прекрасных встреч."
+  },
+  "ui.holiday.imageFailed": {
+    "az": "Dekor şəkli yüklənmədi.",
+    "en": "The decorative image could not be loaded.",
+    "ru": "Не удалось загрузить декоративное изображение."
+  },
+  "ui.holiday.loadLatest": {
+    "az": "Son ayarı yüklə",
+    "en": "Load latest setting",
+    "ru": "Загрузить последнюю настройку"
+  },
+  "ui.holiday.loading": {
+    "az": "Ayar yüklənir…",
+    "en": "Loading setting…",
+    "ru": "Загрузка настройки…"
+  },
+  "ui.holiday.matchesSaved": {
+    "az": "Saxlanmış ayarla eynidir.",
+    "en": "Matches the saved setting.",
+    "ru": "Соответствует сохранённой настройке."
+  },
+  "ui.holiday.name.armed_forces": {
+    "az": "Azərbaycan Respublikasının Silahlı Qüvvələri Günü",
+    "en": "Armed Forces Day of the Republic of Azerbaijan",
+    "ru": "День Вооружённых сил Азербайджанской Республики"
+  },
+  "ui.holiday.name.constitution": {
+    "az": "Konstitusiya Günü",
+    "en": "Constitution Day",
+    "ru": "День Конституции"
+  },
+  "ui.holiday.name.flag_day": {
+    "az": "Azərbaycan Respublikasının Dövlət Bayrağı Günü",
+    "en": "State Flag Day of the Republic of Azerbaijan",
+    "ru": "День государственного флага Азербайджанской Республики"
+  },
+  "ui.holiday.name.independence": {
+    "az": "Müstəqillik Günü",
+    "en": "Independence Day",
+    "ru": "День независимости"
+  },
+  "ui.holiday.name.independence_restoration": {
+    "az": "Müstəqilliyin Bərpası Günü",
+    "en": "Restoration of Independence Day",
+    "ru": "День восстановления независимости"
+  },
+  "ui.holiday.name.national_revival": {
+    "az": "Milli Dirçəliş Günü",
+    "en": "National Revival Day",
+    "ru": "День национального возрождения"
+  },
+  "ui.holiday.name.national_salvation": {
+    "az": "Azərbaycan xalqının Milli Qurtuluş Günü",
+    "en": "National Salvation Day of the Azerbaijani People",
+    "ru": "День национального спасения азербайджанского народа"
+  },
+  "ui.holiday.name.newyear": {
+    "az": "Yeni il bayramı",
+    "en": "New Year",
+    "ru": "Новый год"
+  },
+  "ui.holiday.name.novruz": {
+    "az": "Novruz bayramı",
+    "en": "Novruz holiday",
+    "ru": "Праздник Новруз"
+  },
+  "ui.holiday.name.qurban": {
+    "az": "Qurban bayramı",
+    "en": "Qurban holiday",
+    "ru": "Праздник Гурбан"
+  },
+  "ui.holiday.name.ramazan": {
+    "az": "Ramazan bayramı",
+    "en": "Ramazan holiday",
+    "ru": "Праздник Рамазан"
+  },
+  "ui.holiday.name.solidarity": {
+    "az": "Dünya Azərbaycanlılarının Həmrəyliyi Günü",
+    "en": "Solidarity Day of World Azerbaijanis",
+    "ru": "День солидарности азербайджанцев мира"
+  },
+  "ui.holiday.name.sovereignty": {
+    "az": "Dövlət Suverenliyi Günü",
+    "en": "State Sovereignty Day",
+    "ru": "День государственного суверенитета"
+  },
+  "ui.holiday.name.victory_may": {
+    "az": "Faşizm üzərində qələbə günü",
+    "en": "Victory over Fascism Day",
+    "ru": "День Победы над фашизмом"
+  },
+  "ui.holiday.name.victory_november": {
+    "az": "Zəfər Günü",
+    "en": "Victory Day",
+    "ru": "День Победы"
+  },
+  "ui.holiday.name.womens_day": {
+    "az": "Beynəlxalq Qadınlar Günü",
+    "en": "International Women's Day",
+    "ru": "Международный женский день"
+  },
+  "ui.holiday.none": {
+    "az": "Mövzu seçilməyib",
+    "en": "No theme selected",
+    "ru": "Тема не выбрана"
+  },
+  "ui.holiday.off": {
+    "az": "Bağlıdır",
+    "en": "Disabled",
+    "ru": "Выключено"
+  },
+  "ui.holiday.pause": {
+    "az": "Hərəkəti dayandır",
+    "en": "Pause animation",
+    "ru": "Остановить анимацию"
+  },
+  "ui.holiday.preview": {
+    "az": "Önizləmə",
+    "en": "Preview",
+    "ru": "Предпросмотр"
+  },
+  "ui.holiday.previewMode": {
+    "az": "Önizləmə baxışı",
+    "en": "Preview view",
+    "ru": "Вид предпросмотра"
+  },
+  "ui.holiday.publicDescription": {
+    "az": "Sevdiklərinizlə görüş üçün restoranları kəşf edin və rezervasiyanızı planlayın.",
+    "en": "Explore restaurants for time with your loved ones and plan your reservation.",
+    "ru": "Найдите ресторан для встречи с близкими и запланируйте бронирование."
+  },
+  "ui.holiday.readFailed": {
+    "az": "Saxlanmış ayar yüklənmədi. Cari vəziyyət məlum deyil.",
+    "en": "The saved setting could not be loaded. Its current state is unknown.",
+    "ru": "Не удалось загрузить сохранённую настройку. Текущее состояние неизвестно."
+  },
+  "ui.holiday.reducedMotion": {
+    "az": "Azaldılmış hərəkət seçiminiz tətbiq olunur.",
+    "en": "Your reduced-motion preference is applied.",
+    "ru": "Применена ваша настройка уменьшенного движения."
+  },
+  "ui.holiday.reset": {
+    "az": "Dəyişiklikləri ləğv et",
+    "en": "Discard changes",
+    "ru": "Отменить изменения"
+  },
+  "ui.holiday.resume": {
+    "az": "Hərəkəti davam etdir",
+    "en": "Resume animation",
+    "ru": "Продолжить анимацию"
+  },
+  "ui.holiday.reviewLatest": {
+    "az": "Son saxlanmış ayar yükləndi. Qaralamanız qorunub; saxlamazdan əvvəl yenidən nəzərdən keçirin.",
+    "en": "The latest saved setting was loaded. Your draft is retained; review it before saving.",
+    "ru": "Последняя настройка загружена. Черновик сохранён; проверьте его перед сохранением."
+  },
+  "ui.holiday.revision": {
+    "az": "Versiya: ",
+    "en": "Revision: ",
+    "ru": "Версия: "
+  },
+  "ui.holiday.save": {
+    "az": "Yadda saxla",
+    "en": "Save setting",
+    "ru": "Сохранить настройку"
+  },
+  "ui.holiday.saved": {
+    "az": "Bayram ayarı saxlanıldı.",
+    "en": "Holiday setting saved.",
+    "ru": "Праздничная настройка сохранена."
+  },
+  "ui.holiday.savedView": {
+    "az": "Saxlanmış ayar",
+    "en": "Saved setting",
+    "ru": "Сохранённая настройка"
+  },
+  "ui.holiday.saving": {
+    "az": "Saxlanılır…",
+    "en": "Saving…",
+    "ru": "Сохранение…"
+  },
+  "ui.holiday.selectRequired": {
+    "az": "Aktivləşdirmək üçün bayram mövzusu seçin.",
+    "en": "Select a holiday theme before enabling it.",
+    "ru": "Выберите праздничную тему перед включением."
+  },
+  "ui.holiday.selectedWhileOff": {
+    "az": "Bağlı halda seçilmiş mövzu",
+    "en": "Theme selected while disabled",
+    "ru": "Тема, выбранная в выключенном состоянии"
+  },
+  "ui.holiday.standard": {
+    "az": "Standart sayt görünüşü",
+    "en": "Standard site appearance",
+    "ru": "Стандартное оформление сайта"
+  },
+  "ui.holiday.title": {
+    "az": "Bayram görünüşü",
+    "en": "Holiday appearance",
+    "ru": "Праздничное оформление"
+  },
+  "ui.holiday.unknown": {
+    "az": "Saxlanmanın nəticəsi təsdiqlənmədi. Yenidən saxlamazdan əvvəl son ayarı yoxlayın.",
+    "en": "The save result could not be confirmed. Check the latest setting before saving again.",
+    "ru": "Результат сохранения не подтверждён. Проверьте последнюю настройку перед повторным сохранением."
+  },
+  "ui.holiday.unsaved": {
+    "az": "Saxlanmamış dəyişikliklər var.",
+    "en": "There are unsaved changes.",
+    "ru": "Есть несохранённые изменения."
+  }
+}

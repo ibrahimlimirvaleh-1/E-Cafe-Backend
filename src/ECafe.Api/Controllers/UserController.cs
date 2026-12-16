@@ -1,3 +1,4 @@
+using ECafe.Domain.Enums;
 using ECafe.Application.Features.Commands.User.ActivateStaff;
 using ECafe.Application.Features.Commands.User.Create;
 using ECafe.Application.Features.Commands.User.DeactivateStaff;
@@ -32,7 +33,7 @@ namespace ECafe.Api.Controllers
 
 
         [RequireActiveRestaurantContract]
-        [Authorize(Roles = "1")]
+        [RequireRole(RoleCode.SuperAdmin)]
         [HasPermission(Domain.Enums.PermissionCode.ManageUsers)]
         [HttpDelete(ApiRoutes.User.Delete)]
         public async Task<IActionResult> Delete(int userId)
