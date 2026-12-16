@@ -1,0 +1,252 @@
+{
+  "ui.restaurantCampaigns.heading": {
+    "az": "Kampaniyalar",
+    "en": "Campaigns",
+    "ru": "Акции"
+  },
+  "ui.restaurantCampaigns.campaign": {
+    "az": "Kampaniya və xəbər",
+    "en": "Campaigns and news",
+    "ru": "Акции и новости"
+  },
+  "ui.restaurantCampaigns.more": {
+    "az": "Ətraflı",
+    "en": "Read more",
+    "ru": "Подробнее"
+  },
+  "ui.restaurantCampaigns.less": {
+    "az": "Yığcam göstər",
+    "en": "Show less",
+    "ru": "Свернуть"
+  },
+  "ui.restaurantCampaigns.title": {
+    "az": "Başlıq",
+    "en": "Title",
+    "ru": "Заголовок"
+  },
+  "ui.restaurantCampaigns.description": {
+    "az": "Açıqlama",
+    "en": "Description",
+    "ru": "Описание"
+  },
+  "ui.restaurantCampaigns.titleInvalid": {
+    "az": "1–{{count}} simvolluq başlıq daxil edin.",
+    "en": "Enter a title of 1–{{count}} characters.",
+    "ru": "Введите заголовок от 1 до {{count}} символов."
+  },
+  "ui.restaurantCampaigns.descriptionInvalid": {
+    "az": "1–{{count}} simvolluq açıqlama daxil edin.",
+    "en": "Enter a description of 1–{{count}} characters.",
+    "ru": "Введите описание от 1 до {{count}} символов."
+  },
+  "ui.restaurantCampaigns.imageOptional": {
+    "az": "Şəkil (istəyə bağlı)",
+    "en": "Image (optional)",
+    "ru": "Изображение (необязательно)"
+  },
+  "ui.restaurantCampaigns.imageHint": {
+    "az": "Maksimum {{size}} MB. Önbaxış şəkli hələ yayımlanmır.",
+    "en": "Maximum {{size}} MB. The preview image is not published.",
+    "ru": "Максимум {{size}} МБ. Изображение предпросмотра ещё не опубликовано."
+  },
+  "ui.restaurantCampaigns.imageInvalid": {
+    "az": "Uyğun format və ölçüdə şəkil seçin.",
+    "en": "Choose an image of a supported type and size.",
+    "ru": "Выберите изображение подходящего формата и размера."
+  },
+  "ui.restaurantCampaigns.removeImage": {
+    "az": "Şəkli sil",
+    "en": "Remove image",
+    "ru": "Удалить изображение"
+  },
+  "ui.restaurantCampaigns.preview": {
+    "az": "Önbaxış",
+    "en": "Preview",
+    "ru": "Предпросмотр"
+  },
+  "ui.restaurantCampaigns.previewEmpty": {
+    "az": "Önbaxış üçün başlıq və açıqlama hazırlayın.",
+    "en": "Prepare a title and description to preview.",
+    "ru": "Подготовьте заголовок и описание для предпросмотра."
+  },
+  "ui.restaurantCampaigns.saving": {
+    "az": "Saxlanılır…",
+    "en": "Saving…",
+    "ru": "Сохранение…"
+  },
+  "ui.restaurantCampaigns.saveDraft": {
+    "az": "Qaralamanı saxla",
+    "en": "Save draft",
+    "ru": "Сохранить черновик"
+  },
+  "ui.restaurantCampaigns.manage": {
+    "az": "İdarə et",
+    "en": "Manage",
+    "ru": "Управлять"
+  },
+  "ui.restaurantCampaigns.loading": {
+    "az": "Kampaniyalar yüklənir…",
+    "en": "Loading campaigns…",
+    "ru": "Загрузка акций…"
+  },
+  "ui.restaurantCampaigns.loadFailed": {
+    "az": "Kampaniyaları yükləmək mümkün olmadı.",
+    "en": "Could not load campaigns.",
+    "ru": "Не удалось загрузить акции."
+  },
+  "ui.restaurantCampaigns.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Retry",
+    "ru": "Повторить"
+  },
+  "ui.restaurantCampaigns.empty": {
+    "az": "Hazırda bu restoranda yayımlanmış kampaniya yoxdur.",
+    "en": "This restaurant has no published campaigns at the moment.",
+    "ru": "Сейчас у этого ресторана нет опубликованных акций."
+  },
+  "ui.restaurantCampaigns.moreCampaigns": {
+    "az": "Daha çox göstər",
+    "en": "Load more",
+    "ru": "Показать ещё"
+  },
+  "ui.restaurantCampaigns.denied": {
+    "az": "Bu restoranın kampaniyalarını idarə etmək icazəniz yoxdur.",
+    "en": "You cannot manage campaigns for this restaurant.",
+    "ru": "У вас нет права управлять акциями этого ресторана."
+  },
+  "ui.restaurantCampaigns.new": {
+    "az": "Yeni kampaniya",
+    "en": "New campaign",
+    "ru": "Новая акция"
+  },
+  "ui.restaurantCampaigns.edit": {
+    "az": "Redaktə et",
+    "en": "Edit",
+    "ru": "Изменить"
+  },
+  "ui.restaurantCampaigns.saveChanges": {
+    "az": "Dəyişiklikləri saxla",
+    "en": "Save changes",
+    "ru": "Сохранить изменения"
+  },
+  "ui.restaurantCampaigns.publish": {
+    "az": "Yayımla",
+    "en": "Publish",
+    "ru": "Опубликовать"
+  },
+  "ui.restaurantCampaigns.unpublish": {
+    "az": "Yayımdan götür",
+    "en": "Unpublish",
+    "ru": "Снять с публикации"
+  },
+  "ui.restaurantCampaigns.publishConfirm": {
+    "az": "Kampaniya restoran profilində görünsün?",
+    "en": "Show this campaign on the restaurant profile?",
+    "ru": "Показать эту акцию в профиле ресторана?"
+  },
+  "ui.restaurantCampaigns.unpublishConfirm": {
+    "az": "Kampaniya restoran profilindən gizlənsin?",
+    "en": "Hide this campaign from the restaurant profile?",
+    "ru": "Скрыть эту акцию из профиля ресторана?"
+  },
+  "ui.restaurantCampaigns.confirm": {
+    "az": "Təsdiqlə",
+    "en": "Confirm",
+    "ru": "Подтвердить"
+  },
+  "ui.restaurantCampaigns.cancel": {
+    "az": "İmtina",
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "ui.restaurantCampaigns.publishedState": {
+    "az": "Yayımdadır",
+    "en": "Published",
+    "ru": "Опубликовано"
+  },
+  "ui.restaurantCampaigns.draftState": {
+    "az": "Qaralama / yayımlanmır",
+    "en": "Draft / not published",
+    "ru": "Черновик / не опубликовано"
+  },
+  "ui.restaurantCampaigns.managerEmpty": {
+    "az": "Hələ kampaniya yaradılmayıb.",
+    "en": "No campaigns have been created yet.",
+    "ru": "Акции ещё не созданы."
+  },
+  "ui.restaurantCampaigns.saved": {
+    "az": "Dəyişikliklər saxlanıldı.",
+    "en": "Changes saved.",
+    "ru": "Изменения сохранены."
+  },
+  "ui.restaurantCampaigns.published": {
+    "az": "Kampaniya yayımlandı.",
+    "en": "Campaign published.",
+    "ru": "Акция опубликована."
+  },
+  "ui.restaurantCampaigns.unpublished": {
+    "az": "Kampaniya yayımdan götürüldü, idarəetmədə saxlanılır.",
+    "en": "Campaign unpublished and retained in management.",
+    "ru": "Акция снята с публикации и сохранена в управлении."
+  },
+  "ui.restaurantCampaigns.back": {
+    "az": "Restorana qayıt",
+    "en": "Back to restaurant",
+    "ru": "К ресторану"
+  },
+  "ui.restaurantCampaigns.uncertain": {
+    "az": "Əməliyyatın nəticəsi məlum deyil. Yeni sorğu yaratmadan əvvəl nəticəni yoxlayın.",
+    "en": "The result is unknown. Check it before creating another request.",
+    "ru": "Результат неизвестен. Проверьте его перед созданием нового запроса."
+  },
+  "ui.restaurantCampaigns.saveFailed": {
+    "az": "Əməliyyat təsdiqlənmədi. Son vəziyyəti yoxlayın; uğurlu saxlanma göstərilmir.",
+    "en": "The operation was not confirmed. Check the current state; no successful save is assumed.",
+    "ru": "Операция не подтверждена. Проверьте текущее состояние; сохранение не считается успешным."
+  },
+  "ui.restaurantCampaigns.changed": {
+    "az": "Kampaniya dəyişib. Qaralamanız saxlanır; son versiyaya ayrıca baxın.",
+    "en": "The campaign changed. Your draft is retained; explicitly review the latest version.",
+    "ru": "Акция изменилась. Ваш черновик сохранён; отдельно проверьте последнюю версию."
+  },
+  "ui.restaurantCampaigns.invalid": {
+    "az": "Başlıq, açıqlama və ya şəkli yoxlayın; dəyişiklik saxlanılmadı.",
+    "en": "Check the title, description or image; changes were not saved.",
+    "ru": "Проверьте заголовок, описание или изображение; изменения не сохранены."
+  },
+  "ui.restaurantCampaigns.requestConflict": {
+    "az": "Bu sorğunun məlumatları uyğun gəlmir. Yeni sorğu yaratmadan mövcud nəticəni yoxlayın.",
+    "en": "This request has conflicting content. Check the existing result before creating another request.",
+    "ru": "Данные запроса не совпадают. Проверьте существующий результат, не создавая новый запрос."
+  },
+  "ui.restaurantCampaigns.recoveryInvalid": {
+    "az": "Bərpa məlumatı düzgün deyil. Təkrar yazma göndərilmədi.",
+    "en": "Recovery data is invalid. No repeat write was sent.",
+    "ru": "Данные восстановления некорректны. Повторная запись не отправлена."
+  },
+  "ui.restaurantCampaigns.check": {
+    "az": "Son vəziyyəti yoxla",
+    "en": "Check current state",
+    "ru": "Проверить состояние"
+  },
+  "ui.restaurantCampaigns.notApplied": {
+    "az": "Bu açarla saxlanmış kampaniya tapılmadı. Yalnız eyni sorğunu yenidən göndərə bilərsiniz.",
+    "en": "No saved campaign was found for this key. Only the same request can be retried.",
+    "ru": "Сохранённая акция по этому ключу не найдена. Можно повторить только тот же запрос."
+  },
+  "ui.restaurantCampaigns.retrySame": {
+    "az": "Eyni sorğunu təkrar et",
+    "en": "Retry same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.restaurantCampaigns.recovered": {
+    "az": "Saxlanmış kampaniya bərpa edildi. Cari vəziyyəti nəzərdən keçirin.",
+    "en": "Saved campaign restored. Review its current state.",
+    "ru": "Сохранённая акция восстановлена. Проверьте текущее состояние."
+  },
+  "ui.restaurantCampaigns.reviewCurrent": {
+    "az": "Serverdəki son vəziyyət yükləndi. Dəyişiklik etməzdən əvvəl nəzərdən keçirin.",
+    "en": "The latest server state was loaded. Review it before changing anything.",
+    "ru": "Загружено последнее состояние сервера. Проверьте его перед изменением."
+  }
+}

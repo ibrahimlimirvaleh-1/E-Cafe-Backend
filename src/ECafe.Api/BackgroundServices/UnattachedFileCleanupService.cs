@@ -1,4 +1,5 @@
 using ECafe.Application.Repositories.File;
+using ECafe.Application.Repository;
 using ECafe.Application.Services.MinIO.Abstracts;
 
 namespace ECafe.Api.BackgroundServices
@@ -43,14 +44,13 @@ namespace ECafe.Api.BackgroundServices
             }
         }
 
-        /// <summary>Köhnə qoşulmamış faylları mövcud qayda ilə təmizləyir; xətaları məxfi mətnsiz qeyd edir.</summary>
+        /// <summary>Köhnə namizədləri seçir; hər fayl üçün ayrıca scope və kilid altında cari qoşulmanı yenidən yoxlayır.</summary>
         private async Task CleanupAsync(CancellationToken stoppingToken)
         {
             try
             {
                 using var scope = _scopeFactory.CreateScope();
                 var fileRepository = scope.ServiceProvider.GetRequiredService<IFileRepository>();
-                var minioService = scope.ServiceProvider.GetRequiredService<IMinioService>();
 
                 var cutoffUtc = DateTime.UtcNow.Subtract(_fileTtl);
                 var files = await fileRepository.GetUnattachedOlderThanAsync(cutoffUtc, BatchSize);
@@ -61,8 +61,12 @@ namespace ECafe.Api.BackgroundServices
 
                     try
                     {
-                        await minioService.DeleteFileAsync(file.Token);
-                        await fileRepository.Delete(file);
+                        using var itemScope = _scopeFactory.CreateScope();
+                        await CleanupFileAsync(itemScope.ServiceProvider, file.Id, cutoffUtc, stoppingToken);
+                    }
+                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    {
+                        throw;
                     }
                     catch (Exception ex)
                     {
@@ -70,8 +74,6 @@ namespace ECafe.Api.BackgroundServices
                     }
                 }
 
-                if (files.Count > 0)
-                    await fileRepository.SaveChangesAsync();
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -80,6 +82,21 @@ namespace ECafe.Api.BackgroundServices
             {
                 _logger.LogError(ECafe.Shared.Diagnostics.SafeDiagnosticException.ForLogging(ex), "Unattached file cleanup failed.");
             }
+        }
+
+        /// <summary>Namizəd seçildikdən sonra bağlanmış şəkli silmir; fayl kilidini storage silinməsi və DB təsdiqinədək saxlayır.</summary>
+        internal static async Task CleanupFileAsync(IServiceProvider services, int fileId, DateTime cutoffUtc, CancellationToken token)
+        {
+            var files = services.GetRequiredService<IFileRepository>();
+            var transactions = services.GetRequiredService<IApplicationDbTransactionFactory>();
+            await using var transaction = await transactions.BeginTransactionAsync(token);
+            await files.AcquireWriteLockAsync(fileId, token);
+            var file = await files.GetAttachableByIdAsync(fileId);
+            if (file is null || file.CreatedAt >= cutoffUtc) return;
+            await services.GetRequiredService<IMinioService>().DeleteFileAsync(file.Token);
+            await files.Delete(file);
+            await files.SaveChangesAsync();
+            await transaction.CommitAsync(token);
         }
     }
 }

@@ -7,6 +7,10 @@ namespace ECafe.Application.Common.Audit
         public const string MfaAuthenticatorReplaced = "MfaAuthenticatorReplaced";
         public const string RestaurantCreated = "RestaurantCreated";
         public const string RestaurantUpdated = "RestaurantUpdated";
+        public const string RestaurantCampaignCreated = "RestaurantCampaignCreated";
+        public const string RestaurantCampaignUpdated = "RestaurantCampaignUpdated";
+        public const string RestaurantCampaignPublished = "RestaurantCampaignPublished";
+        public const string RestaurantCampaignUnpublished = "RestaurantCampaignUnpublished";
         public const string ReservationPreselectionSettingChanged = "ReservationPreselectionSettingChanged";
         public const string RestaurantDeactivated = "RestaurantDeactivated";
 
@@ -176,7 +180,11 @@ namespace ECafe.Application.Common.Audit
             new(97, OrderItemsCancellationRequested, "Seçilmiş məhsullara ləğv sorğusu yaradıldı"),
             new(98, OrderRefundAuditActions.Requested, "Məhsul üzrə geri ödəniş yaradıldı"),
             new(99, OrderRefundAuditActions.Updated, "Məhsul üzrə geri ödəniş yeniləndi"),
-            new(100, ReservationPreselectionSettingChanged, "Rezervasiya ön seçim ayarı dəyişdirildi")
+            new(100, ReservationPreselectionSettingChanged, "Rezervasiya ön seçim ayarı dəyişdirildi"),
+            new(101, RestaurantCampaignCreated, "Kampaniya qaralaması yaradıldı"),
+            new(102, RestaurantCampaignUpdated, "Kampaniya yeniləndi"),
+            new(103, RestaurantCampaignPublished, "Kampaniya yayımlandı"),
+            new(104, RestaurantCampaignUnpublished, "Kampaniya yayımdan götürüldü")
         ];
 
         public static string GetDisplayName(string? action)

@@ -1,0 +1,42 @@
+{
+  "api.literal.RestaurantCampaignCreated": {
+    "az": "Kampaniya qaralaması yaradıldı",
+    "en": "Campaign draft created",
+    "ru": "Создан черновик кампании"
+  },
+  "api.literal.RestaurantCampaignUpdated": {
+    "az": "Kampaniya yeniləndi",
+    "en": "Campaign updated",
+    "ru": "Кампания обновлена"
+  },
+  "api.literal.RestaurantCampaignPublished": {
+    "az": "Kampaniya yayımlandı",
+    "en": "Campaign published",
+    "ru": "Кампания опубликована"
+  },
+  "api.literal.RestaurantCampaignUnpublished": {
+    "az": "Kampaniya yayımdan götürüldü",
+    "en": "Campaign unpublished",
+    "ru": "Кампания снята с публикации"
+  },
+  "api.error.CampaignInvalid": {
+    "az": "Kampaniyanın başlığını, mətnini və sorğu məlumatlarını yoxlayın.",
+    "en": "Check the campaign title, text and request details.",
+    "ru": "Проверьте заголовок, текст и данные запроса кампании."
+  },
+  "api.error.CampaignNotFound": {
+    "az": "Kampaniya tapılmadı.",
+    "en": "Campaign not found.",
+    "ru": "Кампания не найдена."
+  },
+  "api.error.CampaignChanged": {
+    "az": "Kampaniya dəyişib. Cari versiyanı yenidən yükləyin.",
+    "en": "The campaign changed. Reload the current version.",
+    "ru": "Кампания изменилась. Загрузите текущую версию."
+  },
+  "api.error.CampaignRequestConflict": {
+    "az": "Bu sorğu başqa kampaniya məlumatları ilə istifadə olunub.",
+    "en": "This request was used with different campaign details.",
+    "ru": "Этот запрос уже использован с другими данными кампании."
+  }
+}

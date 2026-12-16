@@ -73,6 +73,7 @@ public partial class ECafeDbContext : DbContext
     public virtual DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;
     public DbSet<EmailChangeRequest> EmailChangeRequests { get; set; } = null!;
     public DbSet<ProductAnnouncement> ProductAnnouncements { get; set; } = null!;
+    public DbSet<RestaurantCampaign> RestaurantCampaigns { get; set; } = null!;
     public DbSet<ProductAnnouncementReceipt> ProductAnnouncementReceipts { get; set; } = null!;
     public virtual DbSet<UserRefreshToken> UserRefreshTokens { get; set; } = null!;
     public virtual DbSet<LoginAttempt> LoginAttempts { get; set; } = null!;
@@ -135,7 +136,7 @@ public partial class ECafeDbContext : DbContext
     public override int SaveChanges()
     {
         ApplyAuditInformation();
-        return base.SaveChanges(true);
+        return SaveWithCampaignFileProtection(() => base.SaveChanges(true));
     }
 
     /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsini və C-nin ömürlük conversion əlaqəsini qoruyur.</summary>
@@ -143,13 +144,13 @@ public partial class ECafeDbContext : DbContext
     {
         EnsureImmutableProductOfferHistory();
         EnsureImmutableOrderConversionHistory();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        return SaveWithCampaignFileProtection(() => base.SaveChanges(acceptAllChangesOnSuccess));
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         ApplyAuditInformation();
-        return base.SaveChangesAsync(true, cancellationToken);
+        return SaveWithCampaignFileProtectionAsync(() => base.SaveChangesAsync(true, cancellationToken), cancellationToken);
     }
 
     /// <summary>Async bool overload-u B tarixçəsini və C conversion əlaqəsini qoruyur; mövcud audit semantikası və cancellation saxlanılır.</summary>
@@ -157,7 +158,7 @@ public partial class ECafeDbContext : DbContext
     {
         EnsureImmutableProductOfferHistory();
         EnsureImmutableOrderConversionHistory();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        return SaveWithCampaignFileProtectionAsync(() => base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken), cancellationToken);
     }
 
     /// <summary>Yazıdan əvvəl dəyişməz tarixçəni qoruyur, soft-delete və audit tarixlərini eyni saxlamaya tətbiq edir.</summary>

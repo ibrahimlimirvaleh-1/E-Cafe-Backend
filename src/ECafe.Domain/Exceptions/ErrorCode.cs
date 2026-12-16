@@ -282,5 +282,9 @@ public enum ErrorCode
     ConversionRequestConflict = 5158,
     ConversionRequestNotFound = 5159,
     ConversionResultUnavailable = 5160,
-    CatalogDepositAmountInvalid = 5161
+    CatalogDepositAmountInvalid = 5161,
+    CampaignInvalid = 5162,
+    CampaignNotFound = 5163,
+    CampaignChanged = 5164,
+    CampaignRequestConflict = 5165
 }

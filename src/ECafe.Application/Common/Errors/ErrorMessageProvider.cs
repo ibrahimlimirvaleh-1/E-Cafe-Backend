@@ -9,6 +9,10 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.CampaignInvalid] = "Kampaniyanın başlığını, mətnini və sorğu məlumatlarını yoxlayın.",
+        [ErrorCode.CampaignNotFound] = "Kampaniya tapılmadı.",
+        [ErrorCode.CampaignChanged] = "Kampaniya dəyişib. Cari versiyanı yenidən yükləyin.",
+        [ErrorCode.CampaignRequestConflict] = "Bu sorğu başqa kampaniya məlumatları ilə istifadə olunub.",
         [ErrorCode.WalkInRequestInvalid] = "Walk-in table and guest count (1-100) must be valid; a request ID and the displayed departure time are required.",
         [ErrorCode.WalkInRequestConflict] = "This table-opening request was already used with different details.",
         [ErrorCode.WalkInTermsChanged] = "The table departure time changed. Refresh the available tables and confirm the new terms.",
