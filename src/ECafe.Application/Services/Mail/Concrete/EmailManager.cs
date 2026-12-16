@@ -68,6 +68,7 @@ namespace ECafe.Application.Services
                 "notification.email.greeting", "Salam {name},", new { name });
         }
 
+        /// <summary>Plain-text məktubu TLS ilə göndərir; bağlantı, autentifikasiya və göndəriş mərhələlərində çağıranın cancellation sərhədini saxlayır.</summary>
         public async Task SendAsync(
             string toEmail,
             string subject,
@@ -103,7 +104,7 @@ namespace ECafe.Application.Services
             await client.ConnectAsync(
                 smtpHost,
                 smtpPort,
-                GetSecureSocketOptions(smtpPort));
+                GetSecureSocketOptions(smtpPort), cancellationToken);
 
             if (!client.IsSecure)
                 throw new InvalidOperationException("SMTP connection must use TLS.");

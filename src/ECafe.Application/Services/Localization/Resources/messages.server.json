@@ -1,4 +1,6 @@
 {
+  "campaign.email.view":{"az":"Kampaniyaya baxın:","en":"View the campaign:","ru":"Посмотреть акцию:"},
+  "campaign.email.unsubscribe":{"az":"Kampaniya məktublarından imtina etmək üçün:","en":"To unsubscribe from campaign emails:","ru":"Чтобы отказаться от писем об акциях:"},
   "notification.email.greeting":{"az":"Salam {name},","en":"Hello {name},","ru":"Здравствуйте, {name}!"},
   "notification.push.body":{"az":"Yeni bildirişiniz var.","en":"You have a new notification.","ru":"У вас новое уведомление."},
   "api.literal.testNotice":{"az":"Test ödənişidir. Real pul tutulmur və geri köçürülmür.","en":"This is a test payment. No real money is charged or refunded.","ru":"Это тестовый платёж. Реальные деньги не списываются и не возвращаются."},

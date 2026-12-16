@@ -63,8 +63,10 @@ public partial class RestaurantManager
         var restaurants = ids.Length == 0 ? [] : await query.Where(row => ids.Contains(row.Id))
             .OrderBy(row => row.Name).ThenBy(row => row.Id).ToListAsync(cancellationToken);
         var response = (await Task.WhenAll(restaurants.Select(row => MapToPublicListItemAsync(row, now)))).ToList();
+        var campaigns = await _campaignDiscovery.GetAsync(ids, cancellationToken);
         foreach (var item in response)
         {
+            item.Campaigns = campaigns.GetValueOrDefault(item.Id, ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary.Empty);
             item.DepositAmount = deposits[item.Id].Amount;
             item.DepositDate = deposits[item.Id].Date;
         }

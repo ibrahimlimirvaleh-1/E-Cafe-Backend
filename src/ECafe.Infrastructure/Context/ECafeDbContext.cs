@@ -74,6 +74,9 @@ public partial class ECafeDbContext : DbContext
     public DbSet<EmailChangeRequest> EmailChangeRequests { get; set; } = null!;
     public DbSet<ProductAnnouncement> ProductAnnouncements { get; set; } = null!;
     public DbSet<RestaurantCampaign> RestaurantCampaigns { get; set; } = null!;
+    public DbSet<CampaignPublication> CampaignPublications { get; set; } = null!;
+    public DbSet<CampaignBroadcastRecipient> CampaignBroadcastRecipients { get; set; } = null!;
+    public DbSet<CampaignEmailPreference> CampaignEmailPreferences { get; set; } = null!;
     public DbSet<RestaurantCampaignTranslation> RestaurantCampaignTranslations { get; set; } = null!;
     public DbSet<ProductAnnouncementReceipt> ProductAnnouncementReceipts { get; set; } = null!;
     public virtual DbSet<UserRefreshToken> UserRefreshTokens { get; set; } = null!;

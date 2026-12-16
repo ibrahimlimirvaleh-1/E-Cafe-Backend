@@ -35,12 +35,17 @@ internal static class MobilePushEligibilityPolicy
         => context.Users.Where(UserProfileAccessPolicy.PersonalAccounts);
 
     /// <summary>
-    /// Müştəriyə yalnız server bildirişində göstərilmiş öz rezervasiya, refund, sifariş və ya masa sessiyası üçün push icazəsi verir.
-    /// Digər hesablar üçün bildirişin dəqiq restoranına aid aktiv işçi icazəsini yoxlayır.
+    /// Müştəriyə yalnız öz əməliyyatı və ya davam edən kampaniya yayımında saxlanmış alıcı aidiyyəti üçün push icazəsi verir.
+    /// Kampaniya üçün actual müştəri tələb edir; personal fallback-i yalnız digər bildirişlərə tətbiq olunur.
     /// </summary>
     public static async Task<bool> CanReceiveAsync(ECafeDbContext context,
         MobilePushOutboxPayload payload, CancellationToken cancellationToken)
     {
+        // Kampaniya yayımı şəxsi müştəri auditoriyası üçündür; personal fallback-i alıcı/epoxa yoxlamasını əvəz etmir.
+        if (payload.RelatedEntityType == Campaigns.CampaignBroadcastProcessor.RelatedEntityType)
+            return await EligibleCustomers(context).AnyAsync(user => user.Id == payload.UserId, cancellationToken) &&
+                await OwnsCustomerResourceAsync(context, payload, cancellationToken);
+
         if (await EligibleCustomers(context).AnyAsync(user => user.Id == payload.UserId, cancellationToken))
             return await OwnsCustomerResourceAsync(context, payload, cancellationToken);
 
@@ -61,6 +66,10 @@ internal static class MobilePushEligibilityPolicy
         var entityId = (int)payload.RelatedEntityId.Value;
         return payload.RelatedEntityType switch
         {
+            Campaigns.CampaignBroadcastProcessor.RelatedEntityType => context.CampaignBroadcastRecipients.AnyAsync(recipient =>
+                recipient.PublicationId == entityId && recipient.UserId == payload.UserId &&
+                recipient.Publication.Campaign.RestaurantId == payload.RestaurantId &&
+                Campaigns.CampaignBroadcastProcessor.CurrentPublications(context).Any(publication => publication.Id == entityId), cancellationToken),
             AuditEntityTypes.Reservation => context.Reservations.AnyAsync(reservation =>
                 reservation.Id == entityId && reservation.RestaurantId == payload.RestaurantId &&
                 reservation.CustomerUserId == payload.UserId, cancellationToken),

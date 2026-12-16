@@ -54,6 +54,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
         private readonly ILogger<RestaurantManager> _logger;
         private readonly IRestaurantScheduleService _scheduleService;
         private readonly TimeProvider _clock;
+        private readonly ECafe.Application.Services.RestaurantCampaigns.ICampaignDiscovery _campaignDiscovery;
 
         public RestaurantManager(
             IHttpContextAccessor httpContextAccessor,
@@ -73,6 +74,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             IPasswordSetupService passwordSetupService,
             IApplicationDbTransactionFactory transactionFactory,
             IRestaurantScheduleService scheduleService,
+            ECafe.Application.Services.RestaurantCampaigns.ICampaignDiscovery campaignDiscovery,
             TimeProvider? clock = null)
             : base(httpContextAccessor, mapper, configuration)
         {
@@ -91,6 +93,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             _transactionFactory = transactionFactory;
             _scheduleService = scheduleService;
             _clock = clock ?? TimeProvider.System;
+            _campaignDiscovery = campaignDiscovery;
         }
 
         public async Task<PaginatedList<GetAllRestaurantsResponse>> GetAllRestaurantsAsync(
@@ -610,6 +613,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             return response;
         }
 
+        /// <summary>İctimai profilə yalnız yayımlanmış kampaniyaların lokallaşdırılmış xülasəsini və mövcud restoran məlumatlarını əlavə edir.</summary>
         private async Task<PublicRestaurantDetailDto> MapToPublicDetailAsync(Domain.Entities.Restaurant restaurant)
         {
             var response = Mapper.Map<PublicRestaurantDetailDto>(restaurant);
@@ -618,7 +622,8 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             response.OpenStatus = openState.OpenStatus;
             response.TodayWorkingHours = openState.TodayWorkingHours;
             response.ImageUrls = await GenerateRestaurantImageUrlsAsync(restaurant);
-
+            response.Campaigns = (await _campaignDiscovery.GetAsync([restaurant.Id], default))
+                .GetValueOrDefault(restaurant.Id, ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary.Empty);
             return response;
         }
 

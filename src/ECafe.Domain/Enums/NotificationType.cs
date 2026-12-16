@@ -39,6 +39,7 @@
         CustomerOrderPreparing = 35,
         CustomerOrderReady = 36,
         WaiterOrderAccepted = 37,
-        WaiterOrderPreparing = 38
+        WaiterOrderPreparing = 38,
+        RestaurantCampaignPublished = 39
     }
 }
