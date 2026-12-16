@@ -267,10 +267,13 @@ public sealed partial class MobileAuthPostgresTests
         var generator = db.GetService<IMigrationsSqlGenerator>();
         // Sonrakı tərcümə FK-sını əvvəl geri alır; yalnız bu fixture-in kampaniya cədvəllərini yenidən yaradır.
         var translations = new AddRestaurantCampaignTranslations { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" };
+        var broadcast = new AddCampaignDiscoveryBroadcast { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" };
+        foreach (var command in generator.Generate(broadcast.DownOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(translations.DownOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(migration.DownOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(migration.UpOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(translations.UpOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in generator.Generate(broadcast.UpOperations, db.Model)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
         Assert.Empty(await db.RestaurantCampaigns.ToListAsync());
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.True(await db.Users.AnyAsync(row => row.Id == 1001));

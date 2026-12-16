@@ -95,6 +95,11 @@ namespace ECafe.Infrastructure
                         serviceProvider.GetRequiredService<Services.Realtime.RealtimeOutboxInterceptor>()));
 
             services.AddScoped(typeof(IBaseRepository<>), typeof(BaseRepository<>));
+            services.AddScoped<Application.Services.RestaurantCampaigns.ICampaignPublicationWriter, Services.Campaigns.CampaignPublicationWriter>();
+            services.AddScoped<Application.Services.RestaurantCampaigns.ICampaignDiscovery, Services.Campaigns.CampaignDiscovery>();
+            services.AddScoped<Services.Campaigns.CampaignEmailPreferences>();
+            services.AddScoped<Services.Campaigns.CampaignEmailComposer>();
+            services.AddScoped<Services.Campaigns.CampaignBroadcastProcessor>();
             services.AddScoped<Application.Repositories.Localization.ITranslationRepository, Repositories.Localization.TranslationRepository>();
             services.AddScoped<Repositories.ContentLocalization.ContentTranslationRepository>();
             services.AddScoped<Application.Repositories.ContentLocalization.IContentTranslationRepository>(provider => provider.GetRequiredService<Repositories.ContentLocalization.ContentTranslationRepository>());

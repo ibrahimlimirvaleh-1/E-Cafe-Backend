@@ -209,12 +209,15 @@ public sealed class RestaurantCampaignHttpTests
     }
 
     /// <summary>İstehsal controller, named authorization handler və xidmətini in-process MVC-də birləşdirir; Redis/storage şəbəkəsi yoxdur.</summary>
-    private static async Task<WebApplication> HostAsync(RestaurantCampaignFixture f)
+    internal static async Task<WebApplication> HostAsync(RestaurantCampaignFixture f)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing", ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddSingleton<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
+        builder.Services.AddScoped<ECafe.Infrastructure.Services.Campaigns.CampaignEmailPreferences>(sp => new(f.Db,
+            sp.GetRequiredService<IHttpContextAccessor>(), sp.GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>(), TimeProvider.System));
         builder.Services.AddControllers().AddApplicationPart(typeof(RestaurantCampaignController).Assembly);
         builder.Services.Configure<RequestLocalizationOptions>(options =>
         {

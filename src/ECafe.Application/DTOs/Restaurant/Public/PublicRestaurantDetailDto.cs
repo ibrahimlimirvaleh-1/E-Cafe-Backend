@@ -5,6 +5,7 @@ namespace ECafe.Application.DTOs.Restaurant.Public;
 
 public class PublicRestaurantDetailDto
 {
+    public ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary Campaigns { get; set; } = ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary.Empty;
     public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string Location { get; set; } = null!;

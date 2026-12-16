@@ -166,7 +166,8 @@ public sealed partial class OrderStockPostgresTests
             Mock.Of<ECafe.Application.Services.IEmailOutboxService>(), Mock.Of<ECafe.Application.Services.MinIO.Abstracts.IMinioService>(),
             new UserRestaurantRepository(db), Mock.Of<IFileRepository>(), audit, Mock.Of<ECafe.Application.Services.Auth.Abstract.IUserRestaurantAccessCache>(),
             Mock.Of<ILogger<RestaurantManager>>(), new UserRepository(db), Mock.Of<ECafe.Application.Services.Auth.Abstract.IPasswordSetupService>(),
-            new Transactions(db), Mock.Of<ECafe.Application.Services.Restaurant.Schedule.IRestaurantScheduleService>());
+            new Transactions(db), Mock.Of<ECafe.Application.Services.Restaurant.Schedule.IRestaurantScheduleService>(),
+            new ECafe.Infrastructure.Services.Campaigns.CampaignDiscovery(db));
     }
 
     /// <summary>Masa boslugunu ve depozitini real availability qaydalarindan oxuyur.</summary>

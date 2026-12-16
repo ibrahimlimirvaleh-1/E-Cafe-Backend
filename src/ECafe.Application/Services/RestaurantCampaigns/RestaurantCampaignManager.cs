@@ -23,7 +23,7 @@ namespace ECafe.Application.Services.RestaurantCampaigns;
 public sealed partial class RestaurantCampaignManager(IBaseRepository<RestaurantCampaign> repository,
     IRestaurantCampaignAccess access, IRestaurantRepository restaurants, IUserRefreshTokenRepository sessions,
     IFileRepository files, IApplicationDbTransactionFactory transactions, IAuditLogService audit,
-    IMinioService storage, TimeProvider clock) : IRestaurantCampaignService
+    IMinioService storage, TimeProvider clock, ICampaignPublicationWriter publications) : IRestaurantCampaignService
 {
     public async Task<ManagerCampaign> CreateAsync(int restaurantId, CampaignCreateRequest request, CancellationToken token)
     {
@@ -87,6 +87,8 @@ public sealed partial class RestaurantCampaignManager(IBaseRepository<Restaurant
             row.IsPublished = publish;
             row.PublishedAt = publish ? Now() : null;
             Stamp(row, actor);
+            row.PublicationVersion = publish ? row.Version : null;
+            if (publish) await publications.EnqueueAsync(row, token);
             await SaveAsync(row, publish ? AuditActions.RestaurantCampaignPublished : AuditActions.RestaurantCampaignUnpublished);
         }
         await transaction.CommitAsync(token);

@@ -1,0 +1,107 @@
+{
+  "ui.campaignDiscovery.badge": {
+    "az": "Kampaniya var",
+    "en": "Campaign available",
+    "ru": "Есть акция"
+  },
+  "ui.campaignDiscovery.broadcastNotice": {
+    "az": "Yayım əvvəllər giriş etmiş bütün aktiv müştərilər üçün sayt bildirişi, email və mobil push növbəsi yaradır. Email seçimləri və cihaz icazələri nəzərə alınır. Hər yenidən yayım yeni bildirişdir; yayımlanmış mətni redaktə etmək bildiriş göndərmir.",
+    "en": "Publishing queues a website notification, email and mobile push for all active customers who have previously signed in. Email preferences and device permissions apply. Each republish creates a new notification; editing published content does not send one.",
+    "ru": "Публикация ставит уведомление на сайте, письмо и мобильный push в очередь для всех активных клиентов, ранее входивших в аккаунт. Учитываются настройки писем и разрешения устройств. Повторная публикация создаёт новое уведомление, редактирование опубликованного текста — нет."
+  },
+  "ui.campaignDiscovery.checkPreference": {
+    "az": "Cari seçimi yoxla",
+    "en": "Check current setting",
+    "ru": "Проверить текущую настройку"
+  },
+  "ui.campaignDiscovery.emailEnabled": {
+    "az": "Kampaniya emaillərini almaq istəyirəm",
+    "en": "I want to receive campaign emails",
+    "ru": "Я хочу получать письма об акциях"
+  },
+  "ui.campaignDiscovery.emailOnly": {
+    "az": "Bu seçim yalnız kampaniya emaillərinə aiddir. Maliyyə və təhlükəsizlik emailləri dəyişmir.",
+    "en": "This setting only affects campaign emails. Financial and security emails are unchanged.",
+    "ru": "Настройка относится только к письмам об акциях. Финансовые письма и сообщения безопасности не изменятся."
+  },
+  "ui.campaignDiscovery.open": {
+    "az": "Kampaniyaya bax",
+    "en": "View campaign",
+    "ru": "Посмотреть акцию"
+  },
+  "ui.campaignDiscovery.preferenceDenied": {
+    "az": "Bu seçim yalnız aktiv müştəri profilində dəyişdirilə bilər. Hesabınızı yoxlayın.",
+    "en": "This setting requires an active customer profile. Check your account.",
+    "ru": "Для этой настройки нужен активный профиль клиента. Проверьте учётную запись."
+  },
+  "ui.campaignDiscovery.preferenceDescription": {
+    "az": "Restoranların yeni yayımladığı kampaniya və xəbərləri email ilə alın.",
+    "en": "Receive emails about newly published restaurant campaigns and news.",
+    "ru": "Получайте письма о новых акциях и новостях ресторанов."
+  },
+  "ui.campaignDiscovery.preferenceFailed": {
+    "az": "Email seçimi yüklənmədi. Yenidən yoxlayın.",
+    "en": "The email setting could not be loaded. Check again.",
+    "ru": "Не удалось загрузить настройку писем. Проверьте ещё раз."
+  },
+  "ui.campaignDiscovery.preferenceSaved": {
+    "az": "Email seçiminiz saxlanıldı.",
+    "en": "Your email setting was saved.",
+    "ru": "Настройка писем сохранена."
+  },
+  "ui.campaignDiscovery.preferenceTitle": {
+    "az": "Kampaniya emailləri",
+    "en": "Campaign emails",
+    "ru": "Письма об акциях"
+  },
+  "ui.campaignDiscovery.preferenceUnknown": {
+    "az": "Saxlanmanın nəticəsi təsdiqlənmədi. Yenidən saxlamazdan əvvəl cari seçimi yoxlayın.",
+    "en": "The save result could not be confirmed. Check the current setting before saving again.",
+    "ru": "Результат сохранения не подтверждён. Проверьте текущую настройку перед повторным сохранением."
+  },
+  "ui.campaignDiscovery.queued": {
+    "az": "Kampaniya yayımlandı və bildirişlər növbəyə alındı. Bu, bütün müştərilərə çatdırılmanın təsdiqi deyil.",
+    "en": "Campaign published and notifications queued. This does not confirm delivery to every customer.",
+    "ru": "Акция опубликована, уведомления поставлены в очередь. Это не подтверждает доставку каждому клиенту."
+  },
+  "ui.campaignDiscovery.reviewPreference": {
+    "az": "Cari seçim yoxlanıldı. Saxlamazdan əvvəl seçiminizi nəzərdən keçirin.",
+    "en": "The current setting was checked. Review your choice before saving.",
+    "ru": "Текущая настройка проверена. Проверьте свой выбор перед сохранением."
+  },
+  "ui.campaignDiscovery.unavailable": {
+    "az": "Bu kampaniya artıq əlçatan deyil. Restoranın digər kampaniyalarına baxa bilərsiniz.",
+    "en": "This campaign is no longer available. You can view the restaurant's other campaigns.",
+    "ru": "Эта акция больше недоступна. Вы можете посмотреть другие акции ресторана."
+  },
+  "ui.campaignDiscovery.unsubscribeConfirm": {
+    "az": "Kampaniya emaillərini dayandır",
+    "en": "Stop campaign emails",
+    "ru": "Отключить письма об акциях"
+  },
+  "ui.campaignDiscovery.unsubscribeDescription": {
+    "az": "Bu keçidə aid hesab üçün kampaniya emaillərini dayandırmaq istəyirsiniz?",
+    "en": "Stop campaign emails for the account associated with this link?",
+    "ru": "Отключить письма об акциях для учётной записи, связанной с этой ссылкой?"
+  },
+  "ui.campaignDiscovery.unsubscribeFailed": {
+    "az": "Nəticəni təsdiqləyə bilmədik. Eyni əməliyyatı yenidən yoxlaya bilərsiniz.",
+    "en": "We could not confirm the result. You can retry the same operation.",
+    "ru": "Не удалось подтвердить результат. Вы можете повторить ту же операцию."
+  },
+  "ui.campaignDiscovery.unsubscribeInvalid": {
+    "az": "Bu keçid etibarlı deyil. Hesabınızdakı email seçimindən istifadə edə bilərsiniz.",
+    "en": "This link is invalid. You can use the email setting in your account.",
+    "ru": "Ссылка недействительна. Вы можете изменить настройку писем в своём профиле."
+  },
+  "ui.campaignDiscovery.unsubscribeSuccess": {
+    "az": "Kampaniya emailləri dayandırıldı.",
+    "en": "Campaign emails have been stopped.",
+    "ru": "Письма об акциях отключены."
+  },
+  "ui.campaignDiscovery.unsubscribeTitle": {
+    "az": "Kampaniya emaillərindən imtina",
+    "en": "Unsubscribe from campaign emails",
+    "ru": "Отписаться от писем об акциях"
+  }
+}

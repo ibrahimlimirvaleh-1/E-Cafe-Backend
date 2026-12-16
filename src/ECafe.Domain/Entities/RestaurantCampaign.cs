@@ -15,6 +15,7 @@ public sealed class RestaurantCampaign : BaseEntity<int>
     public File? ImageFile { get; set; }
     public bool IsPublished { get; set; }
     public int Version { get; set; } = 1;
+    public int? PublicationVersion { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
     public DateTime? PublishedAt { get; set; }

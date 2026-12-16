@@ -14,10 +14,12 @@ internal sealed class RestaurantCampaignTestAuthentication(IOptionsMonitor<Authe
     /// <summary>Sintetik HTTP aktorunu sabit sessiyaya bağlayır; real token və ya cookie yaratmır.</summary>
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (Request.Headers["X-Test-Campaign-Actor"] != "manager") return Task.FromResult(AuthenticateResult.NoResult());
+        var actor = Request.Headers["X-Test-Campaign-Actor"].ToString();
+        if (actor is not ("manager" or "customer")) return Task.FromResult(AuthenticateResult.NoResult());
+        var customer = actor == "customer";
         var identity = new ClaimsIdentity([
-            new(AuthenticationClaimTypes.UserId, RestaurantCampaignFixture.UserId.ToString()), new(ClaimTypes.Role, "3"),
-            new(AuthenticationClaimTypes.SessionVersion, "1"), new(AuthenticationClaimTypes.SessionId, "campaign-test")], Scheme.Name);
+            new(AuthenticationClaimTypes.UserId, customer ? "101" : RestaurantCampaignFixture.UserId.ToString()), new(ClaimTypes.Role, customer ? "5" : "3"),
+            new(AuthenticationClaimTypes.SessionVersion, "1"), new(AuthenticationClaimTypes.SessionId, customer ? "customer-test" : "campaign-test")], Scheme.Name);
         return Task.FromResult(AuthenticateResult.Success(new(new ClaimsPrincipal(identity), Scheme.Name)));
     }
 }

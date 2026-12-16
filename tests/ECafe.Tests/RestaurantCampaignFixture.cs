@@ -60,7 +60,8 @@ internal sealed class RestaurantCampaignFixture : IAsyncDisposable
         Storage.Setup(row => row.GetFileAsync(It.IsAny<string>())).ReturnsAsync(new GetFileResponse([1, 2, 3], "image/jpeg"));
         Storage.Setup(row => row.DeleteFileAsync(It.IsAny<string>())).Returns(Task.CompletedTask);
         Service = new(new BaseRepository<RestaurantCampaign>(Db), Access, restaurants, sessions, Files,
-            new RestaurantCampaignTestTransactions(Db), audit, Storage.Object, TimeProvider.System);
+            new RestaurantCampaignTestTransactions(Db), audit, Storage.Object, TimeProvider.System,
+            new ECafe.Infrastructure.Services.Campaigns.CampaignPublicationWriter(Db));
     }
 
     /// <summary>Sintetik hesabın seçilmiş menecer profilini yaradır; canlı JWT və konfiqurasiya istifadə olunmur.</summary>
