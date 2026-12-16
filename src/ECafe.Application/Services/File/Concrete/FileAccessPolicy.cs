@@ -15,18 +15,28 @@ namespace ECafe.Application.Services.FileAccess.Concrete
 
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IAuthorizationService _authorization;
+        private readonly Services.RestaurantCampaigns.IRestaurantCampaignAccess? _campaignAccess;
 
-        public FileAccessPolicy(IHttpContextAccessor httpContextAccessor, IAuthorizationService authorization)
+        public FileAccessPolicy(IHttpContextAccessor httpContextAccessor, IAuthorizationService authorization,
+            Services.RestaurantCampaigns.IRestaurantCampaignAccess? campaignAccess = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _authorization = authorization;
+            _campaignAccess = campaignAccess;
         }
 
-        /// <summary>Müqavilə faylında restoran aidiyyəti ilə yanaşı mərkəzi müqavilə baxış icazəsini də yoxlayır.</summary>
+        /// <summary>Kampaniya şəkli üçün canlı menecer aidiyyətini, müqavilə faylı üçün mövcud baxış icazəsini yoxlayır.</summary>
         public async Task EnsureCurrentUserCanAccessAsync(Domain.Entities.File file)
         {
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
+            if (file.RestaurantCampaigns.Count > 0)
+            {
+                if (_campaignAccess is null) throw new ForbiddenException(ErrorCode.AccessDenied);
+                foreach (var restaurantId in file.RestaurantCampaigns.Select(row => row.RestaurantId).Distinct())
+                    await _campaignAccess.RequireManagerAsync(restaurantId, CancellationToken.None);
+                return;
+            }
             if (file.RestaurantContracts.Count == 0)
             {
                 EnsureCurrentUserCanAccess(file);
@@ -49,6 +59,8 @@ namespace ECafe.Application.Services.FileAccess.Concrete
         {
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
+            if (file.RestaurantCampaigns.Count > 0)
+                throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.TemporaryUpload)
             {
                 if (IsCurrentUserSuperAdmin() || file.CreatedBy == GetCurrentUserId().ToString())

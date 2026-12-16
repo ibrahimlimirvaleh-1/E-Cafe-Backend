@@ -4379,6 +4379,82 @@ namespace ECafe.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaign", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreationFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("ImageFileId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ImageFileId")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.HasIndex("RestaurantId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("RestaurantId", "IsPublished", "Id");
+
+                    b.ToTable("restaurant_campaigns", "core", t =>
+                        {
+                            t.HasCheckConstraint("campaign_publication_consistent", "\"IsPublished\" = (\"PublishedAt\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("campaign_version_positive", "\"Version\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantContract", b =>
                 {
                     b.Property<int>("Id")
@@ -9273,6 +9349,35 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("RestaurantGroup");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaign", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.File", "ImageFile")
+                        .WithMany("RestaurantCampaigns")
+                        .HasForeignKey("ImageFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ImageFile");
+
+                    b.Navigation("Restaurant");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantContract", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.File", "File")
@@ -9739,6 +9844,8 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("ReservationPaymentProofs");
 
                     b.Navigation("ReservationRefundTransferProofs");
+
+                    b.Navigation("RestaurantCampaigns");
 
                     b.Navigation("RestaurantContracts");
 

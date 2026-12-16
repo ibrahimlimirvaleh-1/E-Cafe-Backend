@@ -3,6 +3,7 @@ namespace ECafe.Application.Common.Audit
     public static class AuditEntityTypes
     {
         public const string Restaurant = "Restaurant";
+        public const string RestaurantCampaign = "RestaurantCampaign";
         public const string Contract = "Contract";
         public const string User = "User";
         public const string ProductAnnouncement = "ProductAnnouncement";

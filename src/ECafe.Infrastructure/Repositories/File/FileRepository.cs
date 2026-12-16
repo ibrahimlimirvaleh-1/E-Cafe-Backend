@@ -13,6 +13,12 @@ namespace ECafe.Infrastructure.Repositories.File
             _context = context;
         }
 
+        /// <summary>Kampaniya bağlaması, əl ilə silmə və cleanup-u eyni fayl sətrinin transaction kilidi ilə ardıcıllaşdırır.</summary>
+        public Task AcquireWriteLockAsync(int fileId, CancellationToken token = default)
+            => _context.Database.IsRelational()
+                ? _context.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM common.files WHERE id = {fileId} FOR UPDATE", token)
+                : Task.CompletedTask;
+
         public Task<Domain.Entities.File?> GetAttachableByIdAsync(int fileId)
             => AttachableQuery()
                 .FirstOrDefaultAsync(file => file.Id == fileId);
@@ -27,6 +33,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByIdAsync(int fileId)
             => _context.Files
+                .Include(file => file.RestaurantCampaigns)
                 .Include(file => file.FileType)
                 .Include(file => file.Items)
                 .Include(file => file.User)
@@ -41,6 +48,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByTokenAsync(string token)
             => _context.Files
+                .Include(file => file.RestaurantCampaigns)
                 .Include(file => file.FileType)
                 .Include(file => file.Items)
                 .Include(file => file.User)
@@ -60,7 +68,7 @@ namespace ECafe.Infrastructure.Repositories.File
             => _context.Files
                 .AnyAsync(file =>
                     file.Id == fileId &&
-                    (file.Items.Any() ||
+                    (file.RestaurantCampaigns.Any() || file.Items.Any() ||
                      file.User != null ||
                      file.RestaurantContracts.Any() ||
                      file.ReservationPaymentProofs.Any() ||
@@ -74,10 +82,11 @@ namespace ECafe.Infrastructure.Repositories.File
                 .Take(take)
                 .ToListAsync();
 
+        /// <summary>Kampaniyaya bağlanmış şəkli yenidən bağlama və sahibsiz fayl təmizlənməsindən çıxarır.</summary>
         private IQueryable<Domain.Entities.File> AttachableQuery()
             => _context.Files
                 .Where(file =>
-                    !file.Items.Any() &&
+                    !file.RestaurantCampaigns.Any() && !file.Items.Any() &&
                     file.User == null &&
                     !file.RestaurantContracts.Any() &&
                     !file.ReservationPaymentProofs.Any() &&
