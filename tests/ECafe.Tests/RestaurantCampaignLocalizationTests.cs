@@ -20,7 +20,7 @@ public sealed class RestaurantCampaignLocalizationTests(TranslationBootstrap boo
         using var stream = assembly.GetManifestResourceStream(name)!;
         using var data = JsonDocument.Parse(stream);
         var entries = data.RootElement.EnumerateObject().ToArray();
-        Assert.Equal(51, entries.Length);
+        Assert.Equal(53, entries.Length);
         foreach (var entry in entries)
         {
             Assert.StartsWith("ui.restaurantCampaigns.", entry.Name);

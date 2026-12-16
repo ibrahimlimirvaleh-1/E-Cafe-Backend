@@ -1,3 +1,4 @@
+using System.Globalization;
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.DTOs.File;
 using ECafe.Application.DTOs.RestaurantCampaigns;
@@ -25,7 +26,8 @@ public sealed partial class RestaurantCampaignManager
     public async Task<ManagerCampaign> GetAsync(int restaurantId, int campaignId, CancellationToken token)
     {
         await access.RequireManagerAsync(restaurantId, token);
-        var row = await repository.Query(row => row.RestaurantId == restaurantId && row.Id == campaignId).SingleOrDefaultAsync(token)
+        var row = await repository.Query(row => row.RestaurantId == restaurantId && row.Id == campaignId)
+            .Include(row => row.Translations).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(ErrorCode.CampaignNotFound);
         await access.RequireManagerAsync(restaurantId, token);
         return Map(row);
@@ -35,7 +37,8 @@ public sealed partial class RestaurantCampaignManager
     {
         await access.RequireManagerAsync(restaurantId, token);
         if (requestId == Guid.Empty) throw Invalid();
-        var row = await repository.Query(row => row.RestaurantId == restaurantId && row.RequestId == requestId).SingleOrDefaultAsync(token)
+        var row = await repository.Query(row => row.RestaurantId == restaurantId && row.RequestId == requestId)
+            .Include(row => row.Translations).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(ErrorCode.CampaignNotFound);
         await access.RequireManagerAsync(restaurantId, token);
         return Map(row);
@@ -45,12 +48,20 @@ public sealed partial class RestaurantCampaignManager
     {
         await access.RequirePublicAsync(restaurantId, token);
         ValidateCursor(beforeId);
+        var languageId = TranslationPolicy.LanguageId(CultureInfo.CurrentUICulture.Name);
         var rows = await PageQuery(restaurantId, beforeId).Where(row => row.IsPublished)
             .Take(RestaurantCampaignPolicy.PageSize + 1)
-            .Select(row => new { row.Id, row.RestaurantId, row.Title, row.Body, row.ImageFileId, row.PublishedAt }).ToListAsync(token);
+            .Select(row => new
+            {
+                row.Id, row.RestaurantId, row.Title, row.Body, row.ImageFileId, row.PublishedAt,
+                Translation = row.Translations.Where(value => value.LanguageId == languageId &&
+                        value.LanguageId != TranslationPolicy.DefaultLanguageId && value.Language.IsActive)
+                    .Select(value => new { value.Title, value.Body }).FirstOrDefault()
+            }).ToListAsync(token);
         await access.RequirePublicAsync(restaurantId, token);
         var items = rows.Take(RestaurantCampaignPolicy.PageSize).Select(row => new PublicCampaign(row.Id, row.RestaurantId,
-            row.Title, row.Body, row.ImageFileId.HasValue ? RestaurantCampaignRoutes.ImageUrl(row.RestaurantId, row.Id, true) : null,
+            row.Translation?.Title ?? row.Title, row.Translation?.Body ?? row.Body,
+            row.ImageFileId.HasValue ? RestaurantCampaignRoutes.ImageUrl(row.RestaurantId, row.Id, true) : null,
             Offset(row.PublishedAt!.Value))).ToArray();
         var more = rows.Count > items.Length;
         return new(items, more, more ? items[^1].Id : null);
@@ -77,6 +88,7 @@ public sealed partial class RestaurantCampaignManager
     /// <summary>ID üzrə sabit keyset səhifələməsi yalnız soruşulan restoran daxilində tətbiq olunur.</summary>
     private IOrderedQueryable<Domain.Entities.RestaurantCampaign> PageQuery(int restaurantId, int? beforeId)
         => repository.Query(row => row.RestaurantId == restaurantId && (!beforeId.HasValue || row.Id < beforeId.Value))
+            .Include(row => row.Translations)
             .OrderByDescending(row => row.Id);
 
     /// <summary>Etibarsız cursor-u ilk səhifə kimi şərh edib gizli fallback yaratmır.</summary>

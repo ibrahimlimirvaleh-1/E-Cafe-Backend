@@ -23,6 +23,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +39,43 @@ public sealed class RestaurantCampaignHttpTests
 {
     private const string Collection = "/api/v1/restaurants/7101/campaigns";
     private const string PublicCollection = "/api/v1/public/restaurants/7101/campaigns";
+
+    [Theory]
+    [InlineData("en", "English title", "Base body")]
+    [InlineData("ru", "Base title", "Russian body")]
+    public async Task AcceptLanguageLocalizesPublicContentWithoutChangingManagerSource(string language, string title, string body)
+    {
+        await using var f = new RestaurantCampaignFixture();
+        await f.SeedAsync();
+        foreach (var code in new[] { "az", "en", "ru" })
+            if (!await f.Db.Languages.AnyAsync(row => row.Code == code))
+                f.Db.Languages.Add(new() { Id = ECafe.Domain.Policies.TranslationPolicy.LanguageId(code), Code = code, Name = code });
+        await f.Db.SaveChangesAsync();
+        await using var app = await HostAsync(f);
+        using var client = app.GetTestClient();
+        Authenticate(client);
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+        using var creation = await client.PostAsJsonAsync(Collection, RestaurantCampaignTranslationTests.Request());
+        Assert.Equal(HttpStatusCode.OK, creation.StatusCode);
+        var created = (await creation.Content.ReadFromJsonAsync<ManagerCampaign>())!;
+        Assert.Equal("Base title", created.Title);
+        Assert.Equal(2, created.Translations!.Count);
+        using var publication = await client.PostAsJsonAsync(Collection + $"/{created.Id}/publish", new CampaignVersionRequest(1));
+        Assert.Equal(HttpStatusCode.OK, publication.StatusCode);
+        using var raw = await client.GetAsync(Collection + $"/{created.Id}");
+        Assert.Equal("Base title", (await raw.Content.ReadFromJsonAsync<ManagerCampaign>())!.Title);
+        client.DefaultRequestHeaders.Clear();
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(language);
+        using var response = await client.GetAsync(PublicCollection);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var localized = Assert.Single((await response.Content.ReadFromJsonAsync<PublicCampaignPage>())!.Items);
+        Assert.Equal(title, localized.Title);
+        Assert.Equal(body, localized.Body);
+        Assert.DoesNotContain("translations", await response.Content.ReadAsStringAsync());
+        using var foreign = await client.GetAsync(PublicCollection.Replace("7101", "7102"));
+        Assert.Empty((await foreign.Content.ReadFromJsonAsync<PublicCampaignPage>())!.Items);
+    }
 
     [Fact]
     public async Task AnonymousReadsAndManagerPublicationUseActualMvcAndDatabaseService()
@@ -178,6 +216,11 @@ public sealed class RestaurantCampaignHttpTests
         builder.Logging.ClearProviders();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddControllers().AddApplicationPart(typeof(RestaurantCampaignController).Assembly);
+        builder.Services.Configure<RequestLocalizationOptions>(options =>
+        {
+            options.SetDefaultCulture("az").AddSupportedCultures("az", "en", "ru").AddSupportedUICultures("az", "en", "ru");
+            options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
+        });
         builder.Services.AddSingleton<IErrorMessageProvider>(new ErrorMessageProvider());
         builder.Services.AddSingleton(Mock.Of<ICriticalEventReporter>());
         builder.Services.AddAuthentication("campaign-test").AddScheme<AuthenticationSchemeOptions, RestaurantCampaignTestAuthentication>("campaign-test", _ => { });
@@ -201,6 +244,7 @@ public sealed class RestaurantCampaignHttpTests
             new RestaurantCampaignFixture(f.Db, requestContext: sp.GetRequiredService<IHttpContextAccessor>()).Service);
         builder.Services.AddEcafeRateLimiting(builder.Configuration);
         var app = builder.Build();
+        app.UseRequestLocalization();
         app.UseMiddleware<ExceptionHandlingMiddleware>();
         app.UseRouting();
         app.UseRateLimiter();

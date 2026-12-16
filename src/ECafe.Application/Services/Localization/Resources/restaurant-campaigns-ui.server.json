@@ -249,6 +249,16 @@
     "en": "Saved campaign restored. Review its current state.",
     "ru": "Сохранённая акция восстановлена. Проверьте текущее состояние."
   },
+  "ui.restaurantCampaigns.optionalTranslation": {
+    "az": "İstəyə bağlı tərcümə",
+    "en": "Optional translation",
+    "ru": "Необязательный перевод"
+  },
+  "ui.restaurantCampaigns.translationInvalid": {
+    "az": "Mətni yoxlayın. Maksimum {{count}} simvol daxil edin.",
+    "en": "Check the text. Enter no more than {{count}} characters.",
+    "ru": "Проверьте текст. Максимум символов: {{count}}."
+  },
   "ui.restaurantCampaigns.reviewCurrent": {
     "az": "Serverdəki son vəziyyət yükləndi. Dəyişiklik etməzdən əvvəl nəzərdən keçirin.",
     "en": "The latest server state was loaded. Review it before changing anything.",
