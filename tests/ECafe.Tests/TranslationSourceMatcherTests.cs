@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Text.RegularExpressions;
 using ECafe.Application.Services.Localization;
 using ECafe.Application.Services.Localization.Concrete;
 using Xunit;
@@ -77,12 +75,9 @@ public sealed class TranslationSourceMatcherTests
     }
 
     [Fact]
-    public void SinglePlaceholderBypassesRegexAndPreservesTheEntireCapture()
+    public void SinglePlaceholderPreservesTheEntireCapture()
     {
         var matcher = new TranslationSourceMatcher([new("template", "[{value}].+")]);
-        var templates = Templates(matcher);
-        var original = templates[0];
-        templates[0] = (new Regex(@"\Anever-execute-this-pattern\z"), original.Key, original.Names, original.Prefix, original.Suffix);
 
         const string capture = "first\nsecond [literal].+ <script>{amount}</script>";
         var match = matcher.Match("[" + capture + "].+");
@@ -95,14 +90,9 @@ public sealed class TranslationSourceMatcherTests
     [Theory]
     [InlineData("en", "You are eligible for a refund of 20.00 AZN. You can request the refund.")]
     [InlineData("ru", "Вам доступен возврат 20.00 AZN. Вы можете подать запрос на возврат.")]
-    public void FirstRefundTranslationDoesNotDependOnSingleCaptureRegex(string language, string expected)
+    public void FirstRefundTranslationPreservesTheAmountAndLanguage(string language, string expected)
     {
         var bootstrap = new TranslationBootstrap();
-        var templates = Templates(bootstrap.SourceMatcher);
-        var index = templates.FindIndex(template => template.Key == "api.refund.requestEligibility");
-        Assert.True(index >= 0);
-        var original = templates[index];
-        templates[index] = (new Regex(@"\Anever-execute-this-pattern\z"), original.Key, original.Names, original.Prefix, original.Suffix);
         const string source = "20.00 AZN geri ödəniş hüququnuz var. Geri ödəniş üçün müraciət edə bilərsiniz.";
 
         var match = bootstrap.SourceMatcher.Match(source);
@@ -121,37 +111,103 @@ public sealed class TranslationSourceMatcherTests
     }
 
     [Fact]
-    public void RegexTimeoutReturnsNoTranslationWithoutBreakingLaterRequests()
+    public void MultiplePlaceholdersMatchLongInputOnTheFirstCallAndKeepLaterExactMatches()
     {
         var matcher = new TranslationSourceMatcher([new("template", "{first}{value}"), new("exact", "Known text")]);
-        var templates = Templates(matcher);
-        var original = templates[0];
-        var timingOut = new Regex(@"\A(a+)+\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1));
-        templates[0] = (timingOut, original.Key, original.Names, original.Prefix, original.Suffix);
         var source = new string('a', 12000) + "!";
-
-        Assert.Throws<RegexMatchTimeoutException>(() => timingOut.Match(source));
-        Assert.Null(matcher.Match(source));
+        var match = matcher.Match(source)!;
+        Assert.Equal("", match.Arguments["first"]);
+        Assert.Equal(source, match.Arguments["value"]);
         Assert.Equal("exact", matcher.Match("Known text")!.Key);
-        templates[0] = original;
         Assert.Equal("value", matcher.Match("value")!.Arguments["value"]);
     }
 
     [Fact]
-    public void UnrelatedLiteralEdgesAreSkippedBeforeRegexExecution()
+    public void UnrelatedLiteralEdgesAreSkippedBeforeParameterMatching()
     {
         var matcher = new TranslationSourceMatcher([new("unrelated", "Other {first}{value} end"), new("wanted", "{value}")]);
-        var templates = Templates(matcher);
-        var original = templates[0];
-        templates[0] = (new Regex(@"\A(a+)+\z", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(1)),
-            original.Key, original.Names, original.Prefix, original.Suffix);
         var source = new string('a', 12000) + "!";
 
         Assert.Equal("wanted", matcher.Match(source)!.Key);
     }
 
-    /// <summary>Vaxt bitməsini deterministik yaratmaq üçün yalnız testdə regex-i dəyişir; istehsal regex seçimləri və public API dəyişmir.</summary>
-    private static List<(Regex Pattern, string Key, string[] Names, string Prefix, string Suffix)> Templates(TranslationSourceMatcher matcher)
-        => (List<(Regex Pattern, string Key, string[] Names, string Prefix, string Suffix)>)
-            typeof(TranslationSourceMatcher).GetField("_templates", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(matcher)!;
+    [Fact]
+    public void LiteralScannerPreservesLazyCaptureSemanticsAcrossBoundedCorpus()
+    {
+        string[] templates = ["{a}", "{a}/{b}", "{a}/{a}", "{a}{b}", "ab{a}ba{b}ab", "{a}/a{b}/",
+            "{a}a{b}b{c}", "/{a}/{b}/", "{a}aba{b}bab{c}", "{a}{{b}}/{a}",
+            "aba{a}xy{b}\r\n", "{a}/{a}\r\n", "aba{a}İı{b}\r\n"];
+        var sources = Corpus().ToArray();
+        foreach (var template in templates)
+        {
+            var matcher = new TranslationSourceMatcher([new("key", template)]);
+            var oracle = new TranslationSourceMatcherRegexOracle(template);
+            foreach (var source in sources)
+            {
+                var expected = oracle.Match(source);
+                var actual = matcher.Match(source);
+                Assert.Equal(expected is null, actual is null);
+                if (expected is null) continue;
+                Assert.Equal(expected.OrderBy(pair => pair.Key), actual!.Arguments.OrderBy(pair => pair.Key));
+            }
+        }
+    }
+
+    [Fact]
+    public void ColdKitchenPreparingMessageResolvesAndRendersBothTargetLanguages()
+    {
+        var bootstrap = new TranslationBootstrap();
+        var localizer = new TextLocalizer(new Microsoft.AspNetCore.Http.HttpContextAccessor(), bootstrap);
+        const string source = "Mətbəx Masa-1 üçün #1 nömrəli sifarişi hazırlamağa başladı.";
+        var match = localizer.ResolveNotificationSource(source)!;
+        Assert.Equal("notification.waiterOrderPreparing.message", match.Key);
+        Assert.Equal("Masa-1", match.Arguments["tableName"]); Assert.Equal("1", match.Arguments["orderId"]);
+        Assert.Equal("The kitchen started preparing order #1 for Masa-1.",
+            TextLocalizer.Render(bootstrap.Snapshot.ForLanguage("en").Messages, match.Key, source, match.Arguments));
+        Assert.Equal("Кухня начала готовить заказ № 1 для стола Masa-1.",
+            TextLocalizer.Render(bootstrap.Snapshot.ForLanguage("ru").Messages, match.Key, source, match.Arguments));
+    }
+
+    [Fact]
+    public void SharedMatcherCanResolveMultipleParametersConcurrentlyWithoutMutableMatchState()
+    {
+        var matcher = new TranslationSourceMatcher([new("key", "Table {table} / Order {id}.")]);
+        Parallel.For(0, 200, index =>
+        {
+            var match = matcher.Match($"Table {index} / Order {index + 1}.")!;
+            Assert.Equal(index.ToString(), match.Arguments["table"]);
+            Assert.Equal((index + 1).ToString(), match.Arguments["id"]);
+        });
+    }
+
+    [Theory]
+    [InlineData("aba{first}xy{second}\r\n", "aba123xy4\r\n", "123", "4")]
+    [InlineData("aba{first}İı{second}\r\n", "aba🧁İıa\r\n", "🧁", "a")]
+    [InlineData("{first}/{second}\r\n", "42/43\r\n", "42", "43")]
+    public void LineEndingTemplatesPreserveActualCapturedText(string template, string source, string first, string second)
+    {
+        var matcher = new TranslationSourceMatcher([new("key", template)]);
+        var match = matcher.Match(source)!;
+        Assert.Equal(first, match.Arguments["first"]);
+        Assert.Equal(second, match.Arguments["second"]);
+    }
+
+    [Fact]
+    public void LineEndingDoesNotEraseTheRepeatedNameEqualityGuard()
+    {
+        var matcher = new TranslationSourceMatcher([new("key", "{id}/{id}\r\n")]);
+        Assert.Equal("42", matcher.Match("42/42\r\n")!.Arguments["id"]);
+        Assert.Null(matcher.Match("42/43\r\n"));
+    }
+    /// <summary>Qısa təkrar/overlap nümunələrini tam yaradır; regex oracle yalnız bu məhdud test məlumatı üzərində işləyir.</summary>
+    private static IEnumerable<string> Corpus()
+    {
+        var level = new[] { string.Empty };
+        for (var length = 0; length <= 6; length++)
+        {
+            foreach (var value in level) yield return value;
+            level = level.SelectMany(value => new[] { value + "a", value + "b", value + "/" }).ToArray();
+        }
+        foreach (var value in new[] { "first\nsecond", "<script>{id}</script>", "ababa/bab", " / ", "[]", "{value}", "aba123xy4\r\n", "42/42\r\n", "42/43\r\n", "aba🧁İıa\r\n" }) yield return value;
+    }
 }
