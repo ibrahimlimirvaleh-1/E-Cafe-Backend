@@ -761,10 +761,11 @@ public sealed partial class OrderStockPostgresTests
         }
 
         /// <summary>Hər sorğuya ayrıca bağlantı verir; real vaxt testində istehsaldakı atomik outbox interceptor-unu da aktiv edir.</summary>
-        public ECafeDbContext Context(bool realtime = false)
+        public ECafeDbContext Context(bool realtime = false, Microsoft.EntityFrameworkCore.Diagnostics.IInterceptor? probe = null)
         {
             var options = new DbContextOptionsBuilder<ECafeDbContext>().UseNpgsql(_connection, builder => builder.CommandTimeout(10));
             if (realtime) options.AddInterceptors(new ECafe.Infrastructure.Services.Realtime.RealtimeOutboxInterceptor());
+            if (probe != null) options.AddInterceptors(probe);
             return new(options.Options);
         }
 

@@ -16,8 +16,26 @@ public static class RateLimitingServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var publicWindow = configuration.GetValue("RateLimiting:PublicRead:WindowSeconds", 60);
+        var aggregatePublicLimit = configuration.GetValue<int?>("RateLimiting:PublicRead:AggregateIpPermitLimit")
+            ?? configuration.GetValue("RateLimiting:PublicRead:PermitLimit", 60);
+        if (publicWindow <= 0 || aggregatePublicLimit <= 0)
+            throw new InvalidOperationException("Public read window and aggregate IP limit must be positive.");
         services.AddRateLimiter(options =>
         {
+            // İctimai sorğuların ümumi IP büdcəsi saxlanır; ayrıca istifadəçi büdcəsi shared Wi-Fi üçün tənzimlənə bilər.
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+            {
+                var policy = context.GetEndpoint()?.Metadata.GetOrderedMetadata<EnableRateLimitingAttribute>().LastOrDefault()?.PolicyName;
+                if (policy != RateLimitPolicyNames.PublicRead) return RateLimitPartition.GetNoLimiter("not-public");
+                return RateLimitPartition.GetFixedWindowLimiter(GetPartitionKey(context, false), _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = aggregatePublicLimit,
+                    Window = TimeSpan.FromSeconds(publicWindow),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+            });
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (context, cancellationToken) =>
             {
@@ -117,7 +135,8 @@ public static class RateLimitingServiceCollectionExtensions
                 RateLimitPolicyNames.PublicRead,
                 "RateLimiting:PublicRead",
                 permitLimit: 60,
-                windowSeconds: 60);
+                windowSeconds: 60,
+                partitionByUserWhenAuthenticated: true);
         });
 
         return services;
@@ -156,10 +175,12 @@ public static class RateLimitingServiceCollectionExtensions
             var userId = context.User.FindFirstValue(AuthenticationClaimTypes.UserId)
                          ?? context.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (!string.IsNullOrWhiteSpace(userId))
+            if (int.TryParse(userId, out var id) && id > 0)
                 return $"user:{userId}";
         }
 
-        return $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}";
+        var address = context.Connection.RemoteIpAddress;
+        if (address?.IsIPv4MappedToIPv6 == true) address = address.MapToIPv4();
+        return $"ip:{address?.ToString() ?? "unknown"}";
     }
 }
