@@ -10,6 +10,9 @@ public static class RestaurantReviewPolicy
 {
     public const int MaxCommentLength = 1000;
     public const int PageSize = 20;
+    public const decimal MinimumRating = 1m;
+    public const decimal MaximumRating = 5m;
+    public const decimal RatingStep = 0.1m;
     private static readonly int Served = StatusIds.Build(StatusType.Order, (int)OrderStatus.Served);
     private static readonly int Closed = StatusIds.Build(StatusType.Order, (int)OrderStatus.Closed);
     private static readonly int ClosedSession = StatusIds.TableSession(TableSessionStatus.Closed);
@@ -28,10 +31,18 @@ public static class RestaurantReviewPolicy
         return IsEligible(session) ? "Eligible" : "ServiceNotReceived";
     }
 
-    /// <summary>Ulduzu 1–5 tam ədəd saxlayır; mövcud mətn sütununun 1000 simvol həddini yeni biznes limiti olmadan qoruyur.</summary>
-    public static string? Comment(int rating, string? text)
+    /// <summary>1–5 aralığında 0.1 addımını yuvarlaqlaşdırmadan yoxlayır; tam qiymətin əvvəlki receipt fingerprint-ini saxlayır.</summary>
+    public static decimal NormalizeRating(decimal rating)
     {
-        if (rating is < 1 or > 5 || text?.Length > MaxCommentLength || text?.Contains('\0') == true)
+        if (rating < MinimumRating || rating > MaximumRating || rating % RatingStep != 0)
+            throw new BusinessRuleException(ErrorCode.ReviewInvalid);
+        return rating == decimal.Truncate(rating) ? decimal.Truncate(rating) : decimal.Round(rating, 1);
+    }
+
+    /// <summary>Mövcud mətn sütununun 1000 simvol həddini qoruyur və boş qeydi null kimi saxlayır.</summary>
+    public static string? Comment(string? text)
+    {
+        if (text?.Length > MaxCommentLength || text?.Contains('\0') == true)
             throw new BusinessRuleException(ErrorCode.ReviewInvalid);
         return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
     }

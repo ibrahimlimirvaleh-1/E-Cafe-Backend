@@ -370,9 +370,9 @@
     "ru": "Не публикуйте личные данные."
   },
   "ui.restaurantReviews.ratingRequired": {
-    "az": "Restorana 1–5 ulduzla qiymət verin.",
-    "en": "Rate the restaurant from 1 to 5 stars.",
-    "ru": "Оцените ресторан от 1 до 5 звёзд."
+    "az": "1–5 aralığında 0.1 addımla qiymət daxil edin (məsələn, 3.4 və ya 3,4).",
+    "en": "Enter a rating from 1 to 5 in steps of 0.1 (for example, 3.4).",
+    "ru": "Введите оценку от 1 до 5 с шагом 0,1 (например, 3,4)."
   },
   "ui.restaurantReviews.sending": {
     "az": "Göndərilir…",
@@ -513,5 +513,25 @@
     "az": "{{count}} qiymətləndirmə",
     "en": "{{count}} ratings",
     "ru": "{{count}} оценки"
+  },
+  "ui.restaurantReviews.ratingHint": {
+    "az": "1–5 · addım 0.1. Nöqtə və ya vergül istifadə edə bilərsiniz.",
+    "en": "1–5 · steps of 0.1. You can use a dot or comma.",
+    "ru": "1–5 · шаг 0,1. Можно использовать точку или запятую."
+  },
+  "ui.restaurantReviews.decreaseRating": {
+    "az": "Qiyməti azalt",
+    "en": "Decrease rating",
+    "ru": "Уменьшить оценку"
+  },
+  "ui.restaurantReviews.increaseRating": {
+    "az": "Qiyməti artır",
+    "en": "Increase rating",
+    "ru": "Увеличить оценку"
+  },
+  "ui.restaurantReviews.ratingValue": {
+    "az": "Qiymət: {{value}} / 5",
+    "en": "Rating: {{value}} / 5",
+    "ru": "Оценка: {{value}} / 5"
   }
 }
