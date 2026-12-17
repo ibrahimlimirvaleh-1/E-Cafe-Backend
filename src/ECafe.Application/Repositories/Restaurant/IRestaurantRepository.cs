@@ -14,7 +14,8 @@ namespace ECafe.Application.Repositories.Restaurant
 
         Task<Domain.Entities.Restaurant?> GetRestaurantInfoAsync(int id);
 
-        Task<Domain.Entities.Restaurant?> GetPublicRestaurantInfoAsync(int id);
+        Task<Domain.Entities.Restaurant?> GetPublicRestaurantInfoAsync(int id,
+            PublicRestaurantReadScope scope = PublicRestaurantReadScope.Profile);
 
         Task<bool> HasRestaurantActiveContractAsync(int id);
 

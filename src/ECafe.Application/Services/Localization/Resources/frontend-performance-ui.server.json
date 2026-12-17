@@ -1,0 +1,42 @@
+{
+  "ui.http.timeout": {
+    "az": "Sorğu vaxtında cavab vermədi. Yenidən göndərməzdən əvvəl əməliyyatın nəticəsini yoxlayın.",
+    "en": "The request did not respond in time. Check the operation's result before sending it again.",
+    "ru": "Запрос не ответил вовремя. Проверьте результат операции перед повторной отправкой."
+  },
+  "ui.http.refreshTimeout": {
+    "az": "Sessiyanın yoxlanması vaxtında tamamlanmadı. Yenidən cəhd edin.",
+    "en": "The session check did not finish in time. Try again.",
+    "ru": "Проверка сеанса не завершилась вовремя. Повторите попытку."
+  },
+  "ui.route.loading": {
+    "az": "Səhifə yüklənir…",
+    "en": "Loading page…",
+    "ru": "Загрузка страницы…"
+  },
+  "ui.route.failed": {
+    "az": "Səhifə yüklənmədi",
+    "en": "Page could not be loaded",
+    "ru": "Не удалось загрузить страницу"
+  },
+  "ui.route.failureHint": {
+    "az": "Bağlantını yoxlayıb yenidən cəhd edin. Heç bir əməliyyat avtomatik təkrar göndərilmir.",
+    "en": "Check your connection and try again. No operation is automatically resubmitted.",
+    "ru": "Проверьте соединение и повторите попытку. Операции не отправляются повторно автоматически."
+  },
+  "ui.route.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Check again",
+    "ru": "Проверить ещё раз"
+  },
+  "ui.route.reload": {
+    "az": "Səhifəni yenilə",
+    "en": "Reload page",
+    "ru": "Обновить страницу"
+  },
+  "ui.profileRead.failed": {
+    "az": "Restoran məlumatı yüklənmədi. Yenidən yoxlayın.",
+    "en": "Restaurant information could not be loaded. Check again.",
+    "ru": "Не удалось загрузить данные ресторана. Проверьте ещё раз."
+  }
+}

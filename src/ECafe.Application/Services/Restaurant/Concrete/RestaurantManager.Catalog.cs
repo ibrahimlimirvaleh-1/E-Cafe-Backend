@@ -7,6 +7,7 @@ using ECafe.Domain.Exceptions;
 using ECafe.Domain.Services;
 using ECafe.Shared.DTOs;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ECafe.Application.Services.Restaurant.Concrete;
 
@@ -28,7 +29,9 @@ public partial class RestaurantManager
             query = query.Where(row => row.RestaurantGroupId == catalogFilter.RestaurantGroupId.Value && row.RestaurantGroup != null);
 
         var filterByDeposit = catalogFilter.DepositFreeOnly || catalogFilter.MaxDepositAmount.HasValue;
-        var requiresGlobalEvaluation = catalogFilter.OpenNow || filterByDeposit;
+        if (filterByDeposit)
+            query = await ApplyCatalogDepositFilterAsync(query, catalogFilter, reservationDate, now, cancellationToken);
+        var requiresGlobalEvaluation = catalogFilter.OpenNow;
         var totalCount = requiresGlobalEvaluation ? 0 : await query.CountAsync(cancellationToken);
         var skip = (int)Math.Min((long)(filter.PageNumber - 1) * filter.PageSize, int.MaxValue);
         // Saat qurşağı qaydası SQL-də təkrarlanmır; bütün kataloqdan yalnız kiçik metadata oxunur.
@@ -44,21 +47,16 @@ public partial class RestaurantManager
             : await candidateQuery.Select(row => new CatalogCandidate { Id = row.Id, TimeZone = row.TimeZone })
                 .ToListAsync(cancellationToken);
         if (catalogFilter.OpenNow)
+        {
+            var localTimes = candidates.Select(row => row.TimeZone ?? string.Empty).Distinct().ToDictionary(zone => zone,
+                zone => RestaurantTimeZoneConverter.ToRestaurantLocalTime(now, zone));
             candidates = candidates.Where(row => RestaurantWorkingHoursCalculator.TryGetActiveInterval(
-                row.WorkingHours, RestaurantTimeZoneConverter.ToRestaurantLocalTime(now, row.TimeZone), out _)).ToList();
-
-        var deposits = filterByDeposit
-            ? await GetCatalogDepositsAsync(candidates, reservationDate, now, cancellationToken)
-            : new Dictionary<int, CatalogDeposit>();
-        if (filterByDeposit)
-            candidates = candidates.Where(row =>
-                (!catalogFilter.DepositFreeOnly || deposits[row.Id].Amount == 0m) &&
-                (!catalogFilter.MaxDepositAmount.HasValue || deposits[row.Id].Amount <= catalogFilter.MaxDepositAmount.Value)).ToList();
+                row.WorkingHours, localTimes[row.TimeZone ?? string.Empty], out _)).ToList();
+        }
 
         if (requiresGlobalEvaluation) totalCount = candidates.Count;
         var page = requiresGlobalEvaluation ? candidates.Skip(skip).Take(filter.PageSize).ToList() : candidates;
-        if (!filterByDeposit)
-            deposits = await GetCatalogDepositsAsync(page, reservationDate, now, cancellationToken);
+        var deposits = await GetCatalogDepositsAsync(page, reservationDate, now, cancellationToken);
         var ids = page.Select(row => row.Id).ToArray();
         var restaurants = ids.Length == 0 ? [] : await query.Where(row => ids.Contains(row.Id))
             .OrderBy(row => row.Name).ThenBy(row => row.Id).ToListAsync(cancellationToken);
@@ -89,6 +87,35 @@ public partial class RestaurantManager
         if (filter.RestaurantGroupId <= 0)
             throw new BadRequestException(ErrorCode.InvalidRestaurantGroupId);
     }
+
+    /// <summary>Depozit şərtini paging-dən əvvəl SQL-ə keçirir; yalnız fərqli saat qurşaqlarının yerli tarixini mövcud converter ilə hesablayır.</summary>
+    private static async Task<IQueryable<Domain.Entities.Restaurant>> ApplyCatalogDepositFilterAsync(
+        IQueryable<Domain.Entities.Restaurant> query, PublicRestaurantCatalogFilter filter, DateOnly? requestedDate,
+        DateTimeOffset now, CancellationToken token)
+    {
+        if (requestedDate.HasValue)
+            return query.Where(DepositMatches(filter, requestedDate.Value));
+        var zones = await query.Select(row => row.TimeZone).Distinct().ToListAsync(token);
+        var parameter = Expression.Parameter(typeof(Domain.Entities.Restaurant), "restaurant");
+        Expression body = Expression.Constant(false);
+        foreach (var group in zones.GroupBy(zone => DateOnly.FromDateTime(
+            RestaurantTimeZoneConverter.ToRestaurantLocalTime(now, zone).DateTime)))
+        {
+            var values = group.ToArray();
+            Expression<Func<Domain.Entities.Restaurant, bool>> zoneMatches = row => values.Contains(row.TimeZone);
+            var amountMatches = DepositMatches(filter, group.Key);
+            body = Expression.OrElse(body, Expression.AndAlso(Expression.Invoke(zoneMatches, parameter),
+                Expression.Invoke(amountMatches, parameter)));
+        }
+        return query.Where(Expression.Lambda<Func<Domain.Entities.Restaurant, bool>>(body, parameter));
+    }
+
+    /// <summary>Tarixə qayda yoxdursa sıfır götürür; decimal dəqiqliyi, depozitsiz və inklüziv maksimum şərtlərini birlikdə saxlayır.</summary>
+    private static Expression<Func<Domain.Entities.Restaurant, bool>> DepositMatches(PublicRestaurantCatalogFilter filter, DateOnly date)
+        => row => (!filter.DepositFreeOnly || (row.DepositRules.Where(rule => rule.ReservationDate == date)
+                .Select(rule => (decimal?)rule.Amount).FirstOrDefault() ?? 0m) == 0m) &&
+            (!filter.MaxDepositAmount.HasValue || (row.DepositRules.Where(rule => rule.ReservationDate == date)
+                .Select(rule => (decimal?)rule.Amount).FirstOrDefault() ?? 0m) <= filter.MaxDepositAmount.Value);
 
     /// <summary>Seçilmiş tarixi, yaxud hər restoranın yerli bu gününü istifadə edir; qaydaları tarix üzrə toplu oxuyub qaydasız günü sıfır saxlayır.</summary>
     private async Task<Dictionary<int, CatalogDeposit>> GetCatalogDepositsAsync(

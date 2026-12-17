@@ -1,0 +1,8 @@
+# REVIEW CANDIDATE ONLY. Do not apply before measuring API + DB/Redis/worker headroom.
+# docker compose -f docker-compose.production.yml -f docker-compose.capacity.example.yml config
+# Each value is deliberately required; no unmeasured production defaults are imposed.
+services:
+  api:
+    mem_limit: ${ECAFE_API_MEMORY_LIMIT:?Set measured API memory budget}
+    cpus: ${ECAFE_API_CPU_LIMIT:?Set measured API CPU budget}
+    pids_limit: ${ECAFE_API_PIDS_LIMIT:?Set measured process/thread budget}

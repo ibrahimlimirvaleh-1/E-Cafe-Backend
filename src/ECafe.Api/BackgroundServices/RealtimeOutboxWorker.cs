@@ -4,7 +4,7 @@ namespace ECafe.Api.BackgroundServices;
 
 public sealed class RealtimeOutboxWorker(IServiceScopeFactory scopes, ILogger<RealtimeOutboxWorker> logger) : BackgroundService
 {
-    /// <summary>Yeni scope ilə saniyəlik etibarlı invalidation çatdırır; dayanmada transaction ləğv edilir və siqnallar bazada qalır.</summary>
+    /// <summary>Yeni scope ilə invalidation çatdırır; dayanmada təsdiqlənməmiş lease-lər müddət bitəndə eyni event ID ilə bərpa olunur.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));

@@ -39,8 +39,6 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
                 .Include(r => r.RestaurantGroup)
                 .Include(r => r.Files)
                 .Include(r => r.WorkingHours)
-                .Include(r => r.Categories)
-                    .ThenInclude(c => c.Items)
                 .AsSplitQuery()
                 .Where(r => r.IsActive && r.Contracts.Any(c => c.StatusId == activeContractStatusId));
         }
@@ -80,30 +78,31 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
                 .FirstOrDefaultAsync(r => r.Id == id && r.IsActive);
         }
 
-        public Task<Domain.Entities.Restaurant?> GetPublicRestaurantInfoAsync(int id)
+        /// <summary>Public cavabın tələb etdiyi əlaqələri ayrıca oxuyur; bağlanmış masa tarixçəsini və əlaqəsiz menyu/personalı yükləmir.</summary>
+        public Task<Domain.Entities.Restaurant?> GetPublicRestaurantInfoAsync(int id,
+            PublicRestaurantReadScope scope = PublicRestaurantReadScope.Profile)
         {
             var activeContractStatusId = StatusIds.Contract(ContractStatus.Active);
-
-            return Query()
-                .Include(r => r.RestaurantGroup)
-                .Include(r => r.Files)
-                .Include(r => r.WorkingHours)
-                .Include(r => r.Tables)
-                    .ThenInclude(t => t.TableSessions)
-                .Include(r => r.Categories)
-                    .ThenInclude(c => c.Items)
-                        .ThenInclude(i => i.File)
-                .Include(r => r.UserRestaurants)
+            var openSession = StatusIds.TableSession(TableSessionStatus.Open);
+            var waiter = (int)RoleCode.Waiter;
+            var query = Query(r => r.Id == id && r.IsActive &&
+                r.Contracts.Any(c => c.StatusId == activeContractStatusId));
+            if (scope == PublicRestaurantReadScope.Profile)
+                query = query.Include(r => r.RestaurantGroup).Include(r => r.Files).Include(r => r.WorkingHours);
+            if (scope is PublicRestaurantReadScope.Profile or PublicRestaurantReadScope.Tables)
+                query = query.Include(r => r.Tables.Where(t => t.IsActive))
+                    .ThenInclude(t => t.TableSessions.Where(s => s.StatusId == openSession && s.ClosedAt == null));
+            if (scope is PublicRestaurantReadScope.Profile or PublicRestaurantReadScope.Menu)
+                query = query.Include(r => r.Categories.Where(c => c.IsActive))
+                    .ThenInclude(c => c.Items.Where(i => i.IsActive && i.IsAvailable))
+                        .ThenInclude(i => i.File);
+            if (scope is PublicRestaurantReadScope.Profile or PublicRestaurantReadScope.Staff)
+                query = query.Include(r => r.UserRestaurants.Where(ur => ur.IsActive && ur.User.IsActive && ur.RoleId == waiter))
+                    .ThenInclude(ur => ur.Role)
+                    .Include(r => r.UserRestaurants.Where(ur => ur.IsActive && ur.User.IsActive && ur.RoleId == waiter))
                     .ThenInclude(ur => ur.User)
-                        .ThenInclude(u => u.Role)
-                .Include(r => r.UserRestaurants)
-                    .ThenInclude(ur => ur.User)
-                        .ThenInclude(u => u.File)
-                .AsSplitQuery()
-                .FirstOrDefaultAsync(r =>
-                    r.Id == id &&
-                    r.IsActive &&
-                    r.Contracts.Any(c => c.StatusId == activeContractStatusId));
+                        .ThenInclude(u => u.File);
+            return query.AsSplitQuery().FirstOrDefaultAsync();
         }
 
         public Task<bool> HasRestaurantActiveContractAsync(int id)

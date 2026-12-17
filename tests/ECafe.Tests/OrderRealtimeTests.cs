@@ -164,6 +164,43 @@ public sealed class OrderRealtimeTests
         Assert.Equal("InvalidRealtimePayload", item.LastError);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UnresponsiveNotifierStillHasABoundedWaitAndLeavesTheEventForRetry(bool notification)
+    {
+        await using var db = await CreateAsync();
+        if (notification)
+            db.Notifications.Add(new Notification { UserId = 2, Title = "Synthetic", Message = "Synthetic" });
+        else
+            (await db.Orders.SingleAsync()).StatusId = 2004;
+        await db.SaveChangesAsync();
+        var item = await db.OutboxEvents.SingleAsync();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var notifier = new Mock<IUserRealtimeNotifier>(MockBehavior.Strict);
+        CancellationToken deliveryToken = default;
+        if (notification)
+            notifier.Setup(row => row.NotifyNotificationsChangedAsync(2, It.IsAny<CancellationToken>()))
+                .Returns<int, CancellationToken>((_, token) => { deliveryToken = token; return release.Task; });
+        else
+            notifier.Setup(row => row.NotifyOrderChangedAsync(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<OrderChangedEvent>(), It.IsAny<CancellationToken>()))
+                .Returns<IReadOnlyCollection<int>, OrderChangedEvent, CancellationToken>((_, _, token) => { deliveryToken = token; return release.Task; });
+        try
+        {
+            Assert.Equal(1, await new RealtimeOutboxProcessor(db, notifier.Object, new(db)).ProcessAsync(1)
+                .WaitAsync(TimeSpan.FromSeconds(10)));
+            Assert.False(release.Task.IsCompleted);
+            Assert.True(deliveryToken.IsCancellationRequested);
+            Assert.Null(item.ProcessedAt);
+            Assert.Equal(1, item.RetryCount);
+            Assert.Equal("RealtimeDeliveryFailed", item.LastError);
+            Assert.NotNull(item.LockedUntil);
+            Assert.Equal(0, await new RealtimeOutboxProcessor(db, notifier.Object, new(db)).ProcessAsync(1));
+        }
+        finally { release.TrySetResult(); }
+        notifier.VerifyAll();
+    }
+
     [Fact]
     public async Task NotificationOutboxDoesNotSendToDeactivatedAccounts()
     {

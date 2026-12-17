@@ -50,6 +50,35 @@ public sealed class TranslationCatalogTests
     private const string Key = "api.error.InvalidCredentials";
 
     [Fact]
+    public async Task PerformanceMessagesAreEmbeddedAndCanBeManagedThroughTheExistingDraftPublishFlow()
+    {
+        string[] keys = ["ui.http.timeout", "ui.http.refreshTimeout", "ui.route.loading", "ui.route.failed",
+            "ui.route.failureHint", "ui.route.retry", "ui.route.reload", "ui.profileRead.failed"];
+        var bootstrap = new TranslationBootstrap();
+        Assert.Contains(typeof(TranslationBootstrap).Assembly.GetManifestResourceNames(),
+            name => name.EndsWith("frontend-performance-ui.server.json", StringComparison.Ordinal));
+        foreach (var key in keys)
+        {
+            TranslationPolicy.ValidateText(bootstrap.Snapshot.Entries[key]);
+            foreach (var language in TranslationPolicy.Languages)
+                Assert.False(string.IsNullOrWhiteSpace(bootstrap.Snapshot.ForLanguage(language).Messages[key]));
+        }
+        await using var f = await Fixture.CreateAsync();
+        var draft = await f.Service.GetDraftAsync(default);
+        Assert.All(keys, key => Assert.Contains(draft.Entries, row => row.Key == key));
+        var changed = keys.Select(key => new TranslationEntryResponse(key, "AZ yenilənib", "EN updated", "RU обновлено")).ToList();
+        var saved = await f.Service.SaveDraftAsync(new SaveTranslationDraftRequest { ExpectedRevision = draft.Revision, Entries = changed }, default);
+        await f.Service.PublishAsync(saved.Revision, null, default);
+        var published = await f.Service.GetPublishedAsync(default);
+        foreach (var key in keys)
+        {
+            Assert.Equal("AZ yenilənib", published.ForLanguage("az").Messages[key]);
+            Assert.Equal("EN updated", published.ForLanguage("en").Messages[key]);
+            Assert.Equal("RU обновлено", published.ForLanguage("ru").Messages[key]);
+        }
+    }
+
+    [Fact]
     public void FrozenRelationalSeedIsEmbeddedAndDoesNotDependOnFutureBootstrapEdits()
     {
         var sql = RelationalTranslationCatalogSeed.ReadSql();

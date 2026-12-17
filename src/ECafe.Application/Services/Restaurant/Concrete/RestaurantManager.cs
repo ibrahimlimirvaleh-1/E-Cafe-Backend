@@ -197,19 +197,19 @@ namespace ECafe.Application.Services.Restaurant.Concrete
 
         public async Task<List<PublicMenuCategoryDto>> GetPublicRestaurantMenuAsync(int restaurantId)
         {
-            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId);
+            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId, PublicRestaurantReadScope.Menu);
             return await MapToPublicMenuAsync(restaurant);
         }
 
         public async Task<List<PublicStaffDto>> GetPublicRestaurantStaffAsync(int restaurantId)
         {
-            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId);
+            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId, PublicRestaurantReadScope.Staff);
             return await MapToPublicStaffAsync(restaurant);
         }
 
         public async Task<List<PublicTableDto>> GetPublicRestaurantTablesAsync(int restaurantId)
         {
-            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId);
+            var restaurant = await GetPublicRestaurantEntityAsync(restaurantId, PublicRestaurantReadScope.Tables);
             return MapToPublicTables(restaurant);
         }
 
@@ -588,12 +588,14 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             assign(await TryGenerateFileUrlAsync(token));
         }
 
-        private async Task<Domain.Entities.Restaurant> GetPublicRestaurantEntityAsync(int restaurantId)
+        /// <summary>Aktiv müqavilə və public aidiyyət sərhədini saxlayaraq yalnız endpoint üçün lazım olan əlaqələri seçir.</summary>
+        private async Task<Domain.Entities.Restaurant> GetPublicRestaurantEntityAsync(int restaurantId,
+            PublicRestaurantReadScope scope = PublicRestaurantReadScope.Profile)
         {
             if (restaurantId <= 0)
                 throw new BusinessRuleException(ErrorCode.InvalidRestaurantId);
 
-            var restaurant = await _restaurantRepository.GetPublicRestaurantInfoAsync(restaurantId);
+            var restaurant = await _restaurantRepository.GetPublicRestaurantInfoAsync(restaurantId, scope);
             if (restaurant is null)
                 throw new BusinessRuleException(ErrorCode.PublicRestaurantNotFound);
 
