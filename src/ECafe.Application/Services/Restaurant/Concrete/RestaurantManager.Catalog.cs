@@ -62,8 +62,12 @@ public partial class RestaurantManager
             .OrderBy(row => row.Name).ThenBy(row => row.Id).ToListAsync(cancellationToken);
         var response = (await Task.WhenAll(restaurants.Select(row => MapToPublicListItemAsync(row, now)))).ToList();
         var campaigns = await _campaignDiscovery.GetAsync(ids, cancellationToken);
+        var ratings = await ReviewSummariesAsync(ids, cancellationToken);
         foreach (var item in response)
         {
+            var rating = ratings.GetValueOrDefault(item.Id, ECafe.Application.DTOs.RestaurantReviews.ReviewSummary.Empty);
+            item.RatingAverage = rating.Average;
+            item.RatingCount = rating.Count;
             item.Campaigns = campaigns.GetValueOrDefault(item.Id, ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary.Empty);
             item.DepositAmount = deposits[item.Id].Amount;
             item.DepositDate = deposits[item.Id].Date;

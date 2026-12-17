@@ -1,0 +1,517 @@
+{
+  "ui.restaurantReviews.title": {
+    "az": "Rəylər",
+    "en": "Reviews",
+    "ru": "Отзывы"
+  },
+  "ui.restaurantReviews.subtitle": {
+    "az": "Bu restorandakı ziyarətlər barədə müştəri rəyləri.",
+    "en": "Customer reviews of visits to this restaurant.",
+    "ru": "Отзывы клиентов о посещениях этого ресторана."
+  },
+  "ui.restaurantReviews.yourVisit": {
+    "az": "Ziyarətiniz",
+    "en": "Your visit",
+    "ru": "Ваш визит"
+  },
+  "ui.restaurantReviews.noVisits": {
+    "az": "Hesabınıza bağlı ziyarət tapılmadı.",
+    "en": "No visits linked to your account.",
+    "ru": "Посещения, связанные с вашим аккаунтом, не найдены."
+  },
+  "ui.restaurantReviews.moreVisits": {
+    "az": "Əvvəlki ziyarətlər",
+    "en": "Earlier visits",
+    "ru": "Предыдущие визиты"
+  },
+  "ui.restaurantReviews.reactionsFailed": {
+    "az": "Bəyənmələr yenilənmədi. Yenidən yoxlayın.",
+    "en": "Likes could not be refreshed. Try again.",
+    "ru": "Не удалось обновить отметки «Нравится». Повторите проверку."
+  },
+  "ui.restaurantReviews.viewLatest": {
+    "az": "Son saxlanmış vəziyyətə bax",
+    "en": "View latest saved state",
+    "ru": "Посмотреть последнее сохранённое состояние"
+  },
+  "ui.restaurantReviews.awaiting": {
+    "az": "Admin baxışını gözləyir",
+    "en": "Awaiting admin review",
+    "ru": "Ожидает проверки администратора"
+  },
+  "ui.restaurantReviews.awaitingHint": {
+    "az": "Bu ziyarət üzrə rəyiniz admin yoxlamasından sonra yayımlana bilər. Redaktə və yenidən yaratma bu məhdudiyyəti aradan qaldırmır.",
+    "en": "Your review for this visit requires admin review before publication. Editing or recreating it does not remove this restriction.",
+    "ru": "Отзыв об этом визите может быть опубликован после проверки администратором. Редактирование или повторное создание не снимает ограничение."
+  },
+  "ui.restaurantReviews.draftKept": {
+    "az": "Məlumat dəyişib. Qaralamanız saxlanılıb; son vəziyyəti müqayisə edin.",
+    "en": "The saved state changed. Your draft is kept; compare it with the latest state.",
+    "ru": "Данные изменились. Черновик сохранён; сравните его с последними данными."
+  },
+  "ui.restaurantReviews.latestSaved": {
+    "az": "Son saxlanmış vəziyyət",
+    "en": "Latest saved state",
+    "ru": "Последнее сохранённое состояние"
+  },
+  "ui.restaurantReviews.noCurrentReview": {
+    "az": "Hazırda aktiv rəy yoxdur.",
+    "en": "There is no active review.",
+    "ru": "Активного отзыва сейчас нет."
+  },
+  "ui.restaurantReviews.useLatestVersion": {
+    "az": "Qaralama ilə bu versiyadan davam et",
+    "en": "Continue with draft on this version",
+    "ru": "Продолжить с черновиком на этой версии"
+  },
+  "ui.restaurantReviews.edit": {
+    "az": "Redaktə et",
+    "en": "Edit",
+    "ru": "Изменить"
+  },
+  "ui.restaurantReviews.delete": {
+    "az": "Sil",
+    "en": "Delete",
+    "ru": "Удалить"
+  },
+  "ui.restaurantReviews.write": {
+    "az": "Rəy yaz",
+    "en": "Write a review",
+    "ru": "Написать отзыв"
+  },
+  "ui.restaurantReviews.deleteConfirm": {
+    "az": "Rəyiniz silinsin?",
+    "en": "Delete your review?",
+    "ru": "Удалить ваш отзыв?"
+  },
+  "ui.restaurantReviews.deleteHint": {
+    "az": "Bal, bəyənmələr və cavab görünən rəydən çıxarılacaq. Eyni uyğun ziyarət üçün yenidən rəy yaza bilərsiniz.",
+    "en": "The rating, likes and reply will be removed from the visible review. You can review the same eligible visit again.",
+    "ru": "Оценка, отметки и ответ будут удалены из видимого отзыва. Вы сможете снова оставить отзыв об этом подходящем визите."
+  },
+  "ui.restaurantReviews.deleteYes": {
+    "az": "Sil",
+    "en": "Delete",
+    "ru": "Удалить"
+  },
+  "ui.restaurantReviews.textTooLong": {
+    "az": "Mətn maksimum {{count}} simvol ola bilər.",
+    "en": "Text can contain up to {{count}} characters.",
+    "ru": "Текст может содержать не более {{count}} символов."
+  },
+  "ui.restaurantReviews.eligibility.Eligible": {
+    "az": "Bu ziyarət üçün rəy yaza bilərsiniz.",
+    "en": "You can review this visit.",
+    "ru": "Вы можете оставить отзыв об этом визите."
+  },
+  "ui.restaurantReviews.eligibility.AccountOpen": {
+    "az": "Rəy hesab bağlandıqdan sonra açılır.",
+    "en": "Reviews become available after the account is closed.",
+    "ru": "Отзыв станет доступен после закрытия счёта."
+  },
+  "ui.restaurantReviews.eligibility.ServiceNotReceived": {
+    "az": "Rəy üçün bu ziyarətdə göstərilmiş xidmət təsdiqlənməlidir.",
+    "en": "Confirmed service during this visit is required to review it.",
+    "ru": "Для отзыва требуется подтверждённое обслуживание во время визита."
+  },
+  "ui.restaurantReviews.eligibility.AlreadyReviewed": {
+    "az": "Bu ziyarət üçün rəyiniz artıq var.",
+    "en": "You have already reviewed this visit.",
+    "ru": "Вы уже оставили отзыв об этом визите."
+  },
+  "ui.restaurantReviews.loginHint": {
+    "az": "Rəy yazmaq və bəyənmək üçün müştəri hesabınıza daxil olun.",
+    "en": "Sign in to your customer account to review or like.",
+    "ru": "Войдите в аккаунт клиента, чтобы оставить отзыв или отметку."
+  },
+  "ui.restaurantReviews.login": {
+    "az": "Daxil ol",
+    "en": "Sign in",
+    "ru": "Войти"
+  },
+  "ui.restaurantReviews.manage": {
+    "az": "Restoran rəyləri",
+    "en": "Restaurant reviews",
+    "ru": "Отзывы о ресторане"
+  },
+  "ui.restaurantReviews.denied": {
+    "az": "Bu görünüşə giriş icazəniz yoxdur.",
+    "en": "You do not have access to this view.",
+    "ru": "У вас нет доступа к этому разделу."
+  },
+  "ui.restaurantReviews.more": {
+    "az": "Daha çox",
+    "en": "Load more",
+    "ru": "Показать ещё"
+  },
+  "ui.restaurantReviews.ownLike": {
+    "az": "Öz rəyinizi bəyənə bilməzsiniz.",
+    "en": "You cannot like your own review.",
+    "ru": "Нельзя поставить отметку своему отзыву."
+  },
+  "ui.restaurantReviews.publicList": {
+    "az": "Müştəri rəyləri",
+    "en": "Customer reviews",
+    "ru": "Отзывы клиентов"
+  },
+  "ui.restaurantReviews.checking": {
+    "az": "Nəticə yoxlanılır…",
+    "en": "Checking the result…",
+    "ru": "Проверяем результат…"
+  },
+  "ui.restaurantReviews.storageUnavailable": {
+    "az": "Əməliyyat təhlükəsiz saxlanmadı. Bu görünüşdə yeni sorğu göndərilməyəcək.",
+    "en": "The operation could not be stored safely. No new request will be sent in this view.",
+    "ru": "Не удалось безопасно сохранить операцию. Новый запрос в этом разделе не будет отправлен."
+  },
+  "ui.restaurantReviews.notRecorded": {
+    "az": "Saxlanmış nəticə tapılmadı. Eyni sorğunu yenidən göndərə bilərsiniz.",
+    "en": "No saved result was found. You can retry the same request.",
+    "ru": "Сохранённый результат не найден. Можно повторить тот же запрос."
+  },
+  "ui.restaurantReviews.requestConflict": {
+    "az": "Bu sorğu başqa məlumatla qeydə alınıb. Avtomatik təkrar dayandırıldı.",
+    "en": "This request was recorded with different data. Automatic recovery has stopped.",
+    "ru": "Запрос записан с другими данными. Автоматическое восстановление остановлено."
+  },
+  "ui.restaurantReviews.changed": {
+    "az": "Son saxlanmış məlumat dəyişib. Qaralamanız itməyib.",
+    "en": "The saved data changed. Your draft has not been lost.",
+    "ru": "Сохранённые данные изменились. Черновик не потерян."
+  },
+  "ui.restaurantReviews.invalid": {
+    "az": "Əməliyyat qəbul edilmədi. Məlumatı və cari icazəni yoxlayın.",
+    "en": "The operation was not accepted. Check your data and current access.",
+    "ru": "Операция не принята. Проверьте данные и текущий доступ."
+  },
+  "ui.restaurantReviews.unknown": {
+    "az": "Nəticə hələ məlum deyil. Yeni sorğu yaratmadan eyni əməliyyatı yoxlayın.",
+    "en": "The outcome is not known yet. Check the same operation before starting another.",
+    "ru": "Результат пока неизвестен. Проверьте ту же операцию, не создавая новую."
+  },
+  "ui.restaurantReviews.recorded": {
+    "az": "Əməliyyat qeydə alınıb. Cari saxlanmış vəziyyət yenilənib.",
+    "en": "The operation was recorded. The current saved state has been refreshed.",
+    "ru": "Операция записана. Текущее сохранённое состояние обновлено."
+  },
+  "ui.restaurantReviews.checkResult": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.restaurantReviews.retrySame": {
+    "az": "Eyni sorğunu yenidən göndər",
+    "en": "Retry the same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.restaurantReviews.managerActions": {
+    "az": "Rəyin idarə edilməsi",
+    "en": "Review management",
+    "ru": "Управление отзывом"
+  },
+  "ui.restaurantReviews.noLongerVisible": {
+    "az": "Bu rəy artıq idarə siyahısında görünmür.",
+    "en": "This review is no longer visible in the management list.",
+    "ru": "Этот отзыв больше не отображается в списке управления."
+  },
+  "ui.restaurantReviews.otherManagerReply": {
+    "az": "Cavabı başqa menecer yazıb. Onun cavabını dəyişə və silə bilməzsiniz.",
+    "en": "Another manager wrote this reply. You cannot edit or delete it.",
+    "ru": "Ответ написал другой менеджер. Вы не можете изменить или удалить его."
+  },
+  "ui.restaurantReviews.editReply": {
+    "az": "Cavabı redaktə et",
+    "en": "Edit reply",
+    "ru": "Изменить ответ"
+  },
+  "ui.restaurantReviews.reply": {
+    "az": "Cavab yaz",
+    "en": "Write a reply",
+    "ru": "Написать ответ"
+  },
+  "ui.restaurantReviews.deleteReply": {
+    "az": "Cavabı sil",
+    "en": "Delete reply",
+    "ru": "Удалить ответ"
+  },
+  "ui.restaurantReviews.deleteReplyConfirm": {
+    "az": "Restoran adından yazdığınız cavab silinsin?",
+    "en": "Delete the reply you wrote on behalf of the restaurant?",
+    "ru": "Удалить ответ, который вы написали от имени ресторана?"
+  },
+  "ui.restaurantReviews.report": {
+    "az": "Platformaya şikayət et",
+    "en": "Report to platform",
+    "ru": "Пожаловаться платформе"
+  },
+  "ui.restaurantReviews.reportReason": {
+    "az": "Şikayətin səbəbi",
+    "en": "Reason for report",
+    "ru": "Причина жалобы"
+  },
+  "ui.restaurantReviews.reportHint": {
+    "az": "Şikayət rəyi avtomatik gizlətmir. Platforma admini baxacaq.",
+    "en": "A report does not hide the review automatically. A platform admin will review it.",
+    "ru": "Жалоба не скрывает отзыв автоматически. Её рассмотрит администратор платформы."
+  },
+  "ui.restaurantReviews.noReply": {
+    "az": "Hazırda cavab yoxdur.",
+    "en": "There is no reply.",
+    "ru": "Ответа пока нет."
+  },
+  "ui.restaurantReviews.selectReview": {
+    "az": "Siyahıdan rəy seçin.",
+    "en": "Select a review from the list.",
+    "ru": "Выберите отзыв из списка."
+  },
+  "ui.restaurantReviews.moderation": {
+    "az": "Rəylərin moderasiyası",
+    "en": "Review moderation",
+    "ru": "Модерация отзывов"
+  },
+  "ui.restaurantReviews.moderate": {
+    "az": "Platforma qərarı",
+    "en": "Platform decision",
+    "ru": "Решение платформы"
+  },
+  "ui.restaurantReviews.hidden": {
+    "az": "Gizlidir",
+    "en": "Hidden",
+    "ru": "Скрыт"
+  },
+  "ui.restaurantReviews.visible": {
+    "az": "Görünəndir",
+    "en": "Visible",
+    "ru": "Виден"
+  },
+  "ui.restaurantReviews.authorDeleted": {
+    "az": "Müəllif silib",
+    "en": "Deleted by author",
+    "ru": "Удалён автором"
+  },
+  "ui.restaurantReviews.moderationHint": {
+    "az": "Məhdudiyyət ziyarətə tətbiq olunur. Aşağı bal təkbaşına gizlətmə səbəbi deyil. Bərpa müəllifin sildiyi rəyi geri qaytarmır.",
+    "en": "The restriction applies to the visit. A low rating alone is not grounds for hiding. Restoring does not undo an author's deletion.",
+    "ru": "Ограничение относится к визиту. Низкая оценка сама по себе не причина скрытия. Восстановление не отменяет удаление автором."
+  },
+  "ui.restaurantReviews.hide": {
+    "az": "Gizlət",
+    "en": "Hide",
+    "ru": "Скрыть"
+  },
+  "ui.restaurantReviews.restore": {
+    "az": "Bərpa et",
+    "en": "Restore",
+    "ru": "Восстановить"
+  },
+  "ui.restaurantReviews.decisionReason": {
+    "az": "Qərarın səbəbi",
+    "en": "Reason for decision",
+    "ru": "Причина решения"
+  },
+  "ui.restaurantReviews.confirm": {
+    "az": "Təsdiqlə",
+    "en": "Confirm",
+    "ru": "Подтвердить"
+  },
+  "ui.restaurantReviews.reports": {
+    "az": "Şikayətlər",
+    "en": "Reports",
+    "ru": "Жалобы"
+  },
+  "ui.restaurantReviews.noReports": {
+    "az": "Şikayət yoxdur.",
+    "en": "No reports.",
+    "ru": "Жалоб нет."
+  },
+  "ui.restaurantReviews.history": {
+    "az": "Qərar tarixçəsi",
+    "en": "Decision history",
+    "ru": "История решений"
+  },
+  "ui.restaurantReviews.reportCount": {
+    "az": "{{count}} şikayət",
+    "en": "{{count}} reports",
+    "ru": "Жалоб: {{count}}"
+  },
+  "ui.restaurantReviews.ratingLink": {
+    "az": "{{average}} bal · {{count}} qiymətləndirmə. Rəylərə bax.",
+    "en": "{{average}} stars · {{count}} ratings. View reviews.",
+    "ru": "Оценка {{average}} · {{count}} оценок. Посмотреть отзывы."
+  },
+  "ui.restaurantReviews.yourRating": {
+    "az": "Restorana qiymətiniz",
+    "en": "Your restaurant rating",
+    "ru": "Ваша оценка ресторана"
+  },
+  "ui.restaurantReviews.experience": {
+    "az": "Ziyarətiniz necə keçdi?",
+    "en": "How was your visit?",
+    "ru": "Как прошло ваше посещение?"
+  },
+  "ui.restaurantReviews.yourReview": {
+    "az": "Rəyiniz",
+    "en": "Your review",
+    "ru": "Ваш отзыв"
+  },
+  "ui.restaurantReviews.optional": {
+    "az": "İstəyə bağlı",
+    "en": "Optional",
+    "ru": "Необязательно"
+  },
+  "ui.restaurantReviews.privacy": {
+    "az": "Rəyiniz yalnız adınızla görünəcək.",
+    "en": "Only your first name will be shown with your review.",
+    "ru": "С отзывом будет отображаться только ваше имя."
+  },
+  "ui.restaurantReviews.personalData": {
+    "az": "Şəxsi məlumat paylaşmayın.",
+    "en": "Do not share personal information.",
+    "ru": "Не публикуйте личные данные."
+  },
+  "ui.restaurantReviews.ratingRequired": {
+    "az": "Restorana 1–5 ulduzla qiymət verin.",
+    "en": "Rate the restaurant from 1 to 5 stars.",
+    "ru": "Оцените ресторан от 1 до 5 звёзд."
+  },
+  "ui.restaurantReviews.sending": {
+    "az": "Göndərilir…",
+    "en": "Submitting…",
+    "ru": "Отправка…"
+  },
+  "ui.restaurantReviews.save": {
+    "az": "Dəyişiklikləri saxla",
+    "en": "Save changes",
+    "ru": "Сохранить изменения"
+  },
+  "ui.restaurantReviews.post": {
+    "az": "Rəyi paylaş",
+    "en": "Post review",
+    "ru": "Опубликовать отзыв"
+  },
+  "ui.restaurantReviews.cancel": {
+    "az": "İmtina",
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "ui.restaurantReviews.edited": {
+    "az": "Redaktə olunub",
+    "en": "Edited",
+    "ru": "Изменено"
+  },
+  "ui.restaurantReviews.replyTitle": {
+    "az": "Restoranın cavabı",
+    "en": "Restaurant response",
+    "ru": "Ответ ресторана"
+  },
+  "ui.restaurantReviews.like": {
+    "az": "Bəyən",
+    "en": "Like",
+    "ru": "Нравится"
+  },
+  "ui.restaurantReviews.unlike": {
+    "az": "Bəyənməni geri götür",
+    "en": "Unlike",
+    "ru": "Убрать отметку «Нравится»"
+  },
+  "ui.restaurantReviews.starsOnly": {
+    "az": "Mətnsiz qiymətləndirmə",
+    "en": "Rating without a written review",
+    "ru": "Оценка без текста"
+  },
+  "ui.restaurantReviews.stars_one": {
+    "az": "{{count}} ulduz",
+    "en": "{{count}} star",
+    "ru": "{{count}} звезда"
+  },
+  "ui.restaurantReviews.likes_one": {
+    "az": "{{count}} bəyənmə",
+    "en": "{{count}} like",
+    "ru": "{{count}} отметка «Нравится»"
+  },
+  "ui.restaurantReviews.stars_few": {
+    "az": "{{count}} ulduz",
+    "en": "{{count}} stars",
+    "ru": "{{count}} звезды"
+  },
+  "ui.restaurantReviews.likes_few": {
+    "az": "{{count}} bəyənmə",
+    "en": "{{count}} likes",
+    "ru": "{{count}} отметки «Нравится»"
+  },
+  "ui.restaurantReviews.stars_many": {
+    "az": "{{count}} ulduz",
+    "en": "{{count}} stars",
+    "ru": "{{count}} звёзд"
+  },
+  "ui.restaurantReviews.likes_many": {
+    "az": "{{count}} bəyənmə",
+    "en": "{{count}} likes",
+    "ru": "{{count}} отметок «Нравится»"
+  },
+  "ui.restaurantReviews.stars_other": {
+    "az": "{{count}} ulduz",
+    "en": "{{count}} stars",
+    "ru": "{{count}} звезды"
+  },
+  "ui.restaurantReviews.likes_other": {
+    "az": "{{count}} bəyənmə",
+    "en": "{{count}} likes",
+    "ru": "{{count}} отметки «Нравится»"
+  },
+  "ui.restaurantReviews.overall": {
+    "az": "Restoranın ümumi qiymətləndirilməsi",
+    "en": "Overall restaurant rating",
+    "ru": "Общая оценка ресторана"
+  },
+  "ui.restaurantReviews.noRatings": {
+    "az": "Hələ qiymətləndirmə yoxdur",
+    "en": "No ratings yet",
+    "ru": "Пока нет оценок"
+  },
+  "ui.restaurantReviews.ratingUnavailable": {
+    "az": "Qiymətləndirmə məlumatı hələ alınmayıb.",
+    "en": "Rating information is not available yet.",
+    "ru": "Данные об оценке пока недоступны."
+  },
+  "ui.restaurantReviews.loading": {
+    "az": "Rəylər yüklənir…",
+    "en": "Loading reviews…",
+    "ru": "Загрузка отзывов…"
+  },
+  "ui.restaurantReviews.loadFailed": {
+    "az": "Rəylər yüklənmədi",
+    "en": "Could not load reviews",
+    "ru": "Не удалось загрузить отзывы"
+  },
+  "ui.restaurantReviews.empty": {
+    "az": "Hələ rəy yoxdur",
+    "en": "No reviews yet",
+    "ru": "Пока нет отзывов"
+  },
+  "ui.restaurantReviews.retry": {
+    "az": "Yenidən yoxla",
+    "en": "Try again",
+    "ru": "Повторить"
+  },
+  "ui.restaurantReviews.ratings_one": {
+    "az": "{{count}} qiymətləndirmə",
+    "en": "{{count}} rating",
+    "ru": "{{count}} оценка"
+  },
+  "ui.restaurantReviews.ratings_few": {
+    "az": "{{count}} qiymətləndirmə",
+    "en": "{{count}} ratings",
+    "ru": "{{count}} оценки"
+  },
+  "ui.restaurantReviews.ratings_many": {
+    "az": "{{count}} qiymətləndirmə",
+    "en": "{{count}} ratings",
+    "ru": "{{count}} оценок"
+  },
+  "ui.restaurantReviews.ratings_other": {
+    "az": "{{count}} qiymətləndirmə",
+    "en": "{{count}} ratings",
+    "ru": "{{count}} оценки"
+  }
+}

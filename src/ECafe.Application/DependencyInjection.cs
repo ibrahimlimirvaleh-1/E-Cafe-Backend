@@ -107,6 +107,9 @@ namespace ECafe.Application
             services.AddScoped<Services.SiteAppearance.ISiteHolidayService, Services.SiteAppearance.SiteHolidayManager>();
             services.AddScoped<Services.RestaurantCampaigns.IRestaurantCampaignAccess, Services.RestaurantCampaigns.RestaurantCampaignAccess>();
             services.AddScoped<Services.RestaurantCampaigns.IRestaurantCampaignService, Services.RestaurantCampaigns.RestaurantCampaignManager>();
+            services.AddScoped<Services.RestaurantReviews.RestaurantReviewAccess>();
+            services.AddScoped<Services.RestaurantReviews.IRestaurantReviewService, Services.RestaurantReviews.RestaurantReviewManager>();
+            services.AddScoped<Services.RestaurantReviews.IRestaurantReviewSummary, Services.RestaurantReviews.RestaurantReviewSummary>();
             services.AddScoped<IEmailService, EmailManager>();
             services.AddScoped<EmailOutboxManager>();
             services.AddScoped<IEmailOutboxService>(provider => provider.GetRequiredService<EmailOutboxManager>());

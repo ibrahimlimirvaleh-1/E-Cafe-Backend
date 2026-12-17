@@ -288,5 +288,13 @@ public enum ErrorCode
     CampaignChanged = 5164,
     CampaignRequestConflict = 5165,
     SiteHolidayInvalid = 5166,
-    SiteHolidayChanged = 5167
+    SiteHolidayChanged = 5167,
+    ReviewInvalid = 5168,
+    ReviewNotFound = 5169,
+    ReviewVisitIneligible = 5170,
+    ReviewChanged = 5171,
+    ReviewAlreadyExists = 5172,
+    ReviewRequestConflict = 5173,
+    ReviewRequestNotFound = 5174,
+    ReviewSelfReaction = 5175
 }

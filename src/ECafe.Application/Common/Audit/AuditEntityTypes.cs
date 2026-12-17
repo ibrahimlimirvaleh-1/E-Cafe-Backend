@@ -5,6 +5,8 @@ namespace ECafe.Application.Common.Audit
         public const string SiteHolidaySetting = "SiteHolidaySetting";
         public const string Restaurant = "Restaurant";
         public const string RestaurantCampaign = "RestaurantCampaign";
+        public const string RestaurantReview = "RestaurantReview";
+        public const string RestaurantReviewVisit = "RestaurantReviewVisit";
         public const string Contract = "Contract";
         public const string User = "User";
         public const string ProductAnnouncement = "ProductAnnouncement";
