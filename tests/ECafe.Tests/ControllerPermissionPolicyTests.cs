@@ -33,6 +33,8 @@ public sealed class ControllerPermissionPolicyTests
     [InlineData(typeof(MobileAppController), nameof(MobileAppController.UpdateRestaurantModule), PermissionCode.ManageMobileApp)]
     [InlineData(typeof(MobileAppController), nameof(MobileAppController.GetPublication), PermissionCode.ManageMobileApp)]
     [InlineData(typeof(MobileAppController), nameof(MobileAppController.UpdatePublication), PermissionCode.ManageMobileApp)]
+    [InlineData(typeof(AdminRestaurantReviewController), nameof(AdminRestaurantReviewController.Page), PermissionCode.ModerateRestaurantReviews)]
+    [InlineData(typeof(AdminRestaurantReviewController), nameof(AdminRestaurantReviewController.Moderate), PermissionCode.ModerateRestaurantReviews)]
     public async Task PlatformBusinessEndpointsRequireBothActualAudienceAndFreshPermission(Type controller, string action, PermissionCode permission)
     {
         await using var db = new ECafeDbContext(new DbContextOptionsBuilder<ECafeDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -82,6 +84,7 @@ public sealed class ControllerPermissionPolicyTests
         Assert.Empty(typeof(MfaController).GetCustomAttributes<HasPermissionAttribute>());
         Assert.Equal("5", typeof(CustomerAccountDeletionController).GetCustomAttribute<RequireRoleAttribute>()!.Roles);
         Assert.Equal("5", typeof(CustomerOrderController).GetCustomAttribute<RequireRoleAttribute>()!.Roles);
+        Assert.Equal("5", typeof(CustomerRestaurantReviewController).GetCustomAttribute<RequireRoleAttribute>()!.Roles);
     }
 
     [Theory]
@@ -89,6 +92,7 @@ public sealed class ControllerPermissionPolicyTests
     [InlineData(PermissionCode.ManageTranslations, 30)]
     [InlineData(PermissionCode.ManageProductAnnouncements, 31)]
     [InlineData(PermissionCode.ManageMobileApp, 32)]
+    [InlineData(PermissionCode.ModerateRestaurantReviews, 33)]
     public void NewPlatformPermissionsHaveStableIdsAndOnlyThePlatformAdminDefaultGrant(PermissionCode permission, int id)
     {
         using var db = new ECafeDbContext(new DbContextOptionsBuilder<ECafeDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);

@@ -48,7 +48,8 @@ internal sealed class PublicRestaurantCatalogFixture : IAsyncDisposable
             new UserRestaurantRepository(Db), Mock.Of<IFileRepository>(), audit, Mock.Of<IUserRestaurantAccessCache>(),
             NullLogger<RestaurantManager>.Instance, new UserRepository(Db), Mock.Of<IPasswordSetupService>(),
             Mock.Of<IApplicationDbTransactionFactory>(), Mock.Of<IRestaurantScheduleService>(),
-            new ECafe.Infrastructure.Services.Campaigns.CampaignDiscovery(Db), new PublicRestaurantCatalogClock(now ?? Now));
+            new ECafe.Infrastructure.Services.Campaigns.CampaignDiscovery(Db),
+            new ECafe.Application.Services.RestaurantReviews.RestaurantReviewSummary(new BaseRepository<Review>(Db)), new PublicRestaurantCatalogClock(now ?? Now));
     }
 
     /// <summary>Yalnız sintetik kataloq qurur; aktivlik, müqavilə, qrup, gecə növbəsi və tarix depozitlərini ayırır.</summary>

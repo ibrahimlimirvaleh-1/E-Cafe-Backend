@@ -2873,6 +2873,14 @@ namespace ECafe.Infrastructure.Migrations
                             CreatedBy = "",
                             IsDeleted = false,
                             Name = "Mobil tətbiqin yayımını idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Restoran rəylərini moderasiya etmək"
                         });
                 });
 
@@ -5134,6 +5142,9 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<int>("RestaurantId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("TableSessionId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5145,12 +5156,159 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TableSessionId")
+                        .IsUnique()
+                        .HasFilter("\"TableSessionId\" IS NOT NULL AND \"IsDeleted\" = FALSE");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("RestaurantId", "Id");
+
+                    b.ToTable("reviews", "review", t =>
+                        {
+                            t.HasCheckConstraint("review_rating_range", "\"TableSessionId\" IS NULL OR \"Rating\" BETWEEN 1 AND 5");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewOperation", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AppliedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TableSessionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "RequestId");
+
                     b.HasIndex("RestaurantId");
 
-                    b.HasIndex("UserId", "RestaurantId")
-                        .IsUnique();
+                    b.HasIndex("ReviewId");
 
-                    b.ToTable("reviews", "review");
+                    b.HasIndex("TableSessionId");
+
+                    b.ToTable("review_operations", "review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReaction", b =>
+                {
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("ReviewId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("review_reactions", "review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReply", b =>
+                {
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ChangedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsEdited")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("ReviewId");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.ToTable("review_replies", "review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ReportedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportedByUserId");
+
+                    b.HasIndex("ReviewId", "Id");
+
+                    b.ToTable("review_reports", "review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewVisitState", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsRestricted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("review_visits", "review", t =>
+                        {
+                            t.HasCheckConstraint("review_visit_version", "\"Version\" > 0");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.Role", b =>
@@ -5486,6 +5644,51 @@ namespace ECafe.Infrastructure.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionId = 29,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 30,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 31,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 32,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 33,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionId = 2,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -5803,42 +6006,6 @@ namespace ECafe.Infrastructure.Migrations
                         {
                             RoleId = 6,
                             PermissionId = 25,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = "",
-                            Id = 0,
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 29,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = "",
-                            Id = 0,
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 30,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = "",
-                            Id = 0,
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 31,
-                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedBy = "",
-                            Id = 0,
-                            IsDeleted = false
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 32,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CreatedBy = "",
                             Id = 0,
@@ -9800,6 +9967,11 @@ namespace ECafe.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ECafe.Domain.Entities.ReviewVisitState", "VisitState")
+                        .WithMany("Reviews")
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ECafe.Domain.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -9809,6 +9981,97 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Restaurant");
 
                     b.Navigation("User");
+
+                    b.Navigation("VisitState");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewOperation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Review", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.ReviewVisitState", null)
+                        .WithMany()
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReaction", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Review", "Review")
+                        .WithMany("Reactions")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReply", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Review", "Review")
+                        .WithOne("Reply")
+                        .HasForeignKey("ECafe.Domain.Entities.ReviewReply", "ReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewReport", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Review", "Review")
+                        .WithMany()
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewVisitState", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.TableSession", "Session")
+                        .WithOne()
+                        .HasForeignKey("ECafe.Domain.Entities.ReviewVisitState", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Session");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RolePermission", b =>
@@ -10324,6 +10587,18 @@ namespace ECafe.Infrastructure.Migrations
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>
                 {
                     b.Navigation("Consents");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.Review", b =>
+                {
+                    b.Navigation("Reactions");
+
+                    b.Navigation("Reply");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ReviewVisitState", b =>
+                {
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.Role", b =>

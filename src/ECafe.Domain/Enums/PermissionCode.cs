@@ -99,6 +99,9 @@ namespace ECafe.Domain.Enums
         ManageProductAnnouncements = 31,
 
         [Description("Mobil tətbiqin yayımını idarə etmək")]
-        ManageMobileApp = 32
+        ManageMobileApp = 32,
+
+        [Description("Restoran rəylərini moderasiya etmək")]
+        ModerateRestaurantReviews = 33
     }
 }

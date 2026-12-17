@@ -9,6 +9,14 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.ReviewInvalid] = "Rəyin balını, mətnini və sorğu məlumatlarını yoxlayın.",
+        [ErrorCode.ReviewNotFound] = "Rəy və ya uyğun ziyarət tapılmadı.",
+        [ErrorCode.ReviewVisitIneligible] = "Rəy üçün hesab bağlanmalı və faktiki xidmət alınmalıdır.",
+        [ErrorCode.ReviewChanged] = "Saxlanmış vəziyyət dəyişib. Qaralamanızı qoruyaraq son vəziyyətə baxın.",
+        [ErrorCode.ReviewAlreadyExists] = "Bu ziyarət üçün artıq aktiv rəy var.",
+        [ErrorCode.ReviewRequestConflict] = "Bu sorğu açarı başqa əməliyyat və ya məlumatlarla istifadə olunub.",
+        [ErrorCode.ReviewRequestNotFound] = "Bu sorğunun saxlanmış nəticəsi tapılmadı.",
+        [ErrorCode.ReviewSelfReaction] = "Öz rəyinizi bəyənə bilməzsiniz.",
         [ErrorCode.SiteHolidayInvalid] = "Bayram görünüşünün seçim və sorğu məlumatlarını yoxlayın.",
         [ErrorCode.SiteHolidayChanged] = "Bayram ayarı dəyişib. Cari ayarı yenidən oxuyub seçiminizi yoxlayın.",
         [ErrorCode.CampaignInvalid] = "Kampaniyanın başlığını, mətnini və sorğu məlumatlarını yoxlayın.",

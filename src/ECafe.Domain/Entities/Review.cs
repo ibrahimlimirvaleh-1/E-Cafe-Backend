@@ -8,6 +8,14 @@ namespace ECafe.Domain.Entities
 
         public int RestaurantId { get; set; }
 
+        public int? TableSessionId { get; set; }
+
+        public virtual ReviewVisitState? VisitState { get; set; }
+
+        public virtual ReviewReply? Reply { get; set; }
+
+        public virtual ICollection<ReviewReaction> Reactions { get; set; } = new List<ReviewReaction>();
+
         public int Rating { get; set; }
 
         public string? Comment { get; set; }

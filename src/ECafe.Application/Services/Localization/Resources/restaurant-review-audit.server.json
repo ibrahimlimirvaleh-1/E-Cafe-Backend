@@ -1,0 +1,10 @@
+{
+  "api.literal.RestaurantReviewCreated": { "az": "Restoran rəyi yaradıldı", "en": "Restaurant review created", "ru": "Создан отзыв о ресторане" },
+  "api.literal.RestaurantReviewEdited": { "az": "Restoran rəyi redaktə edildi", "en": "Restaurant review edited", "ru": "Отзыв о ресторане отредактирован" },
+  "api.literal.RestaurantReviewDeleted": { "az": "Restoran rəyi silindi", "en": "Restaurant review deleted", "ru": "Отзыв о ресторане удалён" },
+  "api.literal.RestaurantReviewReactionChanged": { "az": "Rəy reaksiyası yeniləndi", "en": "Review reaction updated", "ru": "Реакция на отзыв обновлена" },
+  "api.literal.RestaurantReviewReplyChanged": { "az": "Restoranın rəyə cavabı saxlanıldı", "en": "Restaurant reply saved", "ru": "Ответ ресторана сохранён" },
+  "api.literal.RestaurantReviewReplyDeleted": { "az": "Restoranın rəyə cavabı silindi", "en": "Restaurant reply deleted", "ru": "Ответ ресторана удалён" },
+  "api.literal.RestaurantReviewReported": { "az": "Rəy üzrə şikayət qeydə alındı", "en": "Review report recorded", "ru": "Жалоба на отзыв зарегистрирована" },
+  "api.literal.RestaurantReviewModerated": { "az": "Rəy üzrə moderasiya qərarı qeydə alındı", "en": "Review moderation decision recorded", "ru": "Решение по модерации отзыва зарегистрировано" }
+}

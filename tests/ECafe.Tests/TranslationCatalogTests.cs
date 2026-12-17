@@ -50,6 +50,31 @@ public sealed class TranslationCatalogTests
     private const string Key = "api.error.InvalidCredentials";
 
     [Fact]
+    public async Task RestaurantReviewUiMessagesAreEmbeddedExactAndEditableInTheCentralCatalog()
+    {
+        var assembly = typeof(TranslationBootstrap).Assembly;
+        var name = Assert.Single(assembly.GetManifestResourceNames(), value => value.EndsWith("restaurant-reviews-ui.server.json", StringComparison.Ordinal));
+        using var stream = assembly.GetManifestResourceStream(name)!;
+        var entries = JsonSerializer.Deserialize<Dictionary<string, TranslationText>>(stream, TranslationJson.Options)!;
+        var bootstrap = new TranslationBootstrap();
+        Assert.NotEmpty(entries);
+        foreach (var pair in entries)
+        {
+            Assert.StartsWith("ui.restaurantReviews.", pair.Key);
+            TranslationPolicy.ValidateText(pair.Value);
+            Assert.Equal(pair.Value, bootstrap.Snapshot.Entries[pair.Key]);
+        }
+        await using var f = await Fixture.CreateAsync();
+        var draft = await f.Service.GetDraftAsync(default);
+        Assert.All(entries.Keys, key => Assert.Contains(draft.Entries, row => row.Key == key));
+        var first = entries.First();
+        var saved = await f.Service.SaveDraftAsync(new SaveTranslationDraftRequest { ExpectedRevision = draft.Revision,
+            Entries = [new TranslationEntryResponse(first.Key, first.Value.Az, first.Value.En, first.Value.Ru)] }, default);
+        await f.Service.PublishAsync(saved.Revision, null, default);
+        Assert.Equal(first.Value, (await f.Service.GetPublishedAsync(default)).Entries[first.Key]);
+    }
+
+    [Fact]
     public async Task PerformanceMessagesAreEmbeddedAndCanBeManagedThroughTheExistingDraftPublishFlow()
     {
         string[] keys = ["ui.http.timeout", "ui.http.refreshTimeout", "ui.route.loading", "ui.route.failed",

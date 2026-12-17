@@ -7,9 +7,11 @@ namespace ECafe.Infrastructure.Configurations.Concrete
     public class ReviewConfiguration
     : IEntityTypeConfiguration<Review>
     {
+        /// <summary>Əvvəlki rəyləri qoruyur; yeni ziyarət bağlantısında bir aktiv rəy və 1–5 ulduz DB qaydasını tətbiq edir.</summary>
         public void Configure(EntityTypeBuilder<Review> builder)
         {
-            builder.ToTable("reviews", "review");
+            builder.ToTable("reviews", "review", table => table.HasCheckConstraint("review_rating_range",
+                "\"TableSessionId\" IS NULL OR \"Rating\" BETWEEN 1 AND 5"));
 
             builder.HasKey(x => x.Id);
 
@@ -27,11 +29,11 @@ namespace ECafe.Infrastructure.Configurations.Concrete
                 .HasForeignKey(x => x.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(x => new
-            {
-                x.UserId,
-                x.RestaurantId
-            }).IsUnique();
+            builder.HasOne(x => x.VisitState).WithMany(x => x.Reviews).HasForeignKey(x => x.TableSessionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasIndex(x => x.TableSessionId).IsUnique()
+                .HasFilter("\"TableSessionId\" IS NOT NULL AND \"IsDeleted\" = FALSE");
+            builder.HasIndex(x => new { x.RestaurantId, x.Id });
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "api.error.ReviewInvalid": { "az": "Rəyin balını, mətnini və sorğu məlumatlarını yoxlayın.", "en": "Check the rating, text and request details.", "ru": "Проверьте оценку, текст и данные запроса." },
+  "api.error.ReviewNotFound": { "az": "Rəy və ya uyğun ziyarət tapılmadı.", "en": "The review or eligible visit was not found.", "ru": "Отзыв или подходящее посещение не найдено." },
+  "api.error.ReviewVisitIneligible": { "az": "Rəy üçün hesab bağlanmalı və faktiki xidmət alınmalıdır.", "en": "A review requires a closed bill and actual service received.", "ru": "Для отзыва нужен закрытый счёт и фактически полученное обслуживание." },
+  "api.error.ReviewChanged": { "az": "Saxlanmış vəziyyət dəyişib. Qaralamanızı qoruyaraq son vəziyyətə baxın.", "en": "The saved state changed. Keep your draft and review the latest state.", "ru": "Сохранённое состояние изменилось. Сохраните черновик и проверьте последние данные." },
+  "api.error.ReviewAlreadyExists": { "az": "Bu ziyarət üçün artıq aktiv rəy var.", "en": "This visit already has an active review.", "ru": "Для этого посещения уже есть активный отзыв." },
+  "api.error.ReviewRequestConflict": { "az": "Bu sorğu açarı başqa əməliyyat və ya məlumatlarla istifadə olunub.", "en": "This request key was used with a different action or details.", "ru": "Этот ключ запроса уже использован для другого действия или данных." },
+  "api.error.ReviewRequestNotFound": { "az": "Bu sorğunun saxlanmış nəticəsi tapılmadı.", "en": "No saved result was found for this request.", "ru": "Сохранённый результат этого запроса не найден." },
+  "api.error.ReviewSelfReaction": { "az": "Öz rəyinizi bəyənə bilməzsiniz.", "en": "You cannot like your own review.", "ru": "Вы не можете поставить отметку «Нравится» своему отзыву." },
+  "api.enum.PermissionCode.ModerateRestaurantReviews": { "az": "Restoran rəylərini moderasiya etmək", "en": "Moderate restaurant reviews", "ru": "Модерировать отзывы о ресторанах" }
+}

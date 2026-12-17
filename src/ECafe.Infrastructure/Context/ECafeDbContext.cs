@@ -95,6 +95,11 @@ public partial class ECafeDbContext : DbContext
     public DbSet<Notification> Notifications { get; set; } = null!;
 
     public DbSet<Review> Reviews { get; set; } = null!;
+    public DbSet<ReviewVisitState> ReviewVisits { get; set; } = null!;
+    public DbSet<ReviewReaction> ReviewReactions { get; set; } = null!;
+    public DbSet<ReviewReply> ReviewReplies { get; set; } = null!;
+    public DbSet<ReviewReport> ReviewReports { get; set; } = null!;
+    public DbSet<ReviewOperation> ReviewOperations { get; set; } = null!;
 
     public DbSet<RestaurantContract> RestaurantContracts { get; set; } = null!;
 
@@ -147,6 +152,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsini və C-nin ömürlük conversion əlaqəsini qoruyur.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        EnsureRestaurantReviewHistory();
         EnsureImmutableProductOfferHistory();
         EnsureImmutableOrderConversionHistory();
         return SaveWithCampaignFileProtection(() => base.SaveChanges(acceptAllChangesOnSuccess));
@@ -161,6 +167,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Async bool overload-u B tarixçəsini və C conversion əlaqəsini qoruyur; mövcud audit semantikası və cancellation saxlanılır.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        EnsureRestaurantReviewHistory();
         EnsureImmutableProductOfferHistory();
         EnsureImmutableOrderConversionHistory();
         return SaveWithCampaignFileProtectionAsync(() => base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken), cancellationToken);
@@ -169,6 +176,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Yazıdan əvvəl dəyişməz tarixçəni qoruyur, soft-delete və audit tarixlərini eyni saxlamaya tətbiq edir.</summary>
     private void ApplyAuditInformation()
     {
+        EnsureRestaurantReviewHistory();
         EnsureImmutableTranslationHistory();
         EnsureImmutableProductOfferHistory();
         EnsureImmutableOrderConversionHistory();

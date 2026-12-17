@@ -12,6 +12,14 @@ namespace ECafe.Application.Common.Audit
         public const string RestaurantCampaignUpdated = "RestaurantCampaignUpdated";
         public const string RestaurantCampaignPublished = "RestaurantCampaignPublished";
         public const string RestaurantCampaignUnpublished = "RestaurantCampaignUnpublished";
+        public const string RestaurantReviewCreated = "Review.create";
+        public const string RestaurantReviewEdited = "Review.edit";
+        public const string RestaurantReviewDeleted = "Review.delete";
+        public const string RestaurantReviewReactionChanged = "Review.like";
+        public const string RestaurantReviewReplyChanged = "Review.reply";
+        public const string RestaurantReviewReplyDeleted = "Review.deleteReply";
+        public const string RestaurantReviewReported = "Review.report";
+        public const string RestaurantReviewModerated = "ReviewModerated";
         public const string ReservationPreselectionSettingChanged = "ReservationPreselectionSettingChanged";
         public const string RestaurantDeactivated = "RestaurantDeactivated";
 
@@ -185,7 +193,15 @@ namespace ECafe.Application.Common.Audit
             new(101, RestaurantCampaignCreated, "Kampaniya qaralaması yaradıldı"),
             new(102, RestaurantCampaignUpdated, "Kampaniya yeniləndi"),
             new(103, RestaurantCampaignPublished, "Kampaniya yayımlandı"),
-            new(104, RestaurantCampaignUnpublished, "Kampaniya yayımdan götürüldü")
+            new(104, RestaurantCampaignUnpublished, "Kampaniya yayımdan götürüldü"),
+            new(105, RestaurantReviewCreated, "Restoran rəyi yaradıldı"),
+            new(106, RestaurantReviewEdited, "Restoran rəyi redaktə edildi"),
+            new(107, RestaurantReviewDeleted, "Restoran rəyi silindi"),
+            new(108, RestaurantReviewReactionChanged, "Rəy reaksiyası yeniləndi"),
+            new(109, RestaurantReviewReplyChanged, "Restoranın rəyə cavabı saxlanıldı"),
+            new(110, RestaurantReviewReplyDeleted, "Restoranın rəyə cavabı silindi"),
+            new(111, RestaurantReviewReported, "Rəy üzrə şikayət qeydə alındı"),
+            new(112, RestaurantReviewModerated, "Rəy üzrə moderasiya qərarı qeydə alındı")
         ];
 
         public static string GetDisplayName(string? action)

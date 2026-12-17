@@ -55,6 +55,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
         private readonly IRestaurantScheduleService _scheduleService;
         private readonly TimeProvider _clock;
         private readonly ECafe.Application.Services.RestaurantCampaigns.ICampaignDiscovery _campaignDiscovery;
+        private readonly ECafe.Application.Services.RestaurantReviews.IRestaurantReviewSummary _reviewSummary;
 
         public RestaurantManager(
             IHttpContextAccessor httpContextAccessor,
@@ -75,6 +76,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             IApplicationDbTransactionFactory transactionFactory,
             IRestaurantScheduleService scheduleService,
             ECafe.Application.Services.RestaurantCampaigns.ICampaignDiscovery campaignDiscovery,
+            ECafe.Application.Services.RestaurantReviews.IRestaurantReviewSummary reviewSummary,
             TimeProvider? clock = null)
             : base(httpContextAccessor, mapper, configuration)
         {
@@ -94,6 +96,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             _scheduleService = scheduleService;
             _clock = clock ?? TimeProvider.System;
             _campaignDiscovery = campaignDiscovery;
+            _reviewSummary = reviewSummary;
         }
 
         public async Task<PaginatedList<GetAllRestaurantsResponse>> GetAllRestaurantsAsync(
@@ -615,7 +618,7 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             return response;
         }
 
-        /// <summary>İctimai profilə yalnız yayımlanmış kampaniyaların lokallaşdırılmış xülasəsini və mövcud restoran məlumatlarını əlavə edir.</summary>
+        /// <summary>Public profilə yayımlanmış kampaniyaları və yalnız görünən ziyarət rəylərinin real ümumi balını əlavə edir.</summary>
         private async Task<PublicRestaurantDetailDto> MapToPublicDetailAsync(Domain.Entities.Restaurant restaurant)
         {
             var response = Mapper.Map<PublicRestaurantDetailDto>(restaurant);
@@ -626,8 +629,16 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             response.ImageUrls = await GenerateRestaurantImageUrlsAsync(restaurant);
             response.Campaigns = (await _campaignDiscovery.GetAsync([restaurant.Id], default))
                 .GetValueOrDefault(restaurant.Id, ECafe.Application.DTOs.RestaurantCampaigns.PublicCampaignSummary.Empty);
+            var ratings = (await ReviewSummariesAsync([restaurant.Id], default))
+                .GetValueOrDefault(restaurant.Id, ECafe.Application.DTOs.RestaurantReviews.ReviewSummary.Empty);
+            response.RatingAverage = ratings.Average;
+            response.RatingCount = ratings.Count;
             return response;
         }
+
+        /// <summary>Public cavabın bütün görünən qiymətlərini səhifədən asılı olmayan ortaq summary xidmətindən alır.</summary>
+        private Task<IReadOnlyDictionary<int, ECafe.Application.DTOs.RestaurantReviews.ReviewSummary>> ReviewSummariesAsync(int[] ids, CancellationToken token)
+            => _reviewSummary.GetAsync(ids, token);
 
         private async Task<List<string>> GenerateRestaurantImageUrlsAsync(Domain.Entities.Restaurant restaurant)
         {
