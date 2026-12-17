@@ -44,9 +44,15 @@ positive `beforeId` cursor (customer/admin visit pages use `beforeVisitId`).
 - `GET /restaurants/{rid}/reviews/operations/{requestId}` recovers own receipt.
 
 Comment is optional, existing technical DB bound=1000 UTF-16 code units, surfaced
-as maxCommentLength. Stars are integer 1..5. Reply/reason have no newly invented
+as maxCommentLength. Ratings are JSON numbers from 1 through 5 in exact 0.1
+increments; 3.4 and 3.7 are valid, 3.45 is rejected without rounding. Existing
+whole ratings remain valid. Reply/reason have no newly invented
 business text bound; normal request-size protection remains. New comments are
 trimmed; empty/whitespace becomes null. Client must render all text as plain text.
+
+Decimal follow-up, data-preserving migration and verification:
+`docs/review-decimal-ratings.md`. Original implementation/review evidence below
+is historical; it does not replace that follow-up's final test results.
 
 ### Manager (actual assignment 3 in selected restaurant + EditRestaurantInfo)
 

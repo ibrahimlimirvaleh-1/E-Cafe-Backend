@@ -7,13 +7,18 @@ namespace ECafe.Infrastructure.Configurations.Concrete
     public class ReviewConfiguration
     : IEntityTypeConfiguration<Review>
     {
-        /// <summary>Əvvəlki rəyləri qoruyur; yeni ziyarət bağlantısında bir aktiv rəy və 1–5 ulduz DB qaydasını tətbiq edir.</summary>
+        /// <summary>Əvvəlki rəyləri qoruyur; dəqiq numeric qiymətdə 0.1 addımını və ziyarət üzrə bir aktiv rəyi tələb edir.</summary>
         public void Configure(EntityTypeBuilder<Review> builder)
         {
-            builder.ToTable("reviews", "review", table => table.HasCheckConstraint("review_rating_range",
-                "\"TableSessionId\" IS NULL OR \"Rating\" BETWEEN 1 AND 5"));
+            builder.ToTable("reviews", "review", table =>
+            {
+                table.HasCheckConstraint("review_rating_range", "\"TableSessionId\" IS NULL OR \"Rating\" BETWEEN 1 AND 5");
+                table.HasCheckConstraint("review_rating_increment", "\"Rating\" = trunc(\"Rating\", 1)");
+            });
 
             builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Rating).HasColumnType("numeric");
 
             builder.Property(x => x.Comment)
                 .HasMaxLength(1000);
