@@ -5136,8 +5136,8 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("Rating")
-                        .HasColumnType("integer");
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("numeric");
 
                     b.Property<int>("RestaurantId")
                         .HasColumnType("integer");
@@ -5166,6 +5166,8 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.ToTable("reviews", "review", t =>
                         {
+                            t.HasCheckConstraint("review_rating_increment", "\"Rating\" = trunc(\"Rating\", 1)");
+
                             t.HasCheckConstraint("review_rating_range", "\"TableSessionId\" IS NULL OR \"Rating\" BETWEEN 1 AND 5");
                         });
                 });

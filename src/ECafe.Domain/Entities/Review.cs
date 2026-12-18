@@ -16,7 +16,7 @@ namespace ECafe.Domain.Entities
 
         public virtual ICollection<ReviewReaction> Reactions { get; set; } = new List<ReviewReaction>();
 
-        public int Rating { get; set; }
+        public decimal Rating { get; set; }
 
         public string? Comment { get; set; }
 

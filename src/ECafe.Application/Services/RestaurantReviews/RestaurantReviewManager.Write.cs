@@ -12,8 +12,9 @@ public sealed partial class RestaurantReviewManager
     public Task<ReviewOperationReceipt> CreateAsync(int restaurantId, ReviewWriteRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var comment = RestaurantReviewPolicy.Comment(request.Rating, request.Comment);
-        return MutateAsync(restaurantId, request.RequestId, "create", request with { Comment = comment }, RestaurantReviewAccess.Customer, async actor =>
+        var rating = RestaurantReviewPolicy.NormalizeRating(request.Rating);
+        var comment = RestaurantReviewPolicy.Comment(request.Comment);
+        return MutateAsync(restaurantId, request.RequestId, "create", request with { Rating = rating, Comment = comment }, RestaurantReviewAccess.Customer, async actor =>
         {
             await access.RequirePublicAsync(restaurantId, token);
             var eligible = sessions.Query().Where(RestaurantReviewPolicy.EligibleVisit).Select(row => row.Id);
@@ -27,7 +28,7 @@ public sealed partial class RestaurantReviewManager
             if (state is null) { state = new ReviewVisitState { Id = session.Id }; await visits.Add(state); }
             state.Version++;
             var row = new Review { RestaurantId = restaurantId, UserId = actor, TableSessionId = session.Id,
-                Rating = request.Rating, Comment = comment };
+                Rating = rating, Comment = comment };
             await reviews.Add(row);
             return row;
         }, token);
@@ -36,14 +37,15 @@ public sealed partial class RestaurantReviewManager
     public Task<ReviewOperationReceipt> EditAsync(int restaurantId, int reviewId, ReviewEditRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var comment = RestaurantReviewPolicy.Comment(request.Rating, request.Comment);
-        return MutateAsync(restaurantId, request.RequestId, "edit", new { reviewId, request.ExpectedVersion, request.Rating, comment },
+        var rating = RestaurantReviewPolicy.NormalizeRating(request.Rating);
+        var comment = RestaurantReviewPolicy.Comment(request.Comment);
+        return MutateAsync(restaurantId, request.RequestId, "edit", new { reviewId, request.ExpectedVersion, Rating = rating, comment },
             RestaurantReviewAccess.Customer, async actor =>
         {
             var row = await OwnAsync(restaurantId, reviewId, actor, token);
             EnsureVersion(row.VisitState!.Version, request.ExpectedVersion);
-            if (row.Rating != request.Rating || row.Comment != comment)
-            { row.Rating = request.Rating; row.Comment = comment; row.VisitState.Version++; }
+            if (row.Rating != rating || row.Comment != comment)
+            { row.Rating = rating; row.Comment = comment; row.VisitState.Version++; }
             return row;
         }, token);
     }
