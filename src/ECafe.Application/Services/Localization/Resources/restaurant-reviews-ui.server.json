@@ -370,9 +370,9 @@
     "ru": "Не публикуйте личные данные."
   },
   "ui.restaurantReviews.ratingRequired": {
-    "az": "1–5 aralığında 0.1 addımla qiymət daxil edin (məsələn, 3.4 və ya 3,4).",
-    "en": "Enter a rating from 1 to 5 in steps of 0.1 (for example, 3.4).",
-    "ru": "Введите оценку от 1 до 5 с шагом 0,1 (например, 3,4)."
+    "az": "Ulduzlardan 1–5 aralığında qiymət seçin.",
+    "en": "Select a rating from 1 to 5 using the stars.",
+    "ru": "Выберите оценку от 1 до 5 с помощью звёзд."
   },
   "ui.restaurantReviews.sending": {
     "az": "Göndərilir…",
@@ -515,9 +515,9 @@
     "ru": "{{count}} оценки"
   },
   "ui.restaurantReviews.ratingHint": {
-    "az": "1–5 · addım 0.1. Nöqtə və ya vergül istifadə edə bilərsiniz.",
-    "en": "1–5 · steps of 0.1. You can use a dot or comma.",
-    "ru": "1–5 · шаг 0,1. Можно использовать точку или запятую."
+    "az": "1–5 · addım 0.1",
+    "en": "1–5 · steps of 0.1",
+    "ru": "1–5 · шаг 0,1"
   },
   "ui.restaurantReviews.decreaseRating": {
     "az": "Qiyməti azalt",
@@ -533,5 +533,85 @@
     "az": "Qiymət: {{value}} / 5",
     "en": "Rating: {{value}} / 5",
     "ru": "Оценка: {{value}} / 5"
+  },
+  "ui.restaurantReviews.modalTitle": {
+    "az": "Restoranı qiymətləndirin",
+    "en": "Rate the restaurant",
+    "ru": "Оцените ресторан"
+  },
+  "ui.restaurantReviews.editTitle": {
+    "az": "Qiymətləndirmənizi yeniləyin",
+    "en": "Update your rating",
+    "ru": "Измените вашу оценку"
+  },
+  "ui.restaurantReviews.modalContext": {
+    "az": "{{restaurant}} · Restoran rəyi",
+    "en": "{{restaurant}} · Restaurant review",
+    "ru": "{{restaurant}} · Отзыв о ресторане"
+  },
+  "ui.restaurantReviews.rate": {
+    "az": "Qiymətləndir",
+    "en": "Rate",
+    "ru": "Оценить"
+  },
+  "ui.restaurantReviews.addText": {
+    "az": "Rəy əlavə et",
+    "en": "Add a review",
+    "ru": "Добавить отзыв"
+  },
+  "ui.restaurantReviews.pickHint": {
+    "az": "Qiymətinizi seçin",
+    "en": "Choose your rating",
+    "ru": "Выберите оценку"
+  },
+  "ui.restaurantReviews.replyEditorTitle": {
+    "az": "Restoran adından cavab",
+    "en": "Respond as the restaurant",
+    "ru": "Ответ от имени ресторана"
+  },
+  "ui.restaurantReviews.publicReplyHint": {
+    "az": "Cavabınız bu rəyin altında hamıya görünəcək.",
+    "en": "Your response will be public under this review.",
+    "ru": "Ваш ответ будет виден всем под этим отзывом."
+  },
+  "ui.restaurantReviews.deleteReplyHint": {
+    "az": "Müştərinin rəyi, balı və ürəkləri qalacaq.",
+    "en": "The guest's review, rating and likes will remain.",
+    "ru": "Отзыв гостя, оценка и отметки «Нравится» сохранятся."
+  },
+  "ui.restaurantReviews.reportPrivate": {
+    "az": "Şikayətiniz və səbəbi rəyin altında görünməyəcək.",
+    "en": "Your report and reason will not appear under the review.",
+    "ru": "Ваша жалоба и её причина не будут отображаться под отзывом."
+  },
+  "ui.restaurantReviews.sendReport": {
+    "az": "Şikayəti göndər",
+    "en": "Submit report",
+    "ru": "Отправить жалобу"
+  },
+  "ui.restaurantReviews.reportSaved": {
+    "az": "Şikayət göndərildi",
+    "en": "Report submitted",
+    "ru": "Жалоба отправлена"
+  },
+  "ui.restaurantReviews.reportNoHide": {
+    "az": "Şikayət göndərilməsi rəyi avtomatik gizlətmir. Müraciətə platforma baxacaq.",
+    "en": "Submitting a report does not automatically hide the review. The platform will assess it.",
+    "ru": "Отправка жалобы не скрывает отзыв автоматически. Платформа рассмотрит обращение."
+  },
+  "ui.restaurantReviews.resumeReport": {
+    "az": "Şikayətə qayıt",
+    "en": "Return to report",
+    "ru": "Вернуться к жалобе"
+  },
+  "ui.restaurantReviews.managementReadFailed": {
+    "az": "Rəylər görünür, idarəetmə məlumatı alınmadı.",
+    "en": "Reviews are visible, but management details could not be loaded.",
+    "ru": "Отзывы доступны, но данные для управления не удалось загрузить."
+  },
+  "ui.restaurantReviews.reportAction": {
+    "az": "Şikayət et",
+    "en": "Report",
+    "ru": "Пожаловаться"
   }
 }
