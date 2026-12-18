@@ -69,6 +69,7 @@ jobs:
           username: ${{ secrets.ECAFE_DEV_USER }}
           key: ${{ secrets.ECAFE_DEV_SSH_KEY }}
           fingerprint: ${{ secrets.ECAFE_DEV_SSH_FINGERPRINT }}
+          command_timeout: 25m
           script: |
             set -euo pipefail
             APP_PATH="${{ env.APP_PATH }}"
