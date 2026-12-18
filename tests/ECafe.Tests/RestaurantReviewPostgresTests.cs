@@ -60,7 +60,14 @@ public sealed partial class OrderStockPostgresTests
         await using var database = await Database.CreateAsync(1);
         int id;
         await using (var seed = new RestaurantReviewFixture(database.Context()))
-        { await seed.SeedAsync(); id = (await seed.Service.CreateAsync(RestaurantId, Create(), default)).ReviewId; }
+        {
+            await seed.SeedAsync();
+            id = (await seed.Service.CreateAsync(RestaurantId, Create(), default)).ReviewId;
+            var assignment = await seed.Db.UserRestaurants.SingleAsync(row => row.UserId == Manager);
+            assignment.IsActive = false;
+            seed.Db.UserRestaurants.Add(new() { UserId = Manager, RestaurantId = RestaurantId + 1, RoleId = assignment.RoleId, IsActive = true });
+            await seed.Db.SaveChangesAsync();
+        }
         var edits = await Task.WhenAll(Enumerable.Range(0, 4).Select(async index =>
         {
             await using var f = new RestaurantReviewFixture(database.Context());
@@ -71,14 +78,17 @@ public sealed partial class OrderStockPostgresTests
         var like = new ReviewLikeRequest(Guid.NewGuid(), 0, true);
         await Task.WhenAll(Enumerable.Range(0, 4).Select(async _ =>
         {
-            await using var f = new RestaurantReviewFixture(database.Context()); f.Actor(Other);
+            await using var f = new RestaurantReviewFixture(database.Context()); f.Actor(Manager, 3, RestaurantId + 1);
             await f.Service.LikeAsync(RestaurantId, id, like, default);
         }));
         await using var check = new RestaurantReviewFixture(database.Context());
         Assert.Equal(1, Assert.Single((await check.Service.PublicPageAsync(RestaurantId, null, default)).Items).LikeCount);
-        check.Actor(Other);
+        check.Actor(Manager, 3, RestaurantId + 1);
         var reaction = Assert.Single(await check.Service.ReactionsAsync(RestaurantId, [id], default));
-        Assert.True(reaction.Liked); Assert.Equal(1, reaction.Version);
+        Assert.True(reaction.CanLike); Assert.True(reaction.Liked); Assert.Equal(1, reaction.Version);
+        Assert.Equal(like.RequestId, (await check.Service.ByRequestAsync(RestaurantId, like.RequestId, RestaurantReviewAccess.Reaction, default)).RequestId);
+        Assert.Empty(await check.Service.ReactionsAsync(RestaurantId + 1, [id], default));
+        Assert.Single(await check.Db.ReviewReactions.ToListAsync());
         await check.Service.LikeAsync(RestaurantId, id, new(Guid.NewGuid(), 1, false), default);
         Assert.Equal(0, Assert.Single((await check.Service.PublicPageAsync(RestaurantId, null, default)).Items).LikeCount);
     }
@@ -101,6 +111,10 @@ public sealed partial class OrderStockPostgresTests
         await using var check = new RestaurantReviewFixture(database.Context());
         Assert.Empty((await check.Service.PublicPageAsync(RestaurantId, null, default)).Items);
         Assert.Empty(await check.Summary.GetAsync([RestaurantId], default));
+        check.Actor(Other);
+        Assert.Empty(await check.Service.ReactionsAsync(RestaurantId, [first], default));
+        await Assert.ThrowsAsync<ECafe.Application.Common.Exceptions.NotFoundException>(() =>
+            check.Service.LikeAsync(RestaurantId, first, new(Guid.NewGuid(), 0, true), default));
         check.Actor(Manager); Assert.Empty((await check.Service.ManagerAsync(RestaurantId, null, default)).Items);
         check.Actor(Admin); Assert.Equal(1, Assert.Single((await check.Service.AdminAsync(RestaurantId, null, default)).Items).ReportCount);
         Assert.Single((await check.Service.ReportsAsync(VisitId, null, default)).Items);

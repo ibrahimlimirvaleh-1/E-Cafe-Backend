@@ -57,15 +57,17 @@ public sealed partial class RestaurantReviewManager
 
     public async Task<IReadOnlyList<ReviewReactionView>> ReactionsAsync(int restaurantId, int[] reviewIds, CancellationToken token)
     {
-        var actor = await access.RequireAsync(RestaurantReviewAccess.Customer, restaurantId, token);
+        var actor = await access.RequireAsync(RestaurantReviewAccess.Reaction, restaurantId, token);
         await access.RequirePublicAsync(restaurantId, token);
         if (reviewIds is null || reviewIds.Length > RestaurantReviewPolicy.PageSize || reviewIds.Any(id => id <= 0))
             throw new BadRequestException(ErrorCode.ReviewInvalid);
+        var member = await access.IsRestaurantMemberAsync(actor, restaurantId, token);
         var result = await reviews.Query(row => row.RestaurantId == restaurantId && reviewIds.Contains(row.Id)).Visible()
             .Select(row => new ReviewReactionView(row.Id, row.Reactions.Any(value => value.UserId == actor && value.IsLiked),
                 row.Reactions.Where(value => value.UserId == actor).Select(value => value.Version).FirstOrDefault(),
-                row.Reactions.Count(value => value.IsLiked), row.UserId == actor)).ToListAsync(token);
-        await access.RequireAsync(RestaurantReviewAccess.Customer, restaurantId, token);
+                row.Reactions.Count(value => value.IsLiked), row.UserId == actor, !member && row.UserId != actor)).ToListAsync(token);
+        if (actor != await access.RequireAsync(RestaurantReviewAccess.Reaction, restaurantId, token))
+            throw new UnauthorizedException(ErrorCode.SessionInvalid);
         return result;
     }
 

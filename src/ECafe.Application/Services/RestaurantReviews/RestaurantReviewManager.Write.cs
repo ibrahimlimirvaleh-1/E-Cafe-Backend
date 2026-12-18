@@ -9,6 +9,8 @@ namespace ECafe.Application.Services.RestaurantReviews;
 
 public sealed partial class RestaurantReviewManager
 {
+    private const string ReactionKind = "like";
+
     public Task<ReviewOperationReceipt> CreateAsync(int restaurantId, ReviewWriteRequest request, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -61,11 +63,12 @@ public sealed partial class RestaurantReviewManager
         }, token);
 
     public Task<ReviewOperationReceipt> LikeAsync(int restaurantId, int reviewId, ReviewLikeRequest request, CancellationToken token)
-        => MutateAsync(restaurantId, request.RequestId, "like", new { reviewId, request.ExpectedVersion, request.Liked }, RestaurantReviewAccess.Customer, async actor =>
+        => MutateAsync(restaurantId, request.RequestId, ReactionKind, new { reviewId, request.ExpectedVersion, request.Liked }, RestaurantReviewAccess.Reaction, async actor =>
         {
             await access.RequirePublicAsync(restaurantId, token);
             var row = await VisibleAsync(restaurantId, reviewId, token);
             if (row.UserId == actor) throw new BusinessRuleException(ErrorCode.ReviewSelfReaction);
+            if (await access.IsRestaurantMemberAsync(actor, restaurantId, token)) throw new ForbiddenException(ErrorCode.AccessDenied);
             var reaction = await reactions.QueryTracked(value => value.ReviewId == reviewId && value.UserId == actor).SingleOrDefaultAsync(token);
             EnsureVersion(reaction?.Version ?? 0, request.ExpectedVersion);
             if (reaction is null)
