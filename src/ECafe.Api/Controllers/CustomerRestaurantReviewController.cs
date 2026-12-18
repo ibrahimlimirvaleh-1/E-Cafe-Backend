@@ -4,7 +4,6 @@ using ECafe.Application.Routes;
 using ECafe.Application.Services.RestaurantReviews;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -18,10 +17,6 @@ public sealed class CustomerRestaurantReviewController(IRestaurantReviewService 
     [HttpGet(RestaurantReviewRoutes.CustomerMe)]
     public async Task<IActionResult> Me(int restaurantId, [FromQuery] int? beforeVisitId, CancellationToken token)
         => Ok(await service.CustomerAsync(restaurantId, beforeVisitId, token));
-
-    [HttpGet(RestaurantReviewRoutes.CustomerReactions)]
-    public async Task<IActionResult> Reactions(int restaurantId, [FromQuery] int[] reviewIds, CancellationToken token)
-        => Ok(await service.ReactionsAsync(restaurantId, reviewIds, token));
 
     [HttpGet(RestaurantReviewRoutes.CustomerOperation)]
     public async Task<IActionResult> ByRequest(int restaurantId, Guid requestId, CancellationToken token)
@@ -41,9 +36,4 @@ public sealed class CustomerRestaurantReviewController(IRestaurantReviewService 
     [RequestSizeLimit(1024)]
     public async Task<IActionResult> Delete(int restaurantId, int reviewId, [FromBody] ReviewVersionRequest body, CancellationToken token)
         => Ok(await service.DeleteAsync(restaurantId, reviewId, body, token));
-
-    [HttpPut(RestaurantReviewRoutes.Like)]
-    [RequestSizeLimit(1024)]
-    public async Task<IActionResult> Like(int restaurantId, int reviewId, [FromBody] ReviewLikeRequest body, CancellationToken token)
-        => Ok(await service.LikeAsync(restaurantId, reviewId, body, token));
 }

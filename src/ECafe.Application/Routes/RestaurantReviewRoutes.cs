@@ -7,7 +7,8 @@ public static class RestaurantReviewRoutes
     public const string Manager = "api/v1/restaurants/{restaurantId:int}/reviews/management";
     public const string Admin = "api/v1/platform/restaurant-reviews";
     public const string CustomerMe = Customer + "/me";
-    public const string CustomerReactions = Customer + "/reactions";
+    public const string Reactions = Customer + "/reactions";
+    public const string ReactionOperation = Reactions + "/operations/{requestId:guid}";
     public const string CustomerOperation = Customer + "/operations/{requestId:guid}";
     public const string CustomerDetail = Customer + "/{reviewId:int}";
     public const string CustomerDelete = CustomerDetail + "/delete";
