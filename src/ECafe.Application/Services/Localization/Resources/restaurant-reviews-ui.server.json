@@ -563,5 +563,55 @@
     "az": "Qiymətinizi seçin",
     "en": "Choose your rating",
     "ru": "Выберите оценку"
+  },
+  "ui.restaurantReviews.replyEditorTitle": {
+    "az": "Restoran adından cavab",
+    "en": "Respond as the restaurant",
+    "ru": "Ответ от имени ресторана"
+  },
+  "ui.restaurantReviews.publicReplyHint": {
+    "az": "Cavabınız bu rəyin altında hamıya görünəcək.",
+    "en": "Your response will be public under this review.",
+    "ru": "Ваш ответ будет виден всем под этим отзывом."
+  },
+  "ui.restaurantReviews.deleteReplyHint": {
+    "az": "Müştərinin rəyi, balı və ürəkləri qalacaq.",
+    "en": "The guest's review, rating and likes will remain.",
+    "ru": "Отзыв гостя, оценка и отметки «Нравится» сохранятся."
+  },
+  "ui.restaurantReviews.reportPrivate": {
+    "az": "Şikayətiniz və səbəbi rəyin altında görünməyəcək.",
+    "en": "Your report and reason will not appear under the review.",
+    "ru": "Ваша жалоба и её причина не будут отображаться под отзывом."
+  },
+  "ui.restaurantReviews.sendReport": {
+    "az": "Şikayəti göndər",
+    "en": "Submit report",
+    "ru": "Отправить жалобу"
+  },
+  "ui.restaurantReviews.reportSaved": {
+    "az": "Şikayət göndərildi",
+    "en": "Report submitted",
+    "ru": "Жалоба отправлена"
+  },
+  "ui.restaurantReviews.reportNoHide": {
+    "az": "Şikayət göndərilməsi rəyi avtomatik gizlətmir. Müraciətə platforma baxacaq.",
+    "en": "Submitting a report does not automatically hide the review. The platform will assess it.",
+    "ru": "Отправка жалобы не скрывает отзыв автоматически. Платформа рассмотрит обращение."
+  },
+  "ui.restaurantReviews.resumeReport": {
+    "az": "Şikayətə qayıt",
+    "en": "Return to report",
+    "ru": "Вернуться к жалобе"
+  },
+  "ui.restaurantReviews.managementReadFailed": {
+    "az": "Rəylər görünür, idarəetmə məlumatı alınmadı.",
+    "en": "Reviews are visible, but management details could not be loaded.",
+    "ru": "Отзывы доступны, но данные для управления не удалось загрузить."
+  },
+  "ui.restaurantReviews.reportAction": {
+    "az": "Şikayət et",
+    "en": "Report",
+    "ru": "Пожаловаться"
   }
 }

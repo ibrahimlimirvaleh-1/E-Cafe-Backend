@@ -18,7 +18,17 @@ public sealed class RestaurantReviewStarLocalizationTests
     [InlineData("pickHint", "Qiymətinizi seçin", "Choose your rating", "Выберите оценку")]
     [InlineData("ratingHint", "1–5 · addım 0.1", "1–5 · steps of 0.1", "1–5 · шаг 0,1")]
     [InlineData("ratingRequired", "Ulduzlardan 1–5 aralığında qiymət seçin.", "Select a rating from 1 to 5 using the stars.", "Выберите оценку от 1 до 5 с помощью звёзд.")]
-    public void StarPickerCopyMatchesApprovedHandoffAndRequestDictionary(string suffix, string az, string en, string ru)
+    [InlineData("replyEditorTitle", "Restoran adından cavab", "Respond as the restaurant", "Ответ от имени ресторана")]
+    [InlineData("publicReplyHint", "Cavabınız bu rəyin altında hamıya görünəcək.", "Your response will be public under this review.", "Ваш ответ будет виден всем под этим отзывом.")]
+    [InlineData("deleteReplyHint", "Müştərinin rəyi, balı və ürəkləri qalacaq.", "The guest's review, rating and likes will remain.", "Отзыв гостя, оценка и отметки «Нравится» сохранятся.")]
+    [InlineData("reportPrivate", "Şikayətiniz və səbəbi rəyin altında görünməyəcək.", "Your report and reason will not appear under the review.", "Ваша жалоба и её причина не будут отображаться под отзывом.")]
+    [InlineData("sendReport", "Şikayəti göndər", "Submit report", "Отправить жалобу")]
+    [InlineData("reportSaved", "Şikayət göndərildi", "Report submitted", "Жалоба отправлена")]
+    [InlineData("reportNoHide", "Şikayət göndərilməsi rəyi avtomatik gizlətmir. Müraciətə platforma baxacaq.", "Submitting a report does not automatically hide the review. The platform will assess it.", "Отправка жалобы не скрывает отзыв автоматически. Платформа рассмотрит обращение.")]
+    [InlineData("resumeReport", "Şikayətə qayıt", "Return to report", "Вернуться к жалобе")]
+    [InlineData("managementReadFailed", "Rəylər görünür, idarəetmə məlumatı alınmadı.", "Reviews are visible, but management details could not be loaded.", "Отзывы доступны, но данные для управления не удалось загрузить.")]
+    [InlineData("reportAction", "Şikayət et", "Report", "Пожаловаться")]
+    public void ReviewCopyMatchesApprovedHandoffAndRequestDictionary(string suffix, string az, string en, string ru)
     {
         var bootstrap = new TranslationBootstrap();
         var key = "ui.restaurantReviews." + suffix;
@@ -37,7 +47,7 @@ public sealed class RestaurantReviewStarLocalizationTests
     [InlineData("az")]
     [InlineData("en")]
     [InlineData("ru")]
-    public void ReviewCatalogHas113UniqueCompleteEntriesInEveryLanguage(string language)
+    public void ReviewCatalogHas123UniqueCompleteEntriesInEveryLanguage(string language)
     {
         var assembly = typeof(TranslationBootstrap).Assembly;
         var name = Assert.Single(assembly.GetManifestResourceNames(),
@@ -45,11 +55,11 @@ public sealed class RestaurantReviewStarLocalizationTests
         using var stream = assembly.GetManifestResourceStream(name)!;
         using var document = JsonDocument.Parse(stream);
         var entries = document.RootElement.EnumerateObject().ToArray();
-        Assert.Equal(113, entries.Length);
+        Assert.Equal(123, entries.Length);
         Assert.Equal(entries.Length, entries.Select(row => row.Name).Distinct(StringComparer.Ordinal).Count());
         var snapshot = new TranslationBootstrap().Snapshot;
         var messages = snapshot.ForLanguage(language).Messages;
-        Assert.Equal(113, messages.Keys.Count(key => key.StartsWith("ui.restaurantReviews.", StringComparison.Ordinal)));
+        Assert.Equal(123, messages.Keys.Count(key => key.StartsWith("ui.restaurantReviews.", StringComparison.Ordinal)));
         foreach (var entry in entries)
         {
             Assert.StartsWith("ui.restaurantReviews.", entry.Name);
