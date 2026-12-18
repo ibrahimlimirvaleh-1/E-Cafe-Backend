@@ -23,7 +23,7 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     environment: dev
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       APP_PATH: ${{ secrets.ECAFE_DEV_PATH || '/opt/ecafe' }}
 
@@ -37,6 +37,9 @@ jobs:
         env:
           ECAFE_DEV_SSH_FINGERPRINT: ${{ secrets.ECAFE_DEV_SSH_FINGERPRINT }}
         run: python3 -B deploy/security/validate_ssh_fingerprint.py
+
+      - name: Build and prepare runtime artifacts on runner
+        run: python3 -B deploy/api/prepare_runtime_package.py --revision "$GITHUB_SHA"
 
       - name: Package backend source
         run: |
@@ -72,6 +75,13 @@ jobs:
           command_timeout: 25m
           script: |
             set -euo pipefail
+            case "$(uname -m)" in
+              x86_64) ;;
+              *)
+                echo "Deployment requires an x86_64 host for runner-built linux/amd64 artifacts." >&2
+                exit 1
+                ;;
+            esac
             APP_PATH="${{ env.APP_PATH }}"
             PACKAGE_DIR="$APP_PATH/deploy-packages/${{ github.sha }}"
 
