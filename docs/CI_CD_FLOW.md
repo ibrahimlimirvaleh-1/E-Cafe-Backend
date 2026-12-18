@@ -14,7 +14,29 @@ This repository uses a branch-based deployment flow.
 
 Pushing to `dev` runs `Deploy Backend Dev`.
 
-The workflow connects to the Hetzner server by SSH, pulls `/opt/ecafe/backend`, builds the API and migrator containers, runs database migrations, and restarts the API container.
+After CI succeeds, the deployment job builds both existing Docker targets on the
+GitHub runner. It exports `/app` from stopped containers and verifies each
+assembly, dependency manifest and runtime configuration before preparing the
+source archive. Only this runner checkout's packaged `Dockerfile` is replaced
+with `deploy/api/Dockerfile.prebuilt`; the repository's SDK Dockerfile remains
+unchanged.
+
+The archive includes `.deploy-publish/api` and `.deploy-publish/migrator`. The
+server builds the same Compose service targets from these runtime artifacts,
+without restoring or compiling .NET on the live host. Runner builds explicitly
+target `linux/amd64`; SSH rejects a non-`x86_64` host before changing source or
+containers, preventing incompatible native artifacts from being installed. The
+host architecture still requires verification during the first real deployment.
+Runtime versions, native
+libraries, non-root users and entrypoints match the original image stages.
+Environment files, volumes and the migration-before-API-restart sequence are
+unchanged. An incomplete runner build/export stops before upload or server
+changes. `ECafe.Release.json` inside each runtime image identifies its commit.
+
+The server must be reachable by SSH before deployment can proceed. Moving
+compilation does not recover an already unresponsive host. Do not repeatedly
+start builds or increase timeouts as a substitute for host diagnostics. No
+automatic reboot, database reset, volume deletion or Docker prune is performed.
 
 ## Pull Request Flow
 

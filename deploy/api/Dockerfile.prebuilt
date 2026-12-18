@@ -1,0 +1,21 @@
+# Only the deployment package uses this file. Compilation happens on the runner.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble AS api
+WORKDIR /app
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /var/lib/ecafe/data-protection-keys \
+    && chown -R "$APP_UID:$APP_UID" /var/lib/ecafe
+COPY .deploy-publish/api/ .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "ECafe.Api.dll"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble AS migrator
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
+COPY .deploy-publish/migrator/ .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "ECafe.Migrator.dll"]
