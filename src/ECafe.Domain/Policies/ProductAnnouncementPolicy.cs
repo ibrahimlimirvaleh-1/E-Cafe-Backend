@@ -2,8 +2,6 @@ using ECafe.Domain.Enums;
 
 namespace ECafe.Domain.Policies;
 
-public sealed record AnnouncementDestinationDefinition(string Key, IReadOnlyList<int> RoleIds, PermissionCode? Permission = null);
-
 public static class ProductAnnouncementPolicy
 {
     public const int BatchSize = 3;
@@ -11,6 +9,8 @@ public static class ProductAnnouncementPolicy
     public const int MaximumTitleLength = 120;
     public const int MaximumBodyLength = 600;
     public const string CustomerProfile = nameof(CustomerProfile);
+    public const string InternalLink = nameof(InternalLink);
+    public static IReadOnlyList<int> AudienceRoleIds { get; } = Array.AsReadOnly(new[] { 1, 2, 3, 4, 5, 6 });
     public static IReadOnlyList<AnnouncementDestinationDefinition> Destinations { get; } = Array.AsReadOnly<AnnouncementDestinationDefinition>([
         new(CustomerProfile, [(int)RoleCode.Customer]), new("CustomerReservations", [(int)RoleCode.Customer]),
         new("CustomerOrders", [(int)RoleCode.Customer]),

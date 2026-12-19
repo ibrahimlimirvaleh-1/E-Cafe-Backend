@@ -439,6 +439,9 @@ public static class Routes
         public const string Acknowledge = Base + "/announcements/{id:int}/acknowledge";
         public const string AdminList = Base + "/admin/announcements";
         public const string Destinations = Base + "/admin/announcements/destinations";
+        public const string Capabilities = Base + "/admin/announcements/capabilities";
+        public const string Restaurants = Base + "/admin/announcements/restaurants";
+        public const string Restaurant = Restaurants + "/{restaurantId:int}";
         public const string AdminItem = Base + "/admin/announcements/{id:int}";
         public const string Publish = Base + "/admin/announcements/{id:int}/publish";
         public const string Unpublish = Base + "/admin/announcements/{id:int}/unpublish";

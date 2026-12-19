@@ -339,6 +339,8 @@ public sealed partial class MobileAuthPostgresTests
         Assert.Equal(2, await db.UserRefreshTokens.CountAsync());
         foreach (var command in sql.Generate(migration.UpOperations, db.Model))
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in sql.Generate(new AnnouncementRestaurantTargets().UpOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
         Assert.Null((await db.ProductAnnouncements.SingleAsync()).PublishedAtUtc);
         Assert.Equal(3, await db.Set<ProductAnnouncementText>().CountAsync());
         var entity = AnnouncementEntity("CustomerOrders", 5);
@@ -402,7 +404,8 @@ public sealed partial class MobileAuthPostgresTests
         if (restaurant.HasValue) context.Request.Headers["X-Active-Restaurant-Id"] = restaurant.Value.ToString(CultureInfo.InvariantCulture);
         return new(new ProductAnnouncementRepository(db), new UserRepository(db), new UserRestaurantRepository(db),
             new UserRefreshTokenRepository(db), new BaseRepository<RolePermission>(db), new BaseRepository<AuditLog>(db),
-            new Transactions(db), new HttpContextAccessor { HttpContext = context }, TimeProvider.System);
+            new Transactions(db), new HttpContextAccessor { HttpContext = context }, TimeProvider.System,
+            new ECafe.Infrastructure.Repositories.Restaurant.RestaurantRepository(db));
     }
 
     /// <summary>Üç dil və müştəri rolu olan minimal draft sorğusu yaradır.</summary>
