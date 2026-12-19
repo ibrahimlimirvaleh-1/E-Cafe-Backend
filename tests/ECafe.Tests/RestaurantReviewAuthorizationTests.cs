@@ -13,13 +13,12 @@ public sealed class RestaurantReviewAuthorizationTests
 {
     [Theory]
     [InlineData(Manager)] [InlineData(Admin)] [InlineData(Owner)] [InlineData(Waiter)] [InlineData(Kitchen)]
-    public async Task NonCustomersCannotCreateOrReactEvenWithCustomerHeader(int actor)
+    public async Task NonCustomersCannotCreateEvenWithCustomerHeader(int actor)
     {
         await using var f = new RestaurantReviewFixture(); await f.SeedAsync();
-        var created = await f.Service.CreateAsync(RestaurantId, Create(), default); f.Actor(actor, 5);
+        await f.Service.CreateAsync(RestaurantId, Create(), default); f.Actor(actor, 5);
         await Assert.ThrowsAnyAsync<BaseException>(() => f.Service.CreateAsync(RestaurantId, Create(), default));
-        await Assert.ThrowsAnyAsync<BaseException>(() => f.Service.LikeAsync(RestaurantId, created.ReviewId, new(Guid.NewGuid(), 0, true), default));
-        Assert.Single(await f.Db.Reviews.ToListAsync()); Assert.Empty(await f.Db.ReviewReactions.ToListAsync());
+        Assert.Single(await f.Db.Reviews.ToListAsync());
     }
 
     [Theory]

@@ -23,14 +23,16 @@ public sealed class RestaurantReviewAccess(ReservationSelectionAccess customers,
     public const string Customer = "customer";
     public const string Manager = "manager";
     public const string Admin = "admin";
+    public const string Reaction = "reaction";
 
     /// <summary>İctimai profil, öz müştəri və faktiki restoran meneceri sərhədlərini mövcud canlı yoxlamalara ötürür.</summary>
-    public Task<int> RequireAsync(string audience, int restaurantId, CancellationToken token)
+    public async Task<int> RequireAsync(string audience, int restaurantId, CancellationToken token)
         => audience switch
         {
-            Customer => customers.RequireAsync(null, token),
-            Manager => restaurants.RequireManagerAsync(restaurantId, token),
-            Admin => RequireAdminAsync(token),
+            Customer => await customers.RequireAsync(null, token),
+            Manager => await restaurants.RequireManagerAsync(restaurantId, token),
+            Admin => await RequireAdminAsync(token),
+            Reaction => (await RequireLiveActorAsync(token)).Id,
             _ => throw new ForbiddenException(ErrorCode.AccessDenied)
         };
 
@@ -44,8 +46,8 @@ public sealed class RestaurantReviewAccess(ReservationSelectionAccess customers,
         catch (NotFoundException) { return false; }
     }
 
-    /// <summary>Yalnız canlı qlobal platforma admini və ona ayrıca verilmiş moderasiya hüququ qərar verə bilər.</summary>
-    private async Task<int> RequireAdminAsync(CancellationToken token)
+    /// <summary>Bəyənmə üçün seçilmiş profildən asılı olmadan hesabı, qlobal rolu və canlı sessiyanı yoxlayır.</summary>
+    internal async Task<(int Id, int RoleId)> RequireLiveActorAsync(CancellationToken token)
     {
         var principal = http.HttpContext?.User;
         if (principal?.Identity?.IsAuthenticated != true ||
@@ -56,6 +58,18 @@ public sealed class RestaurantReviewAccess(ReservationSelectionAccess customers,
             !await users.Query(row => row.Id == actor && row.IsActive && row.SessionVersion == version && row.RoleId == role).AnyAsync(token) ||
             !await sessions.HasActiveUserSessionAsync(actor, device, clock.GetUtcNow().UtcDateTime))
             throw new UnauthorizedException(ErrorCode.SessionInvalid);
+        return (actor, role);
+    }
+
+    /// <summary>Aktiv restoran aidiyyətini profil başlıqlarından deyil, hesabın bazadakı təyinatlarından müəyyən edir.</summary>
+    internal Task<bool> IsRestaurantMemberAsync(int actor, int restaurantId, CancellationToken token)
+        => users.Query(user => user.Id == actor && user.UserRestaurants.Any(assignment =>
+            assignment.RestaurantId == restaurantId && assignment.IsActive && !assignment.IsDeleted)).AnyAsync(token);
+
+    /// <summary>Yalnız canlı qlobal platforma admini və ona ayrıca verilmiş moderasiya hüququ qərar verə bilər.</summary>
+    private async Task<int> RequireAdminAsync(CancellationToken token)
+    {
+        var (actor, role) = await RequireLiveActorAsync(token);
         var selected = http.HttpContext!.Request.Headers[RequestHeaderNames.ActiveRoleId].ToString();
         if (role != (int)RoleCode.SuperAdmin || selected.Length > 0 && selected != role.ToString(CultureInfo.InvariantCulture) ||
             !await permissions.Query(row => row.RoleId == role && row.PermissionId == (int)PermissionCode.ModerateRestaurantReviews &&

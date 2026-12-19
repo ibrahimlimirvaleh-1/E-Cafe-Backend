@@ -31,13 +31,14 @@ public sealed partial class RestaurantReviewManager(IBaseRepository<Review> revi
     private async Task<ReviewOperationReceipt> MutateAsync(int restaurantId, Guid requestId, string kind, object body,
         string audience, Func<int, Task<Review>> apply, CancellationToken token, object? auditDetails = null)
     {
-        var actor = await access.RequireAsync(audience, restaurantId, token);
+        var identity = await RequireMutationActorAsync(audience, restaurantId, token);
+        var actor = identity.Id;
         if (restaurantId <= 0 || requestId == Guid.Empty) throw new BadRequestException(ErrorCode.ReviewInvalid);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { restaurantId, kind, body }))));
         await using var transaction = await transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await userSessions.AcquireUserLockAsync(actor);
         await restaurants.AcquireScheduleLockAsync(restaurantId, token);
-        if (actor != await access.RequireAsync(audience, restaurantId, token)) throw new UnauthorizedException(ErrorCode.SessionInvalid);
+        if (identity != await RequireMutationActorAsync(audience, restaurantId, token)) throw new UnauthorizedException(ErrorCode.SessionInvalid);
         var existing = await operations.Query(row => row.UserId == actor && row.RequestId == requestId).SingleOrDefaultAsync(token);
         if (existing is not null)
         {
@@ -53,7 +54,7 @@ public sealed partial class RestaurantReviewManager(IBaseRepository<Review> revi
                 TableSessionId = review.TableSessionId!.Value, ReviewId = review.Id, Kind = kind, Fingerprint = hash, AppliedAt = Now() };
             await operations.Add(operation);
             await audits.Add(new AuditEntity { UserId = actor, RestaurantId = restaurantId,
-                ActorRoleId = audience == RestaurantReviewAccess.Admin ? 1 : audience == RestaurantReviewAccess.Manager ? 3 : 5,
+                ActorRoleId = identity.RoleId,
                 Action = AuditAction(kind),
                 EntityName = kind == "moderate" ? ModerationEntity : AuditEntityTypes.RestaurantReview,
                 EntityId = kind == "moderate" ? review.TableSessionId!.Value : review.Id, OccurredAt = Now(),
@@ -68,11 +69,26 @@ public sealed partial class RestaurantReviewManager(IBaseRepository<Review> revi
         { throw new BusinessRuleException(ErrorCode.ReviewChanged); }
     }
 
+    /// <summary>Bəyənməni hesabın təsdiqlənmiş qlobal rolu, digər yazıları mövcud əməliyyat rolu ilə auditə bağlayır.</summary>
+    private async Task<(int Id, int RoleId)> RequireMutationActorAsync(string audience, int restaurantId, CancellationToken token)
+    {
+        if (audience == RestaurantReviewAccess.Reaction) return await access.RequireLiveActorAsync(token);
+        var actor = await access.RequireAsync(audience, restaurantId, token);
+        return (actor, (int)(audience switch
+        {
+            RestaurantReviewAccess.Admin => RoleCode.SuperAdmin,
+            RestaurantReviewAccess.Manager => RoleCode.Manager,
+            _ => RoleCode.Customer
+        }));
+    }
+
     public async Task<ReviewOperationReceipt> ByRequestAsync(int restaurantId, Guid requestId, string audience, CancellationToken token)
     {
         var actor = await access.RequireAsync(audience, restaurantId, token);
         if (requestId == Guid.Empty || restaurantId <= 0) throw new BadRequestException(ErrorCode.ReviewInvalid);
-        var row = await operations.Query(value => value.UserId == actor && value.RestaurantId == restaurantId && value.RequestId == requestId)
+        var reactionOnly = audience == RestaurantReviewAccess.Reaction;
+        var row = await operations.Query(value => value.UserId == actor && value.RestaurantId == restaurantId &&
+                value.RequestId == requestId && (!reactionOnly || value.Kind == ReactionKind))
             .SingleOrDefaultAsync(token) ?? throw new NotFoundException(ErrorCode.ReviewRequestNotFound);
         return Receipt(row);
     }
@@ -85,7 +101,7 @@ public sealed partial class RestaurantReviewManager(IBaseRepository<Review> revi
     private static string AuditAction(string kind) => kind switch
     {
         "create" => AuditActions.RestaurantReviewCreated, "edit" => AuditActions.RestaurantReviewEdited,
-        "delete" => AuditActions.RestaurantReviewDeleted, "like" => AuditActions.RestaurantReviewReactionChanged,
+        "delete" => AuditActions.RestaurantReviewDeleted, ReactionKind => AuditActions.RestaurantReviewReactionChanged,
         "reply" => AuditActions.RestaurantReviewReplyChanged, "deleteReply" => AuditActions.RestaurantReviewReplyDeleted,
         "report" => AuditActions.RestaurantReviewReported, "moderate" => AuditActions.RestaurantReviewModerated,
         _ => throw new InvalidOperationException("Unknown review action.")
