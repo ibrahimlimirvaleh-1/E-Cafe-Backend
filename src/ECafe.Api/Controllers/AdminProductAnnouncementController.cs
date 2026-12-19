@@ -25,6 +25,18 @@ public sealed class AdminProductAnnouncementController(IProductAnnouncementServi
     public async Task<IActionResult> Destinations(CancellationToken cancellationToken)
         => Ok((await service.DestinationsAsync(cancellationToken)).Select(value => new { value.Key, value.RoleIds }));
 
+    [HttpGet(ApiRoutes.ProductAnnouncements.Capabilities)]
+    public async Task<IActionResult> Capabilities(CancellationToken cancellationToken)
+        => Ok(await service.CapabilitiesAsync(cancellationToken));
+
+    [HttpGet(ApiRoutes.ProductAnnouncements.Restaurants)]
+    public async Task<IActionResult> Restaurants([FromQuery] string? search, [FromQuery] int? afterId, CancellationToken cancellationToken)
+        => Ok(await service.RestaurantsAsync(search, afterId, cancellationToken));
+
+    [HttpGet(ApiRoutes.ProductAnnouncements.Restaurant)]
+    public async Task<IActionResult> Restaurant([FromRoute] int restaurantId, CancellationToken cancellationToken)
+        => Ok(await service.RestaurantAsync(restaurantId, cancellationToken));
+
     [HttpPost(ApiRoutes.ProductAnnouncements.AdminList)]
     [Consumes(MediaTypeNames.Application.Json)]
     public async Task<IActionResult> Create([FromBody] AnnouncementWriteRequest request, CancellationToken cancellationToken)

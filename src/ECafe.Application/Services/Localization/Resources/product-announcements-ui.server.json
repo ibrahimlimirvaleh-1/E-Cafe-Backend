@@ -243,5 +243,95 @@
     "az": "Yayımdan əvvəl dəyişiklikləri saxlayın.",
     "en": "Save changes before publishing.",
     "ru": "Сохраните изменения перед публикацией."
+  },
+  "ui.announcements.restaurant": {
+    "az": "Restoran konteksti",
+    "en": "Restaurant context",
+    "ru": "Контекст ресторана"
+  },
+  "ui.announcements.allRestaurants": {
+    "az": "Bütün restoranlar / ümumi",
+    "en": "All restaurants / site-wide",
+    "ru": "Все рестораны / весь сайт"
+  },
+  "ui.announcements.restaurantSearch": {
+    "az": "Restoran axtar",
+    "en": "Search restaurants",
+    "ru": "Поиск ресторанов"
+  },
+  "ui.announcements.moreRestaurants": {
+    "az": "Daha çox restoran",
+    "en": "More restaurants",
+    "ru": "Больше ресторанов"
+  },
+  "ui.announcements.restaurantsFailed": {
+    "az": "Restoran siyahısı yüklənmədi.",
+    "en": "The restaurant list could not be loaded.",
+    "ru": "Не удалось загрузить список ресторанов."
+  },
+  "ui.announcements.restaurantReference": {
+    "az": "Restoran #{{id}}",
+    "en": "Restaurant #{{id}}",
+    "ru": "Ресторан №{{id}}"
+  },
+  "ui.announcements.restaurantUnavailable": {
+    "az": "Restoran #{{id}} hazırda əlçatan deyil. Seçim dəyişdirilməyib.",
+    "en": "Restaurant #{{id}} is currently unavailable. Your selection has not changed.",
+    "ru": "Ресторан №{{id}} сейчас недоступен. Ваш выбор не изменён."
+  },
+  "ui.announcements.allCustomers": {
+    "az": "Müştəri rolu: restoranla bağlılığından asılı olmayaraq bütün giriş etmiş müştərilər.",
+    "en": "Customer role: all signed-in customers, regardless of their connection to the restaurant.",
+    "ru": "Роль клиента: все вошедшие в систему клиенты независимо от связи с рестораном."
+  },
+  "ui.announcements.staffScope": {
+    "az": "Əməkdaş rolları: yalnız seçilmiş restoranda aktiv təyinatı olan profillər.",
+    "en": "Staff roles: only profiles with an active assignment at the selected restaurant.",
+    "ru": "Роли сотрудников: только профили с действующим назначением в выбранном ресторане."
+  },
+  "ui.announcements.internalPath": {
+    "az": "Saytdaxili keçid",
+    "en": "Internal link",
+    "ru": "Внутренняя ссылка"
+  },
+  "ui.announcements.invalidPath": {
+    "az": "Təhlükəsiz saytdaxili ünvan daxil edin. Ünvan tək / ilə başlamalıdır.",
+    "en": "Enter a safe internal address starting with a single /.",
+    "ru": "Введите безопасный внутренний адрес, начинающийся с одного /."
+  },
+  "ui.announcements.linkPermissions": {
+    "az": "Keçid mövcud giriş hüquqlarını dəyişmir.",
+    "en": "The link does not change existing access permissions.",
+    "ru": "Ссылка не меняет существующие права доступа."
+  },
+  "ui.announcements.recoveryUnavailable": {
+    "az": "Əməliyyatın bərpa məlumatını yoxlamaq mümkün olmadı. Yeni sorğu göndərilmədi.",
+    "en": "The operation recovery data could not be verified. No new request was sent.",
+    "ru": "Не удалось проверить данные восстановления операции. Новый запрос не отправлен."
+  },
+  "ui.announcements.unknownWrite": {
+    "az": "Nəticə hələ təsdiqlənməyib; elan saxlanmış ola bilər. Qaralama qorunub. Yenidən göndərmədən saxlanmış elanları yoxlayın.",
+    "en": "The result is not confirmed; the announcement may have been saved. Your draft is preserved. Check saved announcements before sending again.",
+    "ru": "Результат пока не подтверждён; объявление могло сохраниться. Черновик сохранён локально. Проверьте сохранённые объявления перед повторной отправкой."
+  },
+  "ui.announcements.checkRecords": {
+    "az": "Saxlanmış elanları yoxla",
+    "en": "Check saved announcements",
+    "ru": "Проверить сохранённые объявления"
+  },
+  "ui.announcements.resumeDraft": {
+    "az": "Qorunmuş qaralamaya qayıt",
+    "en": "Return to preserved draft",
+    "ru": "Вернуться к сохранённому черновику"
+  },
+  "ui.announcements.useExisting": {
+    "az": "Seçilmiş elanda davam et",
+    "en": "Continue with selected announcement",
+    "ru": "Продолжить с выбранным объявлением"
+  },
+  "ui.announcements.reconcileExplanation": {
+    "az": "Bu, əvvəlki sorğunun nəticəsini təsdiqləmir. Qorunmuş qaralama bağlanacaq və seçdiyiniz saxlanmış elan açılacaq. Yeni sorğu göndərilməyəcək.",
+    "en": "This does not confirm the previous request's outcome. The preserved draft will close and the saved announcement you selected will open. No new request will be sent.",
+    "ru": "Это не подтверждает результат предыдущего запроса. Сохранённый черновик закроется, и откроется выбранное вами объявление с сервера. Новый запрос отправлен не будет."
   }
 }

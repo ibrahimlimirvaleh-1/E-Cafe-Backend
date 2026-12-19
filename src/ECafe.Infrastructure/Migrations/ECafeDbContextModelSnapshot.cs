@@ -2920,6 +2920,13 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<DateTime?>("PublishedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("TargetPath")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2930,6 +2937,8 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId");
 
                     b.HasIndex("PublishedAtUtc", "Id");
 
@@ -9256,6 +9265,16 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Restaurant");
 
                     b.Navigation("TableSession");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ProductAnnouncement", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Restaurant");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.ProductAnnouncementReceipt", b =>

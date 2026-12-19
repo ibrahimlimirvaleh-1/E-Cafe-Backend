@@ -9,6 +9,7 @@ using ECafe.Application.Repositories.ProductAnnouncements;
 using ECafe.Application.Repositories.User;
 using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repositories.UserRestaurant;
+using ECafe.Application.Repositories.Restaurant;
 using ECafe.Application.Repository;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -20,22 +21,24 @@ using AnnouncementAudit = ECafe.Domain.Entities.AuditLog;
 
 namespace ECafe.Application.Services.ProductAnnouncements;
 
-public sealed class ProductAnnouncementManager(IProductAnnouncementRepository repository, IUserRepository users,
+public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepository repository, IUserRepository users,
     IUserRestaurantRepository assignments, IUserRefreshTokenRepository sessions, IBaseRepository<RolePermission> permissions,
-    IBaseRepository<AnnouncementAudit> audit, IApplicationDbTransactionFactory transactions, IHttpContextAccessor http, TimeProvider clock)
+    IBaseRepository<AnnouncementAudit> audit, IApplicationDbTransactionFactory transactions, IHttpContextAccessor http, TimeProvider clock,
+    IRestaurantRepository restaurants)
     : IProductAnnouncementService
 {
     public async Task<AnnouncementBatchResponse> PendingAsync(CancellationToken cancellationToken)
     {
         var audience = await AudienceAsync(cancellationToken);
-        var rows = await repository.PendingAsync(audience.UserId, audience.RoleId, audience.Destinations,
+        var rows = await repository.PendingAsync(audience.UserId, audience.RoleId, audience.RestaurantId, audience.Destinations,
             Now(), ProductAnnouncementPolicy.BatchSize + 1, cancellationToken);
         var language = TranslationPolicy.NormalizeLanguage(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         var cards = rows.Take(ProductAnnouncementPolicy.BatchSize).Select(row =>
         {
             var text = row.Texts.FirstOrDefault(value => value.Language == language)
                 ?? row.Texts.First(value => value.Language == TranslationPolicy.DefaultLanguage);
-            return new AnnouncementCard(row.Id, row.Version, text.Title, text.Body, row.Destination, Offset(row.PublishedAtUtc!.Value));
+            return new AnnouncementCard(row.Id, row.Version, text.Title, text.Body, row.Destination, Offset(row.PublishedAtUtc!.Value),
+                row.RestaurantId, row.TargetPath);
         }).ToArray();
         return new(audience.RoleId, audience.RestaurantId, cards, rows.Count > ProductAnnouncementPolicy.BatchSize);
     }
@@ -55,7 +58,7 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
         await repository.AcquireWriteLockAsync(id, cancellationToken);
         var row = await repository.FindTrackedAsync(id, cancellationToken);
         if (row is null || row.PublishedAtUtc == null || row.PublishedAtUtc > Now() || row.ExpiresAtUtc <= Now() ||
-            !row.Roles.Any(role => role.RoleId == audience.RoleId) || !audience.Destinations.Contains(row.Destination))
+            !row.Roles.Any(role => role.RoleId == audience.RoleId) || !await CanReadTargetAsync(row, audience, cancellationToken))
             throw new NotFoundException(ErrorCode.AnnouncementNotFound);
         EnsureVersion(row, request.Version);
         await repository.AddReceiptAsync(new() { UserId = userId, AnnouncementId = id, Version = row.Version,
@@ -87,6 +90,7 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
         await sessions.AcquireUserLockAsync(userId);
         await RequireAdminAsync(cancellationToken);
         ValidateWrite(request);
+        await ValidateRestaurantAsync(request.RestaurantId, cancellationToken);
         var row = new ProductAnnouncement { CreatedAt = Now(), CreatedBy = userId.ToString(CultureInfo.InvariantCulture) };
         Apply(row, request);
         await repository.Add(row);
@@ -108,6 +112,7 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
         EnsureVersion(row, request?.ExpectedVersion);
         if (row.PublishedAtUtc != null) throw new BusinessRuleException(ErrorCode.AnnouncementMustBeDraft);
         ValidateWrite(request!);
+        await ValidateRestaurantAsync(request!.RestaurantId, cancellationToken);
         if (row.Version == int.MaxValue) throw Invalid();
         Apply(row, request!);
         row.Version++;
@@ -127,7 +132,11 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
         await repository.AcquireWriteLockAsync(id, cancellationToken);
         var row = await repository.FindTrackedAsync(id, cancellationToken) ?? throw new NotFoundException(ErrorCode.AnnouncementNotFound);
         EnsureVersion(row, request?.ExpectedVersion);
-        if (publish) ValidateForPublish(row);
+        if (publish)
+        {
+            ValidateForPublish(row);
+            await ValidateRestaurantAsync(row.RestaurantId, cancellationToken);
+        }
         if (row.PublishedAtUtc.HasValue != publish)
         {
             row.PublishedAtUtc = publish ? Now() : null;
@@ -145,7 +154,7 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
             ? id : throw new UnauthorizedException(ErrorCode.SessionInvalid);
 
     /// <summary>Həqiqi hesabı, versiyanı və cihazı bazadan yoxlayır; selected profil rolunu JWT-nin qlobal rolu ilə qarışdırmır.</summary>
-    private async Task<Audience> AudienceAsync(CancellationToken cancellationToken)
+    private async Task<AnnouncementAudience> AudienceAsync(CancellationToken cancellationToken)
     {
         var id = UserId();
         var principal = http.HttpContext!.User;
@@ -201,8 +210,12 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
     private void ValidateWrite(AnnouncementWriteRequest? request)
     {
         var destination = ProductAnnouncementPolicy.FindDestination(request?.Destination);
-        if (request == null || destination == null || request.RoleIds == null || request.RoleIds.Count is < 1 or > 6 ||
-            request.RoleIds.Distinct().Count() != request.RoleIds.Count || request.RoleIds.Any(role => !destination.RoleIds.Contains(role)) ||
+        var internalLink = request?.Destination == ProductAnnouncementPolicy.InternalLink;
+        var allowedRoles = internalLink ? ProductAnnouncementPolicy.AudienceRoleIds : destination?.RoleIds;
+        if (request == null || allowedRoles == null || request.RoleIds == null || request.RoleIds.Count is < 1 or > 6 ||
+            request.RoleIds.Distinct().Count() != request.RoleIds.Count || request.RoleIds.Any(role => !allowedRoles.Contains(role)) ||
+            (internalLink ? !AnnouncementInternalPath.IsValid(request.TargetPath) || request.RestaurantId is <= 0
+                : request.TargetPath != null || request.RestaurantId != null) ||
             request.ExpiresAtUtc?.UtcDateTime <= Now() || request.Texts == null || request.Texts.Count != TranslationPolicy.Languages.Count ||
             request.Texts.Any(value => value == null || !TranslationPolicy.Languages.Contains(value.Language) || value.Title == null || value.Body == null ||
                 value.Title.Length > ProductAnnouncementPolicy.MaximumTitleLength || value.Body.Length > ProductAnnouncementPolicy.MaximumBodyLength) ||
@@ -215,7 +228,7 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
     {
         ValidateWrite(new(row.Destination, row.Roles.Select(value => value.RoleId).ToArray(),
             row.Texts.Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body)).ToArray(),
-            row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null));
+            row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, RestaurantId: row.RestaurantId, TargetPath: row.TargetPath));
         try
         {
             var texts = row.Texts.ToDictionary(value => value.Language, StringComparer.Ordinal);
@@ -229,6 +242,8 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
     private static void Apply(ProductAnnouncement row, AnnouncementWriteRequest request)
     {
         row.Destination = request.Destination;
+        row.RestaurantId = request.RestaurantId;
+        row.TargetPath = request.TargetPath;
         row.ExpiresAtUtc = request.ExpiresAtUtc?.UtcDateTime;
         foreach (var value in row.Roles.Where(value => !request.RoleIds.Contains(value.RoleId)).ToArray()) row.Roles.Remove(value);
         foreach (var role in request.RoleIds.Where(role => !row.Roles.Any(value => value.RoleId == role))) row.Roles.Add(new() { RoleId = role });
@@ -272,10 +287,9 @@ public sealed class ProductAnnouncementManager(IProductAnnouncementRepository re
             .Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body)).ToArray(),
         Offset(row.CreatedAt), row.UpdatedAt.HasValue ? Offset(row.UpdatedAt.Value) : null,
         row.PublishedAtUtc.HasValue ? Offset(row.PublishedAtUtc.Value) : null,
-        row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, row.PublishedAtUtc.HasValue);
+        row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, row.PublishedAtUtc.HasValue, row.RestaurantId, row.TargetPath);
 
     /// <summary>Yanlış admin sorğusunu məxfi məzmun qaytarmayan sabit xəta ilə rədd edir.</summary>
     private static BadRequestException Invalid() => new(ErrorCode.AnnouncementInvalid);
 
-    private sealed record Audience(int UserId, int RoleId, int? RestaurantId, string[] Destinations);
 }
