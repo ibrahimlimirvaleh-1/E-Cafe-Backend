@@ -142,14 +142,14 @@ public sealed partial class CustomerFeedbackManager
     /// <summary>Yalnız cari authorization səthinə aid image yolu verir; storage URL/tokeni yoxdur.</summary>
     private static string ImageUrl(FeedbackScope scope, int id, int entry)
     {
-        var root = scope.Audience switch
+        var template = scope.Audience switch
         {
-            CustomerFeedbackPolicy.Customer => FeedbackRoutes.Customer,
-            CustomerFeedbackPolicy.Manager => FeedbackRoutes.Manager.Replace("{restaurantId:int}", scope.RestaurantId!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            CustomerFeedbackPolicy.Support => FeedbackRoutes.Support,
-            _ => FeedbackRoutes.Oversight
+            CustomerFeedbackPolicy.Customer => FeedbackRoutes.CustomerImage,
+            CustomerFeedbackPolicy.Manager => FeedbackRoutes.ManagerImage.Replace("{restaurantId:int}", scope.RestaurantId!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            CustomerFeedbackPolicy.Support => FeedbackRoutes.SupportImage,
+            _ => FeedbackRoutes.OversightImage
         };
-        return "/" + root + FeedbackRoutes.Image.Replace("{id:int}", id.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        return "/" + template.Replace("{id:int}", id.ToString(System.Globalization.CultureInfo.InvariantCulture))
             .Replace("{entryId:int}", entry.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 }

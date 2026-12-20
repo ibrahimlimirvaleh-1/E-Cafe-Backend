@@ -17,7 +17,7 @@ namespace ECafe.Api.Controllers;
 [EnableRateLimiting(RateLimitPolicyNames.FeedbackRead)]
 public sealed class CustomerFeedbackController(ICustomerFeedbackService service) : BaseController
 {
-    [HttpGet(FeedbackRoutes.Customer + FeedbackRoutes.Capabilities)]
+    [HttpGet(FeedbackRoutes.CustomerCapabilities)]
     public async Task<IActionResult> Capabilities(CancellationToken token)
         => Ok(await service.CapabilitiesAsync(new("customer"), token));
 
@@ -26,15 +26,15 @@ public sealed class CustomerFeedbackController(ICustomerFeedbackService service)
         [FromQuery] bool unreadOnly = false, [FromQuery] string? cursor = null)
         => Ok(await service.ListAsync(new("customer"), status, unreadOnly, cursor, token));
 
-    [HttpGet(FeedbackRoutes.Customer + FeedbackRoutes.Detail)]
+    [HttpGet(FeedbackRoutes.CustomerDetail)]
     public async Task<IActionResult> Detail(int id, CancellationToken token)
         => Ok(await service.GetAsync(new("customer"), id, token));
 
-    [HttpGet(FeedbackRoutes.Customer + FeedbackRoutes.Entries)]
+    [HttpGet(FeedbackRoutes.CustomerEntries)]
     public async Task<IActionResult> Entries(int id, CancellationToken token, [FromQuery] int afterSequence = 0)
         => Ok(await service.EntriesAsync(new("customer"), id, afterSequence, token));
 
-    [HttpGet(FeedbackRoutes.Customer + FeedbackRoutes.Image)]
+    [HttpGet(FeedbackRoutes.CustomerImage)]
     public async Task<IActionResult> Image(int id, int entryId, CancellationToken token)
     {
         var image = await service.ImageAsync(new("customer"), id, entryId, token);
@@ -44,16 +44,16 @@ public sealed class CustomerFeedbackController(ICustomerFeedbackService service)
         return File(image.Bytes, image.ContentType);
     }
 
-    [HttpGet(FeedbackRoutes.Customer + FeedbackRoutes.Operation)]
+    [HttpGet(FeedbackRoutes.CustomerOperation)]
     public async Task<IActionResult> Operation(Guid requestId, CancellationToken token)
         => Ok(await service.ByRequestAsync(new("customer"), requestId, token));
 
-    [HttpPost(FeedbackRoutes.Customer + FeedbackRoutes.Messages)]
+    [HttpPost(FeedbackRoutes.CustomerMessages)]
     [EnableRateLimiting(RateLimitPolicyNames.FeedbackWrite)]
     public async Task<IActionResult> Message(int id, [FromBody] FeedbackMessageRequest body, CancellationToken token)
         => Ok(await service.MessageAsync(new("customer"), id, body, token));
 
-    [HttpPost(FeedbackRoutes.Customer + FeedbackRoutes.Read)]
+    [HttpPost(FeedbackRoutes.CustomerRead)]
     [EnableRateLimiting(RateLimitPolicyNames.FeedbackWrite)]
     public async Task<IActionResult> Read(int id, [FromBody] FeedbackReadRequest body, CancellationToken token)
     {
@@ -66,7 +66,7 @@ public sealed class CustomerFeedbackController(ICustomerFeedbackService service)
     public async Task<IActionResult> Create([FromBody] FeedbackCreateRequest body, CancellationToken token)
         => Ok(await service.CreateAsync(body, token));
 
-    [HttpPost(FeedbackRoutes.Customer + FeedbackRoutes.Reopen)]
+    [HttpPost(FeedbackRoutes.CustomerReopen)]
     [EnableRateLimiting(RateLimitPolicyNames.FeedbackWrite)]
     public async Task<IActionResult> Reopen(int id, [FromBody] FeedbackDecisionRequest body, CancellationToken token)
         => Ok(await service.ReopenAsync(id, body, token));

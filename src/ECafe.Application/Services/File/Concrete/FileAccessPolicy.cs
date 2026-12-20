@@ -3,6 +3,7 @@ using ECafe.Shared.Http;
 using ECafe.Shared.Security;
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.Services.FileAccess.Abstract;
+using ECafe.Application.Services.Auth.Abstract;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
@@ -16,16 +17,19 @@ namespace ECafe.Application.Services.FileAccess.Concrete
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IAuthorizationService _authorization;
         private readonly Services.RestaurantCampaigns.IRestaurantCampaignAccess? _campaignAccess;
+        private readonly IUserRestaurantAccessCache? _restaurantAccess;
 
         public FileAccessPolicy(IHttpContextAccessor httpContextAccessor, IAuthorizationService authorization,
-            Services.RestaurantCampaigns.IRestaurantCampaignAccess? campaignAccess = null)
+            Services.RestaurantCampaigns.IRestaurantCampaignAccess? campaignAccess = null,
+            IUserRestaurantAccessCache? restaurantAccess = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _authorization = authorization;
             _campaignAccess = campaignAccess;
+            _restaurantAccess = restaurantAccess;
         }
 
-        /// <summary>Məxfi mesaj və yenilik şəklini öz endpoint-inə saxlayır; kampaniya/müqavilə aidiyyətini qoruyur.</summary>
+        /// <summary>Məxfi mesaj və yenilik şəklini öz endpoint-inə saxlayır; restoran və menyuda canlı aidiyyəti, kampaniya və müqavilə qaydalarını qoruyur.</summary>
         public async Task EnsureCurrentUserCanAccessAsync(Domain.Entities.File file)
         {
             if (file.ProductAnnouncements.Count > 0 || file.FeedbackEntries.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
@@ -40,6 +44,23 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             }
             if (file.RestaurantContracts.Count == 0)
             {
+                if (file.FileTypeId == (int)FileTypeCode.TemporaryUpload)
+                {
+                    EnsureCurrentUserCanAccess(file);
+                    return;
+                }
+                if (file.Restaurant is not null)
+                {
+                    await EnsureCurrentRestaurantAccessAsync(file.Restaurant.Id);
+                    return;
+                }
+                if (file.Items.Count > 0 && file.ReservationPaymentProofs.Count == 0
+                    && file.ReservationRefundTransferProofs.Count == 0)
+                {
+                    foreach (var restaurantId in file.Items.Select(item => item.RestaurantId).Distinct())
+                        await EnsureCurrentRestaurantAccessAsync(restaurantId);
+                    return;
+                }
                 EnsureCurrentUserCanAccess(file);
                 return;
             }
@@ -82,10 +103,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             }
 
             if (file.Restaurant is not null)
-            {
-                EnsureCurrentUserCanAccessRestaurant(file.Restaurant.Id);
-                return;
-            }
+                throw new ForbiddenException(ErrorCode.AccessDenied);
 
             var proofReservations = file.ReservationPaymentProofs
                 .Select(proof => proof.Reservation)
@@ -132,12 +150,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
                 .ToList();
 
             if (itemRestaurantIds.Count > 0)
-            {
-                foreach (var restaurantId in itemRestaurantIds)
-                    EnsureCurrentUserCanAccessRestaurant(restaurantId);
-
-                return;
-            }
+                throw new ForbiddenException(ErrorCode.AccessDenied);
 
             if (file.User is not null)
             {
@@ -148,6 +161,16 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             }
 
             throw new NotFoundException(ErrorCode.FileNotFound);
+        }
+
+        /// <summary>Ümumi restoran/menyu faylında köhnə claim əvəzinə canlı aidiyyəti yoxlayır; servis və ya DB olmadıqda giriş vermir.</summary>
+        private async Task EnsureCurrentRestaurantAccessAsync(int restaurantId)
+        {
+            if (restaurantId <= 0 || CurrentUser.Identity?.IsAuthenticated != true)
+                throw new ForbiddenException(ErrorCode.AccessDenied);
+            if (IsCurrentUserSuperAdmin()) return;
+            if (_restaurantAccess is null || await _restaurantAccess.GetActiveRoleIdAsync(GetCurrentUserId(), restaurantId) is not > 0)
+                throw new ForbiddenException(ErrorCode.AccessDenied);
         }
 
         private ClaimsPrincipal CurrentUser

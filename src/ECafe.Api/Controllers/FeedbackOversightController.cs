@@ -18,7 +18,7 @@ namespace ECafe.Api.Controllers;
 [EnableRateLimiting(RateLimitPolicyNames.FeedbackRead)]
 public sealed class FeedbackOversightController(ICustomerFeedbackService service) : BaseController
 {
-    [HttpGet(FeedbackRoutes.Oversight + FeedbackRoutes.Capabilities)]
+    [HttpGet(FeedbackRoutes.OversightCapabilities)]
     public async Task<IActionResult> Capabilities(CancellationToken token, [FromQuery] int? restaurantId = null)
         => Ok(await service.CapabilitiesAsync(new("oversight", restaurantId), token));
 
@@ -27,15 +27,15 @@ public sealed class FeedbackOversightController(ICustomerFeedbackService service
         [FromQuery] bool unreadOnly = false, [FromQuery] string? cursor = null, [FromQuery] int? restaurantId = null)
         => Ok(await service.ListAsync(new("oversight", restaurantId), status, unreadOnly, cursor, token));
 
-    [HttpGet(FeedbackRoutes.Oversight + FeedbackRoutes.Detail)]
+    [HttpGet(FeedbackRoutes.OversightDetail)]
     public async Task<IActionResult> Detail(int id, CancellationToken token, [FromQuery] int? restaurantId = null)
         => Ok(await service.GetAsync(new("oversight", restaurantId), id, token));
 
-    [HttpGet(FeedbackRoutes.Oversight + FeedbackRoutes.Entries)]
+    [HttpGet(FeedbackRoutes.OversightEntries)]
     public async Task<IActionResult> Entries(int id, CancellationToken token, [FromQuery] int afterSequence = 0, [FromQuery] int? restaurantId = null)
         => Ok(await service.EntriesAsync(new("oversight", restaurantId), id, afterSequence, token));
 
-    [HttpGet(FeedbackRoutes.Oversight + FeedbackRoutes.Image)]
+    [HttpGet(FeedbackRoutes.OversightImage)]
     public async Task<IActionResult> Image(int id, int entryId, CancellationToken token, [FromQuery] int? restaurantId = null)
     {
         var image = await service.ImageAsync(new("oversight", restaurantId), id, entryId, token);

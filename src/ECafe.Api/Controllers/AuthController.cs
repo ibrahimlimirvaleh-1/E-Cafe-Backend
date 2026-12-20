@@ -17,6 +17,7 @@ using ApiRoutes = ECafe.Application.Routes.Routes;
 namespace ECafe.Api.Controllers
 {
 
+    [TypeFilter(typeof(BrowserAuthOriginFilter))]
     public class AuthController : BaseController
     {
         private const string RefreshTokenCookieName = "ecafe_refresh_token";
