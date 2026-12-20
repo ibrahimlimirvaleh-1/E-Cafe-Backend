@@ -74,12 +74,12 @@ public sealed class MobileAuthHttpTests
         Assert.Equal(HttpStatusCode.NoContent, loggedOut.StatusCode);
         Assert.False(loggedOut.Headers.Contains("Set-Cookie"));
 
-        using var webLogin = await host.Client.PostAsJsonAsync("/api/v1/user/login", new { email = "test@example.test", password = "test-password" });
+        using var webLogin = await BrowserPostAsync(host.Client, "/api/v1/user/login", new { email = "test@example.test", password = "test-password" });
         Assert.Equal(HttpStatusCode.OK, webLogin.StatusCode);
         Assert.True(webLogin.Headers.Contains("Set-Cookie"));
         using var webResult = JsonDocument.Parse(await webLogin.Content.ReadAsStringAsync());
         Assert.False(webResult.RootElement.TryGetProperty("refreshToken", out _));
-        using var webRefresh = await host.Client.PostAsJsonAsync("/api/v1/user/refresh", new { refreshToken = "body-token" });
+        using var webRefresh = await BrowserPostAsync(host.Client, "/api/v1/user/refresh", new { refreshToken = "body-token" });
         Assert.Equal(HttpStatusCode.OK, webRefresh.StatusCode);
         Assert.True(webRefresh.Headers.Contains("Set-Cookie"));
         using var webRefreshResult = JsonDocument.Parse(await webRefresh.Content.ReadAsStringAsync());
@@ -90,7 +90,7 @@ public sealed class MobileAuthHttpTests
     public async Task NativeAndWebLoginShareTheExistingRateLimitBudget()
     {
         await using var host = await Host.StartAsync(loginLimit: 2);
-        using var first = await host.Client.PostAsJsonAsync("/api/v1/user/login", new { email = "test@example.test", password = "test-password" });
+        using var first = await BrowserPostAsync(host.Client, "/api/v1/user/login", new { email = "test@example.test", password = "test-password" });
         using var second = await host.Client.PostAsJsonAsync("/api/v1/mobile/auth/login", new { email = "test@example.test", password = "test-password" });
         using var limited = await host.Client.PostAsJsonAsync("/api/v1/mobile/auth/login", new { email = "test@example.test", password = "test-password" });
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
@@ -99,6 +99,14 @@ public sealed class MobileAuthHttpTests
         Assert.False(limited.Headers.Contains("Set-Cookie"));
         using var error = JsonDocument.Parse(await limited.Content.ReadAsStringAsync());
         Assert.Equal("TooManyRequests", error.RootElement.GetProperty("code").GetString());
+    }
+
+    /// <summary>Web sorğusunda brauzerin avtomatik göndərdiyi etibarlı Origin-i modelləşdirir; native sorğuları dəyişmir.</summary>
+    private static async Task<HttpResponseMessage> BrowserPostAsync(HttpClient client, string path, object body)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+        request.Headers.Add("Origin", "https://browser.example.test");
+        return await client.SendAsync(request);
     }
 
     private sealed class Host(WebApplication app, X509Certificate2 certificate, HttpClient client) : IAsyncDisposable
@@ -127,7 +135,8 @@ public sealed class MobileAuthHttpTests
             builder.WebHost.ConfigureKestrel(options => options.Listen(IPAddress.Loopback, 0, listen => listen.UseHttps(certificate)));
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["RateLimiting:AuthLogin:PermitLimit"] = loginLimit.ToString()
+                ["RateLimiting:AuthLogin:PermitLimit"] = loginLimit.ToString(),
+                ["Cors:AllowedOrigins:0"] = "https://browser.example.test"
             });
             builder.Services.AddControllers().AddApplicationPart(typeof(MobileAuthController).Assembly);
             builder.Services.AddAuthorization();
