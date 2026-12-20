@@ -341,6 +341,8 @@ public sealed partial class MobileAuthPostgresTests
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in sql.Generate(new AnnouncementRestaurantTargets().UpOperations, db.Model))
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in sql.Generate(new PlatformAnnouncementPresentation().UpOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
         Assert.Null((await db.ProductAnnouncements.SingleAsync()).PublishedAtUtc);
         Assert.Equal(3, await db.Set<ProductAnnouncementText>().CountAsync());
         var entity = AnnouncementEntity("CustomerOrders", 5);
@@ -393,7 +395,8 @@ public sealed partial class MobileAuthPostgresTests
 
     /// <summary>Həqiqi repository və transaction-ları sintetik JWT/profil ilə birləşdirir; Redis və canlı API istifadə etmir.</summary>
     private static ProductAnnouncementManager Announcements(ECafeDbContext db, RoleCode global = RoleCode.Customer,
-        RoleCode? selected = null, int? restaurant = null, string device = Session, int version = 0, int userId = 1001)
+        RoleCode? selected = null, int? restaurant = null, string device = Session, int version = 0, int userId = 1001,
+        ECafe.Application.Services.MinIO.Abstracts.IMinioService? storage = null)
     {
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[]
         {
@@ -405,7 +408,9 @@ public sealed partial class MobileAuthPostgresTests
         return new(new ProductAnnouncementRepository(db), new UserRepository(db), new UserRestaurantRepository(db),
             new UserRefreshTokenRepository(db), new BaseRepository<RolePermission>(db), new BaseRepository<AuditLog>(db),
             new Transactions(db), new HttpContextAccessor { HttpContext = context }, TimeProvider.System,
-            new ECafe.Infrastructure.Repositories.Restaurant.RestaurantRepository(db));
+            new ECafe.Infrastructure.Repositories.Restaurant.RestaurantRepository(db),
+            new ProductAnnouncementMedia(new ECafe.Infrastructure.Repositories.File.FileRepository(db),
+                new ECafe.Infrastructure.Repositories.FileType.FileTypeRepository(db), storage ?? Moq.Mock.Of<ECafe.Application.Services.MinIO.Abstracts.IMinioService>()));
     }
 
     /// <summary>Üç dil və müştəri rolu olan minimal draft sorğusu yaradır.</summary>

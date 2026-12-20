@@ -2914,6 +2914,9 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<DateTime?>("ExpiresAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("ImageFileId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -2937,6 +2940,8 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ImageFileId");
 
                     b.HasIndex("RestaurantId");
 
@@ -3020,6 +3025,10 @@ namespace ECafe.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(600)
                         .HasColumnType("character varying(600)");
+
+                    b.Property<string>("ButtonLabel")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -9269,10 +9278,17 @@ namespace ECafe.Infrastructure.Migrations
 
             modelBuilder.Entity("ECafe.Domain.Entities.ProductAnnouncement", b =>
                 {
+                    b.HasOne("ECafe.Domain.Entities.File", "ImageFile")
+                        .WithMany("ProductAnnouncements")
+                        .HasForeignKey("ImageFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
                         .WithMany()
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ImageFile");
 
                     b.Navigation("Restaurant");
                 });
@@ -10451,6 +10467,8 @@ namespace ECafe.Infrastructure.Migrations
             modelBuilder.Entity("ECafe.Domain.Entities.File", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("ProductAnnouncements");
 
                     b.Navigation("ReservationPaymentProofs");
 

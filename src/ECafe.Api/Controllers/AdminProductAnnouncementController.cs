@@ -17,6 +17,16 @@ namespace ECafe.Api.Controllers;
 [RequestSizeLimit(16 * 1024)]
 public sealed class AdminProductAnnouncementController(IProductAnnouncementService service) : BaseController
 {
+    [HttpGet(ApiRoutes.ProductAnnouncements.AdminImage)]
+    public async Task<IActionResult> Image([FromRoute] int id, [FromQuery] int version, CancellationToken cancellationToken)
+    {
+        var image = await service.ImageAsync(id, version, true, cancellationToken);
+        Response.Headers.CacheControl = "no-store, private";
+        Response.Headers.Pragma = "no-cache";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(image.Bytes, image.ContentType);
+    }
+
     [HttpGet(ApiRoutes.ProductAnnouncements.AdminList)]
     public async Task<IActionResult> List([FromQuery] int? beforeId, CancellationToken cancellationToken)
         => Ok(await service.AdminPageAsync(beforeId, cancellationToken));

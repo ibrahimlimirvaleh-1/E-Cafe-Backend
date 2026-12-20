@@ -33,6 +33,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByIdAsync(int fileId)
             => _context.Files
+                .Include(file => file.ProductAnnouncements)
                 .Include(file => file.RestaurantCampaigns)
                 .Include(file => file.FileType)
                 .Include(file => file.Items)
@@ -48,6 +49,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByTokenAsync(string token)
             => _context.Files
+                .Include(file => file.ProductAnnouncements)
                 .Include(file => file.RestaurantCampaigns)
                 .Include(file => file.FileType)
                 .Include(file => file.Items)
@@ -61,6 +63,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetPublicByTokenAsync(string token)
             => _context.Files
+                .Where(file => !file.ProductAnnouncements.Any())
                 .Include(file => file.FileType)
                 .FirstOrDefaultAsync(file => file.Token == token);
 
@@ -68,7 +71,7 @@ namespace ECafe.Infrastructure.Repositories.File
             => _context.Files
                 .AnyAsync(file =>
                     file.Id == fileId &&
-                    (file.RestaurantCampaigns.Any() || file.Items.Any() ||
+                    (file.ProductAnnouncements.Any() || file.RestaurantCampaigns.Any() || file.Items.Any() ||
                      file.User != null ||
                      file.RestaurantContracts.Any() ||
                      file.ReservationPaymentProofs.Any() ||
@@ -82,11 +85,11 @@ namespace ECafe.Infrastructure.Repositories.File
                 .Take(take)
                 .ToListAsync();
 
-        /// <summary>Kampaniyaya bağlanmış şəkli yenidən bağlama və sahibsiz fayl təmizlənməsindən çıxarır.</summary>
+        /// <summary>Yeniliyə və kampaniyaya bağlanmış şəkli yenidən bağlama və sahibsiz fayl təmizlənməsindən çıxarır.</summary>
         private IQueryable<Domain.Entities.File> AttachableQuery()
             => _context.Files
                 .Where(file =>
-                    !file.RestaurantCampaigns.Any() && !file.Items.Any() &&
+                    !file.ProductAnnouncements.Any() && !file.RestaurantCampaigns.Any() && !file.Items.Any() &&
                     file.User == null &&
                     !file.RestaurantContracts.Any() &&
                     !file.ReservationPaymentProofs.Any() &&

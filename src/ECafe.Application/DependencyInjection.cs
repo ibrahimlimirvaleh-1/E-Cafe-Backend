@@ -103,6 +103,7 @@ namespace ECafe.Application
             services.AddScoped<IEmailChangeService, EmailChangeManager>();
             services.AddScoped<ICustomerAccountDeletionService, CustomerAccountDeletionManager>();
             services.AddScoped<Services.ProductAnnouncements.IProductAnnouncementService, Services.ProductAnnouncements.ProductAnnouncementManager>();
+            services.AddScoped<Services.ProductAnnouncements.IProductAnnouncementMedia, Services.ProductAnnouncements.ProductAnnouncementMedia>();
             services.AddSingleton<Services.SiteAppearance.SiteHolidayPublicCache>();
             services.AddScoped<Services.SiteAppearance.ISiteHolidayService, Services.SiteAppearance.SiteHolidayManager>();
             services.AddScoped<Services.RestaurantCampaigns.IRestaurantCampaignAccess, Services.RestaurantCampaigns.RestaurantCampaignAccess>();

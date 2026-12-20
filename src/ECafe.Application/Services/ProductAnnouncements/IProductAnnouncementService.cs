@@ -1,4 +1,5 @@
 using ECafe.Application.DTOs.ProductAnnouncements;
+using ECafe.Application.DTOs.File;
 using ECafe.Domain.Policies;
 
 namespace ECafe.Application.Services.ProductAnnouncements;
@@ -6,6 +7,7 @@ namespace ECafe.Application.Services.ProductAnnouncements;
 public interface IProductAnnouncementService
 {
     Task<AnnouncementBatchResponse> PendingAsync(CancellationToken cancellationToken);
+    Task<GetFileResponse> ImageAsync(int id, int version, bool admin, CancellationToken cancellationToken);
     Task AcknowledgeAsync(int id, AnnouncementAcknowledgeRequest request, CancellationToken cancellationToken);
     Task<AdminAnnouncementPage> AdminPageAsync(int? beforeId, CancellationToken cancellationToken);
     Task<IReadOnlyList<AnnouncementDestinationDefinition>> DestinationsAsync(CancellationToken cancellationToken);

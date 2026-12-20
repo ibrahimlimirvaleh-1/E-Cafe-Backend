@@ -24,7 +24,7 @@ namespace ECafe.Application.Services.ProductAnnouncements;
 public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepository repository, IUserRepository users,
     IUserRestaurantRepository assignments, IUserRefreshTokenRepository sessions, IBaseRepository<RolePermission> permissions,
     IBaseRepository<AnnouncementAudit> audit, IApplicationDbTransactionFactory transactions, IHttpContextAccessor http, TimeProvider clock,
-    IRestaurantRepository restaurants)
+    IRestaurantRepository restaurants, IProductAnnouncementMedia media)
     : IProductAnnouncementService
 {
     public async Task<AnnouncementBatchResponse> PendingAsync(CancellationToken cancellationToken)
@@ -38,7 +38,7 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
             var text = row.Texts.FirstOrDefault(value => value.Language == language)
                 ?? row.Texts.First(value => value.Language == TranslationPolicy.DefaultLanguage);
             return new AnnouncementCard(row.Id, row.Version, text.Title, text.Body, row.Destination, Offset(row.PublishedAtUtc!.Value),
-                row.RestaurantId, row.TargetPath);
+                row.RestaurantId, row.TargetPath, text.ButtonLabel, ImageUrl(row, false));
         }).ToArray();
         return new(audience.RoleId, audience.RestaurantId, cards, rows.Count > ProductAnnouncementPolicy.BatchSize);
     }
@@ -91,6 +91,7 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
         await RequireAdminAsync(cancellationToken);
         ValidateWrite(request);
         await ValidateRestaurantAsync(request.RestaurantId, cancellationToken);
+        if (request.ImageFileId.HasValue) await media.ValidateAttachmentAsync(request.ImageFileId.Value, userId, cancellationToken);
         var row = new ProductAnnouncement { CreatedAt = Now(), CreatedBy = userId.ToString(CultureInfo.InvariantCulture) };
         Apply(row, request);
         await repository.Add(row);
@@ -113,6 +114,8 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
         if (row.PublishedAtUtc != null) throw new BusinessRuleException(ErrorCode.AnnouncementMustBeDraft);
         ValidateWrite(request!);
         await ValidateRestaurantAsync(request!.RestaurantId, cancellationToken);
+        if (request.HasImageFileId && request.ImageFileId.HasValue && request.ImageFileId != row.ImageFileId)
+            await media.ValidateAttachmentAsync(request.ImageFileId.Value, userId, cancellationToken);
         if (row.Version == int.MaxValue) throw Invalid();
         Apply(row, request!);
         row.Version++;
@@ -136,6 +139,7 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
         {
             ValidateForPublish(row);
             await ValidateRestaurantAsync(row.RestaurantId, cancellationToken);
+            if (row.ImageFileId.HasValue) await media.ValidateExistingAsync(row.ImageFileId.Value, cancellationToken);
         }
         if (row.PublishedAtUtc.HasValue != publish)
         {
@@ -199,11 +203,13 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
         return new(id, roleId, restaurantId, ProductAnnouncementPolicy.AllowedDestinations(roleId, granted, actor.HasStaff));
     }
 
-    /// <summary>Platforma elanlarının idarəsini header-də yazılmış rola deyil, canlı qlobal admin hesabına bağlayır.</summary>
+    /// <summary>Platforma idarəsini canlı admin hesabı və cari DB icazəsi ilə bağlayır; storage gözləməsindən sonra da ləğv olunmuş hüququ qəbul etmir.</summary>
     private async Task RequireAdminAsync(CancellationToken cancellationToken)
     {
         var audience = await AudienceAsync(cancellationToken);
-        if (audience.RoleId != (int)RoleCode.SuperAdmin) throw new ForbiddenException(ErrorCode.AccessDenied);
+        if (audience.RoleId != (int)RoleCode.SuperAdmin || !await permissions.Query(value => value.RoleId == audience.RoleId &&
+                value.PermissionId == (int)PermissionCode.ManageProductAnnouncements).AnyAsync(cancellationToken))
+            throw new ForbiddenException(ErrorCode.AccessDenied);
     }
 
     /// <summary>Draft-da natamam mətnə icazə verir, amma dil/rol/keçid sxemini, ölçüləri və tarix sərhədini serverdə yoxlayır.</summary>
@@ -216,19 +222,27 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
             request.RoleIds.Distinct().Count() != request.RoleIds.Count || request.RoleIds.Any(role => !allowedRoles.Contains(role)) ||
             (internalLink ? !AnnouncementInternalPath.IsValid(request.TargetPath) || request.RestaurantId is <= 0
                 : request.TargetPath != null || request.RestaurantId != null) ||
-            request.ExpiresAtUtc?.UtcDateTime <= Now() || request.Texts == null || request.Texts.Count != TranslationPolicy.Languages.Count ||
+            request.ImageFileId is <= 0 || request.ExpiresAtUtc?.UtcDateTime <= Now() || request.Texts == null || request.Texts.Count != TranslationPolicy.Languages.Count ||
             request.Texts.Any(value => value == null || !TranslationPolicy.Languages.Contains(value.Language) || value.Title == null || value.Body == null ||
-                value.Title.Length > ProductAnnouncementPolicy.MaximumTitleLength || value.Body.Length > ProductAnnouncementPolicy.MaximumBodyLength) ||
+                value.Title.Length > ProductAnnouncementPolicy.MaximumTitleLength || value.Body.Length > ProductAnnouncementPolicy.MaximumBodyLength ||
+                value.ButtonLabel?.Length > ProductAnnouncementPolicy.MaximumTitleLength) ||
             request.Texts.Select(value => value.Language).Distinct(StringComparer.Ordinal).Count() != TranslationPolicy.Languages.Count)
             throw Invalid();
+        foreach (var text in request.Texts)
+            if (!string.IsNullOrWhiteSpace(text.ButtonLabel))
+            {
+                if (text.ButtonLabel.Any(char.IsControl)) throw Invalid();
+                try { TranslationPolicy.ValidateText(new(text.ButtonLabel, text.ButtonLabel, text.ButtonLabel)); }
+                catch (BusinessRuleException) { throw Invalid(); }
+            }
     }
 
     /// <summary>Üç dildə tamamlanmış düz mətn olmadan və ya bitmiş tarixlə yeniliyi istifadəçilərə yayımlamır.</summary>
     private void ValidateForPublish(ProductAnnouncement row)
     {
         ValidateWrite(new(row.Destination, row.Roles.Select(value => value.RoleId).ToArray(),
-            row.Texts.Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body)).ToArray(),
-            row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, RestaurantId: row.RestaurantId, TargetPath: row.TargetPath));
+            row.Texts.Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body) { ButtonLabel = value.ButtonLabel }).ToArray(),
+            row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, RestaurantId: row.RestaurantId, TargetPath: row.TargetPath) { ImageFileId = row.ImageFileId });
         try
         {
             var texts = row.Texts.ToDictionary(value => value.Language, StringComparer.Ordinal);
@@ -244,6 +258,7 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
         row.Destination = request.Destination;
         row.RestaurantId = request.RestaurantId;
         row.TargetPath = request.TargetPath;
+        if (request.HasImageFileId) row.ImageFileId = request.ImageFileId;
         row.ExpiresAtUtc = request.ExpiresAtUtc?.UtcDateTime;
         foreach (var value in row.Roles.Where(value => !request.RoleIds.Contains(value.RoleId)).ToArray()) row.Roles.Remove(value);
         foreach (var role in request.RoleIds.Where(role => !row.Roles.Any(value => value.RoleId == role))) row.Roles.Add(new() { RoleId = role });
@@ -253,6 +268,7 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
             if (stored == null) { stored = new() { Language = text.Language }; row.Texts.Add(stored); }
             stored.Title = text.Title.Trim();
             stored.Body = text.Body.Trim();
+            if (text.HasButtonLabel) stored.ButtonLabel = string.IsNullOrWhiteSpace(text.ButtonLabel) ? null : text.ButtonLabel.Trim();
         }
     }
 
@@ -284,10 +300,11 @@ public sealed partial class ProductAnnouncementManager(IProductAnnouncementRepos
     /// <summary>Admin cavabında dilləri və rolları sabit sıra ilə verir; istifadəçi feed-inə draft mətnləri daxil edilmir.</summary>
     private static AdminAnnouncement Map(ProductAnnouncement row) => new(row.Id, row.Version, row.Destination,
         row.Roles.Select(value => value.RoleId).Order().ToArray(), row.Texts.OrderBy(value => value.Language)
-            .Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body)).ToArray(),
+            .Select(value => new AnnouncementTextRequest(value.Language, value.Title, value.Body) { ButtonLabel = value.ButtonLabel }).ToArray(),
         Offset(row.CreatedAt), row.UpdatedAt.HasValue ? Offset(row.UpdatedAt.Value) : null,
         row.PublishedAtUtc.HasValue ? Offset(row.PublishedAtUtc.Value) : null,
-        row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, row.PublishedAtUtc.HasValue, row.RestaurantId, row.TargetPath);
+        row.ExpiresAtUtc.HasValue ? Offset(row.ExpiresAtUtc.Value) : null, row.PublishedAtUtc.HasValue, row.RestaurantId, row.TargetPath,
+        row.ImageFileId, ImageUrl(row, true));
 
     /// <summary>Yanlış admin sorğusunu məxfi məzmun qaytarmayan sabit xəta ilə rədd edir.</summary>
     private static BadRequestException Invalid() => new(ErrorCode.AnnouncementInvalid);

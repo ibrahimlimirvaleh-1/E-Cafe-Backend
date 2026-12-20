@@ -14,6 +14,7 @@ public sealed class ProductAnnouncementTextConfiguration : IEntityTypeConfigurat
         builder.Property(value => value.Language).HasMaxLength(2);
         builder.Property(value => value.Title).HasMaxLength(ProductAnnouncementPolicy.MaximumTitleLength).IsRequired();
         builder.Property(value => value.Body).HasMaxLength(ProductAnnouncementPolicy.MaximumBodyLength).IsRequired();
+        builder.Property(value => value.ButtonLabel).HasMaxLength(ProductAnnouncementPolicy.MaximumTitleLength);
         builder.HasData(
             new ProductAnnouncementText { AnnouncementId = 1, Language = "az", Title = "Hesabınızı özünüz silə bilərsiniz",
                 Body = "Profilinizin Təhlükəsizlik bölməsindən hesabınızı bağlaya bilərsiniz. Aktiv rezervasiya, açıq masa və ya ödənilməmiş hesab varsa, əvvəl onları tamamlamalısınız. Profil məlumatları anonimləşdirilir, sifariş və maliyyə tarixçəsi saxlanılır." },

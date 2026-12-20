@@ -9,6 +9,8 @@ public sealed class ProductAnnouncement : AuditableSoftDeletableEntity<int>
     public int? RestaurantId { get; set; }
     public Restaurant? Restaurant { get; set; }
     public string? TargetPath { get; set; }
+    public int? ImageFileId { get; set; }
+    public File? ImageFile { get; set; }
     public DateTime? PublishedAtUtc { get; set; }
     public DateTime? ExpiresAtUtc { get; set; }
     public ICollection<ProductAnnouncementText> Texts { get; set; } = [];

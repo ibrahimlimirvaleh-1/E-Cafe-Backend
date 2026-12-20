@@ -110,7 +110,8 @@ public sealed partial class MobileAuthPostgresTests
     }
 
     /// <summary>Real MVC, MFA və permission middleware-lərini təcrid olunmuş PostgreSQL xidmətinə bağlayır; JWT və MFA provayderi sintetikdir.</summary>
-    private static async Task<WebApplication> AnnouncementHostAsync(Database fixture, Func<bool> verified)
+    private static async Task<WebApplication> AnnouncementHostAsync(Database fixture, Func<bool> verified,
+        ECafe.Application.Services.MinIO.Abstracts.IMinioService? storage = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing", ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer();
@@ -142,7 +143,9 @@ public sealed partial class MobileAuthPostgresTests
             var db = services.GetRequiredService<ECafeDbContext>();
             return new ProductAnnouncementManager(new ProductAnnouncementRepository(db), new UserRepository(db), new UserRestaurantRepository(db),
                 new UserRefreshTokenRepository(db), new BaseRepository<RolePermission>(db), new BaseRepository<AuditLog>(db),
-                new Transactions(db), services.GetRequiredService<IHttpContextAccessor>(), TimeProvider.System, new RestaurantRepository(db));
+                new Transactions(db), services.GetRequiredService<IHttpContextAccessor>(), TimeProvider.System, new RestaurantRepository(db),
+                new ProductAnnouncementMedia(new ECafe.Infrastructure.Repositories.File.FileRepository(db),
+                    new ECafe.Infrastructure.Repositories.FileType.FileTypeRepository(db), storage ?? Mock.Of<ECafe.Application.Services.MinIO.Abstracts.IMinioService>()));
         });
         builder.Services.AddEcafeRateLimiting(builder.Configuration);
         var app = builder.Build();
