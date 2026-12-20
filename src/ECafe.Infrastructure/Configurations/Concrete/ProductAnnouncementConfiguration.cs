@@ -15,6 +15,7 @@ public sealed class ProductAnnouncementConfiguration : IEntityTypeConfiguration<
         builder.Property(value => value.Destination).HasMaxLength(40).IsRequired();
         builder.Property(value => value.TargetPath).HasMaxLength(AnnouncementInternalPath.MaximumLength);
         builder.HasOne(value => value.Restaurant).WithMany().HasForeignKey(value => value.RestaurantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(value => value.ImageFile).WithMany(value => value.ProductAnnouncements).HasForeignKey(value => value.ImageFileId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(value => new { value.PublishedAtUtc, value.Id });
         builder.HasMany(value => value.Texts).WithOne().HasForeignKey(value => value.AnnouncementId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(value => value.Roles).WithOne().HasForeignKey(value => value.AnnouncementId).OnDelete(DeleteBehavior.Cascade);

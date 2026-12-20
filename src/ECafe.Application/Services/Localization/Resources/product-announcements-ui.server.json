@@ -333,5 +333,255 @@
     "az": "Bu, əvvəlki sorğunun nəticəsini təsdiqləmir. Qorunmuş qaralama bağlanacaq və seçdiyiniz saxlanmış elan açılacaq. Yeni sorğu göndərilməyəcək.",
     "en": "This does not confirm the previous request's outcome. The preserved draft will close and the saved announcement you selected will open. No new request will be sent.",
     "ru": "Это не подтверждает результат предыдущего запроса. Сохранённый черновик закроется, и откроется выбранное вами объявление с сервера. Новый запрос отправлен не будет."
+  },
+  "ui.announcementEditor.createTitle": {
+    "az": "Yenilik yarat",
+    "en": "Create announcement",
+    "ru": "Создать новость"
+  },
+  "ui.announcementEditor.editTitle": {
+    "az": "Yeniliyi redaktə et",
+    "en": "Edit announcement",
+    "ru": "Редактировать новость"
+  },
+  "ui.announcementEditor.content": {
+    "az": "Məzmun",
+    "en": "Content",
+    "ru": "Содержание"
+  },
+  "ui.announcementEditor.audience": {
+    "az": "Auditoriya",
+    "en": "Audience",
+    "ru": "Аудитория"
+  },
+  "ui.announcementEditor.publication": {
+    "az": "Yayımlama",
+    "en": "Publication",
+    "ru": "Публикация"
+  },
+  "ui.announcementEditor.filled": {
+    "az": "Doldurulub",
+    "en": "Complete",
+    "ru": "Заполнено"
+  },
+  "ui.announcementEditor.empty": {
+    "az": "Boşdur",
+    "en": "Empty",
+    "ru": "Пусто"
+  },
+  "ui.announcementEditor.titleRequired": {
+    "az": "Başlıq daxil edin.",
+    "en": "Enter a title.",
+    "ru": "Введите заголовок."
+  },
+  "ui.announcementEditor.bodyRequired": {
+    "az": "Mətn daxil edin.",
+    "en": "Enter the message.",
+    "ru": "Введите текст."
+  },
+  "ui.announcementEditor.rolesRequired": {
+    "az": "Ən azı bir rol seçin.",
+    "en": "Select at least one role.",
+    "ru": "Выберите хотя бы одну роль."
+  },
+  "ui.announcementEditor.invalidFields": {
+    "az": "Məlumatları yoxlayın",
+    "en": "Check the details",
+    "ru": "Проверьте данные"
+  },
+  "ui.announcementEditor.previewHeading": {
+    "az": "İstifadəçi görünüşü",
+    "en": "Recipient view",
+    "ru": "Вид для получателя"
+  },
+  "ui.announcementEditor.blankTitle": {
+    "az": "Başlıq hələ daxil edilməyib",
+    "en": "No title entered yet",
+    "ru": "Заголовок ещё не указан"
+  },
+  "ui.announcementEditor.blankBody": {
+    "az": "Bu dildə mətn hələ daxil edilməyib.",
+    "en": "No message entered in this language yet.",
+    "ru": "Текст на этом языке ещё не указан."
+  },
+  "ui.announcementEditor.relatedRestaurant": {
+    "az": "Paylaşımın aid olduğu restoran",
+    "en": "Restaurant this announcement concerns",
+    "ru": "Ресторан, к которому относится новость"
+  },
+  "ui.announcementEditor.visibleAudience": {
+    "az": "Görünmə xülasəsi",
+    "en": "Audience summary",
+    "ru": "Кто увидит новость"
+  },
+  "ui.announcementEditor.whoSees": {
+    "az": "Kimlər görəcək?",
+    "en": "Who will see it?",
+    "ru": "Кому показывать?"
+  },
+  "ui.announcementEditor.customerAudience": {
+    "az": "Bütün giriş etmiş müştərilər — restoranla bağlılıq tələb olunmur.",
+    "en": "All signed-in customers — no restaurant affiliation is required.",
+    "ru": "Все вошедшие клиенты — связь с рестораном не требуется."
+  },
+  "ui.announcementEditor.staffAudience": {
+    "az": "Restoran #{{id}} üzrə uyğun aktiv profillər: {{roles}}.",
+    "en": "Eligible active profiles at restaurant #{{id}}: {{roles}}.",
+    "ru": "Подходящие активные профили ресторана #{{id}}: {{roles}}."
+  },
+  "ui.announcementEditor.globalStaffAudience": {
+    "az": "Bütün restoranlar üzrə uyğun aktiv profillər: {{roles}}.",
+    "en": "Eligible active profiles across all restaurants: {{roles}}.",
+    "ru": "Подходящие активные профили всех ресторанов: {{roles}}."
+  },
+  "ui.announcementEditor.adminAudience": {
+    "az": "Uyğun platforma adminləri — restoranla bağlılıq tələb olunmur.",
+    "en": "Eligible platform administrators — no restaurant affiliation is required.",
+    "ru": "Уполномоченные администраторы платформы — связь с рестораном не требуется."
+  },
+  "ui.announcementEditor.selectRestaurant": {
+    "az": "Restoran seç",
+    "en": "Select a restaurant",
+    "ru": "Выберите ресторан"
+  },
+  "ui.announcementEditor.linkDestination": {
+    "az": "Keçid hədəfi",
+    "en": "Link destination",
+    "ru": "Куда ведёт ссылка"
+  },
+  "ui.announcementEditor.linkSection": {
+    "az": "Bölmə",
+    "en": "Section",
+    "ru": "Раздел"
+  },
+  "ui.announcementEditor.profile": {
+    "az": "Restoran profili",
+    "en": "Restaurant profile",
+    "ru": "Профиль ресторана"
+  },
+  "ui.announcementEditor.reviews": {
+    "az": "Rəylər",
+    "en": "Reviews",
+    "ru": "Отзывы"
+  },
+  "ui.announcementEditor.existingLink": {
+    "az": "Mövcud keçid saxlanılır",
+    "en": "Existing link is preserved",
+    "ru": "Существующая ссылка сохранена"
+  },
+  "ui.announcementEditor.replaceLink": {
+    "az": "Başqa keçid seç",
+    "en": "Choose another link",
+    "ru": "Выбрать другую ссылку"
+  },
+  "ui.announcementEditor.linkRequired": {
+    "az": "Keçid seçin.",
+    "en": "Choose a link.",
+    "ru": "Выберите ссылку."
+  },
+  "ui.announcementEditor.buttonText": {
+    "az": "Düymə mətni · istəyə bağlı",
+    "en": "Button text · optional",
+    "ru": "Текст кнопки · необязательно"
+  },
+  "ui.announcementEditor.additionalSettings": {
+    "az": "Mövcud əlavə ayar",
+    "en": "Existing additional setting",
+    "ru": "Существующая дополнительная настройка"
+  },
+  "ui.announcementEditor.prepare": {
+    "az": "Yayıma hazırla",
+    "en": "Prepare for publication",
+    "ru": "Подготовить к публикации"
+  },
+  "ui.announcementEditor.reviewTitle": {
+    "az": "Yayımdan əvvəl yoxlayın",
+    "en": "Review before publishing",
+    "ru": "Проверьте перед публикацией"
+  },
+  "ui.announcementEditor.backToEdit": {
+    "az": "Redaktəyə qayıt",
+    "en": "Back to editing",
+    "ru": "Вернуться к редактированию"
+  },
+  "ui.announcementEditor.unsaved": {
+    "az": "Saxlanmamış dəyişikliklər var",
+    "en": "Unsaved changes",
+    "ru": "Есть несохранённые изменения"
+  },
+  "ui.announcementEditor.savedDraft": {
+    "az": "Qaralama serverdə saxlanılıb",
+    "en": "Draft saved on the server",
+    "ru": "Черновик сохранён на сервере"
+  },
+  "ui.announcementEditor.saving": {
+    "az": "Saxlanılır…",
+    "en": "Saving…",
+    "ru": "Сохранение…"
+  },
+  "ui.announcementEditor.leaveTitle": {
+    "az": "Saxlanmamış dəyişikliklər var",
+    "en": "Unsaved changes",
+    "ru": "Есть несохранённые изменения"
+  },
+  "ui.announcementEditor.leaveMessage": {
+    "az": "Çıxmazdan əvvəl qaralamanı saxlayın və ya redaktəyə qayıdın.",
+    "en": "Save your draft before leaving or return to editing.",
+    "ru": "Сохраните черновик перед выходом или вернитесь к редактированию."
+  },
+  "ui.announcementEditor.stay": {
+    "az": "Redaktəyə qayıt",
+    "en": "Return to editing",
+    "ru": "Вернуться к редактированию"
+  },
+  "ui.announcementEditor.discard": {
+    "az": "Dəyişiklikləri at",
+    "en": "Discard changes",
+    "ru": "Отменить изменения"
+  },
+  "ui.announcementEditor.saveAndLeave": {
+    "az": "Saxla və çıx",
+    "en": "Save and leave",
+    "ru": "Сохранить и выйти"
+  },
+  "ui.announcementEditor.image": {
+    "az": "Şəkil",
+    "en": "Image",
+    "ru": "Изображение"
+  },
+  "ui.announcementEditor.optional": {
+    "az": "istəyə bağlı",
+    "en": "optional",
+    "ru": "необязательно"
+  },
+  "ui.announcementEditor.chooseImage": {
+    "az": "Şəkil seç",
+    "en": "Choose image",
+    "ru": "Выбрать изображение"
+  },
+  "ui.announcementEditor.removeImage": {
+    "az": "Şəkli sil",
+    "en": "Remove image",
+    "ru": "Удалить изображение"
+  },
+  "ui.announcementEditor.uploading": {
+    "az": "Şəkil yüklənir…",
+    "en": "Uploading image…",
+    "ru": "Загрузка изображения…"
+  },
+  "ui.announcementEditor.uploadFailed": {
+    "az": "Şəkil yüklənməsi təsdiqlənmədi. Qaralamanın məzmunu dəyişdirilməyib.",
+    "en": "The image upload was not confirmed. Draft content was not changed.",
+    "ru": "Загрузка изображения не подтверждена. Содержание черновика не изменено."
+  },
+  "ui.announcementEditor.imageUnavailable": {
+    "az": "Şəkil əlavə etmək hazırda əlçatan deyil.",
+    "en": "Image uploads are currently unavailable.",
+    "ru": "Загрузка изображений сейчас недоступна."
+  },
+  "ui.announcementEditor.imageFailed": {
+    "az": "Şəkil göstərilə bilmir. Mətn qalır.",
+    "en": "The image cannot be displayed. Text is retained.",
+    "ru": "Не удалось показать изображение. Текст остаётся доступным."
   }
 }

@@ -5,7 +5,7 @@ namespace ECafe.Infrastructure.Context;
 
 public partial class ECafeDbContext
 {
-    /// <summary>Generic bağlama köhnə upload oxusundan gəlsə də kampaniya şəklinin növünü dəyişib ictimailəşdirə bilməz; yoxlama və yazı eyni transaction-dadır.</summary>
+    /// <summary>Generic bağlama kampaniya və yenilik şəklinin növünü dəyişib ictimailəşdirə bilməz; yoxlama və yazı eyni transaction-dadır.</summary>
     private int SaveWithCampaignFileProtection(Func<int> save)
     {
         var ids = ChangedFileTypeIds();
@@ -14,7 +14,8 @@ public partial class ECafeDbContext
         foreach (var id in ids)
         {
             if (Database.IsRelational()) Database.ExecuteSqlInterpolated($"SELECT id FROM common.files WHERE id = {id} FOR UPDATE");
-            if (RestaurantCampaigns.IgnoreQueryFilters().Any(row => row.ImageFileId == id))
+            if (RestaurantCampaigns.IgnoreQueryFilters().Any(row => row.ImageFileId == id) ||
+                ProductAnnouncements.IgnoreQueryFilters().Any(row => row.ImageFileId == id))
                 throw new BusinessRuleException(ErrorCode.FileNotFoundOrAlreadyAttached);
         }
         var result = save();
@@ -22,7 +23,7 @@ public partial class ECafeDbContext
         return result;
     }
 
-    /// <summary>Async saxlamada da faylları ID sırası ilə kilidləyir; başqa generic bağlama yollarını və kampaniya bağlamasını eyni sətrə görə ardıcıllaşdırır.</summary>
+    /// <summary>Async saxlamada faylları ID sırası ilə kilidləyir; generic bağlamaları və özəl kampaniya/yenilik şəklini eyni sətrə görə qoruyur.</summary>
     private async Task<int> SaveWithCampaignFileProtectionAsync(Func<Task<int>> save, CancellationToken token)
     {
         var ids = ChangedFileTypeIds();
@@ -31,7 +32,8 @@ public partial class ECafeDbContext
         foreach (var id in ids)
         {
             if (Database.IsRelational()) await Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM common.files WHERE id = {id} FOR UPDATE", token);
-            if (await RestaurantCampaigns.IgnoreQueryFilters().AnyAsync(row => row.ImageFileId == id, token))
+            if (await RestaurantCampaigns.IgnoreQueryFilters().AnyAsync(row => row.ImageFileId == id, token) ||
+                await ProductAnnouncements.IgnoreQueryFilters().AnyAsync(row => row.ImageFileId == id, token))
                 throw new BusinessRuleException(ErrorCode.FileNotFoundOrAlreadyAttached);
         }
         var result = await save();

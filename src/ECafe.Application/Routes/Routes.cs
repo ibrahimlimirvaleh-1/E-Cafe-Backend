@@ -436,6 +436,8 @@ public static class Routes
     public static class ProductAnnouncements
     {
         public const string Pending = Base + "/announcements/pending";
+        public const string Image = Base + "/announcements/{id:int}/image";
+        public const string AdminImage = Base + "/admin/announcements/{id:int}/image";
         public const string Acknowledge = Base + "/announcements/{id:int}/acknowledge";
         public const string AdminList = Base + "/admin/announcements";
         public const string Destinations = Base + "/admin/announcements/destinations";

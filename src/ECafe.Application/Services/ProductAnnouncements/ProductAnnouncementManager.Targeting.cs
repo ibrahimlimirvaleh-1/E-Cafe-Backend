@@ -14,7 +14,8 @@ public sealed partial class ProductAnnouncementManager
     {
         await RequireAdminAsync(cancellationToken);
         return new(ProductAnnouncementPolicy.AudienceRoleIds, AnnouncementInternalPath.MaximumLength,
-            ProductAnnouncementPolicy.MaximumTitleLength, ProductAnnouncementPolicy.MaximumBodyLength);
+            ProductAnnouncementPolicy.MaximumTitleLength, ProductAnnouncementPolicy.MaximumBodyLength,
+            ProductAnnouncementPolicy.MaximumTitleLength, await media.PolicyAsync(cancellationToken));
     }
 
     public async Task<AnnouncementRestaurantPage> RestaurantsAsync(string? search, int? afterId, CancellationToken cancellationToken)

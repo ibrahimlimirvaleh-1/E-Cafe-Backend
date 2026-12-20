@@ -14,6 +14,16 @@ namespace ECafe.Api.Controllers;
 [EnableRateLimiting(RateLimitPolicyNames.ProductAnnouncements)]
 public sealed class ProductAnnouncementController(IProductAnnouncementService service) : BaseController
 {
+    [HttpGet(ApiRoutes.ProductAnnouncements.Image)]
+    public async Task<IActionResult> Image([FromRoute] int id, [FromQuery] int version, CancellationToken cancellationToken)
+    {
+        var image = await service.ImageAsync(id, version, false, cancellationToken);
+        Response.Headers.CacheControl = "no-store, private";
+        Response.Headers.Pragma = "no-cache";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(image.Bytes, image.ContentType);
+    }
+
     [HttpGet(ApiRoutes.ProductAnnouncements.Pending)]
     public async Task<IActionResult> Pending(CancellationToken cancellationToken)
         => Ok(await service.PendingAsync(cancellationToken));

@@ -21,6 +21,7 @@ namespace ECafe.Domain.Entities
         public virtual ICollection<Item> Items { get; set; } = new List<Item>();
 
         public ICollection<RestaurantCampaign> RestaurantCampaigns { get; set; } = new List<RestaurantCampaign>();
+        public ICollection<ProductAnnouncement> ProductAnnouncements { get; set; } = new List<ProductAnnouncement>();
 
         public virtual User? User { get; set; }
 

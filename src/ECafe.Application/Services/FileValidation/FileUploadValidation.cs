@@ -109,7 +109,8 @@ public static class FileUploadValidation
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-    private static long GetMaxUploadSizeBytes(FileUploadPolicy policy)
+    /// <summary>Mövcud upload limitini baytla paylaşır; metadata və server yoxlaması eyni ölçü qaydasından istifadə edir.</summary>
+    public static long GetMaxUploadSizeBytes(FileUploadPolicy policy)
         => policy.MaxSizeMb > 0
             ? policy.MaxSizeMb * 1024L * 1024L
             : DefaultMaxUploadSize;

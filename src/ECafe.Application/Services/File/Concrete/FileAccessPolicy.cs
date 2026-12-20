@@ -25,9 +25,10 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             _campaignAccess = campaignAccess;
         }
 
-        /// <summary>Kampaniya şəkli üçün canlı menecer aidiyyətini, müqavilə faylı üçün mövcud baxış icazəsini yoxlayır.</summary>
+        /// <summary>Yenilik şəklini yalnız öz qorunan endpoint-inə saxlayır; kampaniya və müqavilə üçün mövcud aidiyyət/icazəni yoxlayır.</summary>
         public async Task EnsureCurrentUserCanAccessAsync(Domain.Entities.File file)
         {
+            if (file.ProductAnnouncements.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
             if (file.RestaurantCampaigns.Count > 0)
@@ -57,6 +58,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
 
         public void EnsureCurrentUserCanAccess(Domain.Entities.File file)
         {
+            if (file.ProductAnnouncements.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
             if (file.RestaurantCampaigns.Count > 0)
