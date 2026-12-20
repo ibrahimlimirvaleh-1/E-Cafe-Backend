@@ -1,0 +1,8 @@
+{
+  "api.literal.FeedbackCreated": { "az": "Məxfi müştəri müraciəti yaradıldı", "en": "Private customer request created", "ru": "Создано личное обращение клиента" },
+  "api.literal.FeedbackMessageAdded": { "az": "Müraciətə mesaj əlavə edildi", "en": "Message added to request", "ru": "В обращение добавлено сообщение" },
+  "api.literal.FeedbackResolved": { "az": "Müraciət həll edildi", "en": "Request resolved", "ru": "Обращение решено" },
+  "api.literal.FeedbackReopened": { "az": "Müraciət yenidən açıldı", "en": "Request reopened", "ru": "Обращение открыто повторно" },
+  "api.enum.PermissionCode.ManageCustomerFeedback": { "az": "Restoranın məxfi müştəri müraciətlərini idarə etmək", "en": "Manage the restaurant's private customer requests", "ru": "Управлять личными обращениями клиентов ресторана" },
+  "api.enum.PermissionCode.ManagePlatformFeedback": { "az": "ECafe dəstəyini və restoran müraciətlərinə nəzarət baxışını idarə etmək", "en": "Manage ECafe support and read-only restaurant request oversight", "ru": "Управлять поддержкой ECafe и обзором обращений ресторанов без права изменения" }
+}

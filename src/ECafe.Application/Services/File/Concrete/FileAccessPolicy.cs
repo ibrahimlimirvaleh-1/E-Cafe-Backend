@@ -29,10 +29,10 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             _restaurantAccess = restaurantAccess;
         }
 
-        /// <summary>Restoran və menyu faylında cari aidiyyəti DB-dən yoxlayır; kampaniya/müqavilə siyasətini və bağlı digər fayl qaydalarını saxlayır.</summary>
+        /// <summary>Məxfi mesaj və yenilik şəklini öz endpoint-inə saxlayır; restoran və menyuda canlı aidiyyəti, kampaniya və müqavilə qaydalarını qoruyur.</summary>
         public async Task EnsureCurrentUserCanAccessAsync(Domain.Entities.File file)
         {
-            if (file.ProductAnnouncements.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
+            if (file.ProductAnnouncements.Count > 0 || file.FeedbackEntries.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
             if (file.RestaurantCampaigns.Count > 0)
@@ -79,7 +79,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
 
         public void EnsureCurrentUserCanAccess(Domain.Entities.File file)
         {
-            if (file.ProductAnnouncements.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
+            if (file.ProductAnnouncements.Count > 0 || file.FeedbackEntries.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
             if (file.RestaurantCampaigns.Count > 0)

@@ -1,0 +1,522 @@
+{
+  "ui.feedback.myRequests": {
+    "az": "Müraciətlərim",
+    "en": "My requests",
+    "ru": "Мои обращения"
+  },
+  "ui.feedback.managerInbox": {
+    "az": "Müştəri müraciətləri",
+    "en": "Customer requests",
+    "ru": "Обращения клиентов"
+  },
+  "ui.feedback.supportInbox": {
+    "az": "ECafe dəstəyi",
+    "en": "ECafe support",
+    "ru": "Поддержка ECafe"
+  },
+  "ui.feedback.oversight": {
+    "az": "Restoranlara nəzarət",
+    "en": "Restaurant oversight",
+    "ru": "Контроль обращений ресторанов"
+  },
+  "ui.feedback.newRequest": {
+    "az": "Yeni müraciət",
+    "en": "New request",
+    "ru": "Новое обращение"
+  },
+  "ui.feedback.recipient": {
+    "az": "Kimə göndərirsiniz?",
+    "en": "Who is this for?",
+    "ru": "Кому вы обращаетесь?"
+  },
+  "ui.feedback.restaurant": {
+    "az": "Restoran",
+    "en": "Restaurant",
+    "ru": "Ресторан"
+  },
+  "ui.feedback.support": {
+    "az": "ECafe dəstəyi",
+    "en": "ECafe support",
+    "ru": "Поддержка ECafe"
+  },
+  "ui.feedback.selectRestaurant": {
+    "az": "Restoran seçin",
+    "en": "Select a restaurant",
+    "ru": "Выберите ресторан"
+  },
+  "ui.feedback.requestText": {
+    "az": "Müraciətiniz",
+    "en": "Your request",
+    "ru": "Ваше обращение"
+  },
+  "ui.feedback.optionalRecord": {
+    "az": "Rezervasiya və ya sifariş əlavə et · istəyə bağlı",
+    "en": "Link a reservation or order · optional",
+    "ru": "Связать с бронированием или заказом · необязательно"
+  },
+  "ui.feedback.ownRecords": {
+    "az": "Yalnız öz qeydləriniz",
+    "en": "Your records only",
+    "ru": "Только ваши записи"
+  },
+  "ui.feedback.recordDoesNotModify": {
+    "az": "Qeyd əlavə etmək rezervasiya və ya sifarişinizi dəyişmir.",
+    "en": "Linking a record does not change your reservation or order.",
+    "ru": "Привязка записи не изменяет бронирование или заказ."
+  },
+  "ui.feedback.private": {
+    "az": "Məxfi yazışma",
+    "en": "Private conversation",
+    "ru": "Личная переписка"
+  },
+  "ui.feedback.restaurantPrivacy": {
+    "az": "Restoranın səlahiyyətli menecerləri cavablandırır. ECafe admini nəzarət üçün baxa bilər.",
+    "en": "Authorized restaurant managers reply. An ECafe administrator may view the conversation for oversight.",
+    "ru": "Отвечают уполномоченные менеджеры ресторана. Администратор ECafe может просматривать переписку для контроля."
+  },
+  "ui.feedback.supportPrivacy": {
+    "az": "Bu müraciəti ECafe dəstəyi cavablandırır. Restoran menecerlərinə göndərilmir.",
+    "en": "ECafe support handles this request. It is not sent to restaurant managers.",
+    "ru": "Обращение рассматривает поддержка ECafe. Менеджерам ресторанов оно не отправляется."
+  },
+  "ui.feedback.new": {
+    "az": "Yeni",
+    "en": "New",
+    "ru": "Новое"
+  },
+  "ui.feedback.active": {
+    "az": "Davam edir",
+    "en": "In progress",
+    "ru": "В работе"
+  },
+  "ui.feedback.resolved": {
+    "az": "Həll olundu",
+    "en": "Resolved",
+    "ru": "Решено"
+  },
+  "ui.feedback.allStates": {
+    "az": "Bütün vəziyyətlər",
+    "en": "All statuses",
+    "ru": "Все статусы"
+  },
+  "ui.feedback.unreadOnly": {
+    "az": "Yalnız mənim oxumadıqlarım",
+    "en": "Unread by me only",
+    "ru": "Только непрочитанные мной"
+  },
+  "ui.feedback.newMessages": {
+    "az": "{{count}} yeni mesaj",
+    "en": "{{count}} new messages",
+    "ru": "Новых сообщений: {{count}}"
+  },
+  "ui.feedback.sharedInbox": {
+    "az": "Ortaq siyahı · oxunmamış işarəsi sizə görədir.",
+    "en": "Shared inbox · unread indicators are personal.",
+    "ru": "Общий список · непрочитанные сообщения учитываются отдельно для каждого менеджера."
+  },
+  "ui.feedback.reply": {
+    "az": "Cavabınız",
+    "en": "Your reply",
+    "ru": "Ваш ответ"
+  },
+  "ui.feedback.additionalMessage": {
+    "az": "Əlavə mesajınız",
+    "en": "Additional message",
+    "ru": "Дополнительное сообщение"
+  },
+  "ui.feedback.send": {
+    "az": "Göndər",
+    "en": "Send",
+    "ru": "Отправить"
+  },
+  "ui.feedback.sendRequest": {
+    "az": "Müraciəti göndər",
+    "en": "Send request",
+    "ru": "Отправить обращение"
+  },
+  "ui.feedback.sending": {
+    "az": "Göndərilir…",
+    "en": "Sending…",
+    "ru": "Отправка…"
+  },
+  "ui.feedback.sentImmutable": {
+    "az": "Göndərilən mesajlar dəyişdirilmir. Düzəlişi yeni mesajla yaza bilərsiniz.",
+    "en": "Sent messages cannot be changed. Send a new message to correct something.",
+    "ru": "Отправленные сообщения изменить нельзя. Для исправления отправьте новое сообщение."
+  },
+  "ui.feedback.addImage": {
+    "az": "Şəkil əlavə et",
+    "en": "Add image",
+    "ru": "Добавить изображение"
+  },
+  "ui.feedback.selectImage": {
+    "az": "Şəkil seç",
+    "en": "Choose image",
+    "ru": "Выбрать изображение"
+  },
+  "ui.feedback.imageFailed": {
+    "az": "Şəkil yüklənmədi.",
+    "en": "Could not load the image.",
+    "ru": "Не удалось загрузить изображение."
+  },
+  "ui.feedback.retry": {
+    "az": "Yenidən cəhd",
+    "en": "Try again",
+    "ru": "Повторить"
+  },
+  "ui.feedback.removeUnsentImage": {
+    "az": "Çıxar",
+    "en": "Remove",
+    "ru": "Убрать"
+  },
+  "ui.feedback.viewImage": {
+    "az": "Şəklə bax",
+    "en": "View image",
+    "ru": "Открыть изображение"
+  },
+  "ui.feedback.resolve": {
+    "az": "Həll et",
+    "en": "Resolve",
+    "ru": "Решить"
+  },
+  "ui.feedback.resolution": {
+    "az": "Həll izahı",
+    "en": "Resolution explanation",
+    "ru": "Описание решения"
+  },
+  "ui.feedback.resolveAndClose": {
+    "az": "Həll et və bağla",
+    "en": "Resolve and close",
+    "ru": "Решить и закрыть"
+  },
+  "ui.feedback.reopen": {
+    "az": "Yenidən aç",
+    "en": "Reopen",
+    "ru": "Открыть снова"
+  },
+  "ui.feedback.reopenReason": {
+    "az": "Problem niyə davam edir?",
+    "en": "Why is the issue still unresolved?",
+    "ru": "Почему проблема не решена?"
+  },
+  "ui.feedback.sendReason": {
+    "az": "Səbəbi göndər və aç",
+    "en": "Send reason and reopen",
+    "ru": "Отправить причину и открыть"
+  },
+  "ui.feedback.history": {
+    "az": "Yazışma tarixçəsi",
+    "en": "Conversation history",
+    "ru": "История переписки"
+  },
+  "ui.feedback.readonly": {
+    "az": "Yalnız nəzarət baxışı",
+    "en": "Oversight view only",
+    "ru": "Только просмотр для контроля"
+  },
+  "ui.feedback.readonlyExplanation": {
+    "az": "Bu restoran yazışmasına cavab verə və onu bağlaya bilməzsiniz.",
+    "en": "You cannot reply to or close this restaurant conversation.",
+    "ru": "Вы не можете отвечать в этой переписке ресторана или закрывать её."
+  },
+  "ui.feedback.empty": {
+    "az": "Hələ müraciət yoxdur",
+    "en": "No requests yet",
+    "ru": "Обращений пока нет"
+  },
+  "ui.feedback.loadError": {
+    "az": "Müraciətlər alınmadı",
+    "en": "Could not load requests",
+    "ru": "Не удалось загрузить обращения"
+  },
+  "ui.feedback.unknown": {
+    "az": "Göndərişin nəticəsi məlum deyil",
+    "en": "The sending result is unknown",
+    "ru": "Результат отправки неизвестен"
+  },
+  "ui.feedback.checkResult": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.feedback.conflict": {
+    "az": "Müraciətin son vəziyyəti dəyişib",
+    "en": "The request has changed",
+    "ru": "Состояние обращения изменилось"
+  },
+  "ui.feedback.viewLatest": {
+    "az": "Son vəziyyətə bax",
+    "en": "View latest state",
+    "ru": "Показать текущее состояние"
+  },
+  "ui.feedback.accessLost": {
+    "az": "Bu məlumatlara çıxışınız yoxdur",
+    "en": "You no longer have access",
+    "ru": "Доступ больше недоступен"
+  },
+  "ui.feedback.contextChanged": {
+    "az": "Restoran konteksti dəyişib",
+    "en": "Restaurant context changed",
+    "ru": "Контекст ресторана изменился"
+  },
+  "ui.feedback.enterText": {
+    "az": "Müraciətin mətnini yazın.",
+    "en": "Write your request.",
+    "ru": "Напишите текст обращения."
+  },
+  "ui.feedback.enterResolution": {
+    "az": "Həlli izah edin.",
+    "en": "Explain the resolution.",
+    "ru": "Опишите решение."
+  },
+  "ui.feedback.enterReason": {
+    "az": "Müraciəti yenidən açmaq üçün səbəb yazın.",
+    "en": "Provide a reason to reopen this request.",
+    "ru": "Укажите причину повторного открытия обращения."
+  },
+  "ui.feedback.cancel": {
+    "az": "Ləğv et",
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "ui.feedback.back": {
+    "az": "Geri qayıt",
+    "en": "Go back",
+    "ru": "Назад"
+  },
+  "ui.feedback.closeDialog": {
+    "az": "Pəncərəni bağla",
+    "en": "Close dialog",
+    "ru": "Закрыть окно"
+  },
+  "ui.feedback.help": {
+    "az": "Kömək",
+    "en": "Help",
+    "ru": "Помощь"
+  },
+  "ui.feedback.helpCenter": {
+    "az": "Kömək mərkəzi",
+    "en": "Help center",
+    "ru": "Центр помощи"
+  },
+  "ui.feedback.helpTitle": {
+    "az": "Sizə necə kömək edə bilərik?",
+    "en": "How can we help you?",
+    "ru": "Чем мы можем помочь?"
+  },
+  "ui.feedback.helpDescription": {
+    "az": "Müraciətinizi uyğun tərəfə göndərin.",
+    "en": "Send your request to the right team.",
+    "ru": "Выберите, кому отправить обращение."
+  },
+  "ui.feedback.contactAdmin": {
+    "az": "ECafe admini ilə əlaqə",
+    "en": "Contact ECafe support",
+    "ru": "Связаться с поддержкой ECafe"
+  },
+  "ui.feedback.contactRestaurant": {
+    "az": "Restoranla əlaqə",
+    "en": "Contact the restaurant",
+    "ru": "Связаться с рестораном"
+  },
+  "ui.feedback.adminTopics": {
+    "az": "Hesab, sayt və texniki çətinliklər",
+    "en": "Account, website and technical issues",
+    "ru": "Аккаунт, сайт и технические проблемы"
+  },
+  "ui.feedback.restaurantTopics": {
+    "az": "Xidmət, rezervasiya, irad və istəklər",
+    "en": "Service, reservations, concerns and requests",
+    "ru": "Обслуживание, бронирование, замечания и пожелания"
+  },
+  "ui.feedback.changeRecipient": {
+    "az": "Dəyiş",
+    "en": "Change",
+    "ru": "Изменить"
+  },
+  "ui.feedback.refresh": {
+    "az": "Yenilə",
+    "en": "Refresh",
+    "ru": "Обновить"
+  },
+  "ui.feedback.resume": {
+    "az": "Gözləyən müraciətə qayıt",
+    "en": "Resume pending request",
+    "ru": "Вернуться к ожидающему обращению"
+  },
+  "ui.feedback.attachedImage": {
+    "az": "Göndərişə seçilmiş şəkil əlavə edilib.",
+    "en": "The selected image is attached to this request.",
+    "ru": "Выбранное изображение прикреплено к запросу."
+  },
+  "ui.feedback.requestTooLarge": {
+    "az": "Mətn və göndəriş məlumatı serverin texniki ölçü həddini aşır. Mətni qısaldın.",
+    "en": "The text and request data exceed the server transport limit. Shorten the text.",
+    "ru": "Текст и данные запроса превышают технический лимит сервера. Сократите текст."
+  },
+  "ui.feedback.loading": {
+    "az": "Yüklənir…",
+    "en": "Loading…",
+    "ru": "Загрузка…"
+  },
+  "ui.feedback.search": {
+    "az": "Axtar",
+    "en": "Search",
+    "ru": "Найти"
+  },
+  "ui.feedback.more": {
+    "az": "Daha çox göstər",
+    "en": "Load more",
+    "ru": "Показать ещё"
+  },
+  "ui.feedback.optional": {
+    "az": "istəyə bağlı",
+    "en": "optional",
+    "ru": "необязательно"
+  },
+  "ui.feedback.noRecords": {
+    "az": "Uyğun qeyd yoxdur",
+    "en": "No matching records",
+    "ru": "Подходящих записей нет"
+  },
+  "ui.feedback.noMessages": {
+    "az": "Bu müraciəti seçərək yazışmaya baxın.",
+    "en": "Select a request to view the conversation.",
+    "ru": "Выберите обращение для просмотра переписки."
+  },
+  "ui.feedback.customer": {
+    "az": "Müştəri",
+    "en": "Customer",
+    "ru": "Клиент"
+  },
+  "ui.feedback.manager": {
+    "az": "Restoran meneceri",
+    "en": "Restaurant manager",
+    "ru": "Менеджер ресторана"
+  },
+  "ui.feedback.administrator": {
+    "az": "ECafe dəstəyi",
+    "en": "ECafe support",
+    "ru": "Поддержка ECafe"
+  },
+  "ui.feedback.reservation": {
+    "az": "Rezervasiya",
+    "en": "Reservation",
+    "ru": "Бронирование"
+  },
+  "ui.feedback.order": {
+    "az": "Sifariş",
+    "en": "Order",
+    "ru": "Заказ"
+  },
+  "ui.feedback.allRestaurants": {
+    "az": "Bütün restoranlar",
+    "en": "All restaurants",
+    "ru": "Все рестораны"
+  },
+  "ui.feedback.checking": {
+    "az": "Nəticə yoxlanılır…",
+    "en": "Checking result…",
+    "ru": "Проверка результата…"
+  },
+  "ui.feedback.notRecorded": {
+    "az": "Bu əməliyyat üçün saxlanmış nəticə tapılmadı. Yalnız eyni göndərişi təkrar edə bilərsiniz.",
+    "en": "No saved result was found for this operation. You can retry only the same request.",
+    "ru": "Сохранённый результат операции не найден. Можно повторить только тот же запрос."
+  },
+  "ui.feedback.retrySame": {
+    "az": "Eyni göndərişi təkrarla",
+    "en": "Retry same request",
+    "ru": "Повторить тот же запрос"
+  },
+  "ui.feedback.requestConflict": {
+    "az": "Bu əməliyyatın məzmunu uyğun gəlmir. Mövcud nəticəni yoxlayın.",
+    "en": "This operation has conflicting content. Check the existing result.",
+    "ru": "Содержание операции не совпадает. Проверьте сохранённый результат."
+  },
+  "ui.feedback.storageUnavailable": {
+    "az": "Bərpa məlumatını saxlamaq mümkün olmadı. Yeni göndəriş edilmədi.",
+    "en": "Recovery information could not be stored. No new request was sent.",
+    "ru": "Не удалось сохранить данные восстановления. Новый запрос не отправлен."
+  },
+  "ui.feedback.saved": {
+    "az": "Göndəriş saxlanıldı.",
+    "en": "Request saved.",
+    "ru": "Отправка сохранена."
+  },
+  "ui.feedback.invalid": {
+    "az": "Məlumatı və cari icazəni yoxlayın. Qaralamanız saxlanılır.",
+    "en": "Check the details and current access. Your draft is retained.",
+    "ru": "Проверьте данные и текущий доступ. Черновик сохранён."
+  },
+  "ui.feedback.uploading": {
+    "az": "Şəkil yüklənir…",
+    "en": "Uploading image…",
+    "ru": "Загрузка изображения…"
+  },
+  "ui.feedback.imageInvalid": {
+    "az": "Dəstəklənən şəkil seçin. Maksimum ölçü: {{size}} bayt.",
+    "en": "Choose a supported image. Maximum size: {{size}} bytes.",
+    "ru": "Выберите поддерживаемое изображение. Максимальный размер: {{size}} байт."
+  },
+  "ui.feedback.imageUnavailable": {
+    "az": "Şəkil əlavə etmək hazırda əlçatan deyil.",
+    "en": "Image attachments are currently unavailable.",
+    "ru": "Добавление изображения сейчас недоступно."
+  },
+  "ui.feedback.readFailed": {
+    "az": "Oxunma işarəsi saxlanılmadı.",
+    "en": "The read marker was not saved.",
+    "ru": "Не удалось сохранить отметку о прочтении."
+  },
+  "ui.feedback.markRead": {
+    "az": "Oxundu kimi işarələ",
+    "en": "Mark as read",
+    "ru": "Отметить прочитанным"
+  },
+  "ui.feedback.recordUnavailable": {
+    "az": "Seçilmiş qeyd əlçatan deyil. Qeydi yoxlayın və ya çıxarın.",
+    "en": "The selected record is unavailable. Check or remove it.",
+    "ru": "Выбранная запись недоступна. Проверьте или удалите её."
+  },
+  "api.error.FeedbackInvalid": {
+    "az": "Müraciətin mətnini və sorğu məlumatlarını yoxlayın.",
+    "en": "Check the request text and submitted information.",
+    "ru": "Проверьте текст обращения и отправленные данные."
+  },
+  "api.error.FeedbackNotFound": {
+    "az": "Müraciət və ya əlaqəli qeyd tapılmadı.",
+    "en": "The request or linked record was not found.",
+    "ru": "Обращение или связанная запись не найдены."
+  },
+  "api.error.FeedbackChanged": {
+    "az": "Müraciət dəyişib. Qaralamanızı qoruyaraq son vəziyyətə baxın.",
+    "en": "The request has changed. Keep your draft and check its latest state.",
+    "ru": "Обращение изменилось. Сохраните черновик и проверьте текущее состояние."
+  },
+  "api.error.FeedbackRequestConflict": {
+    "az": "Bu sorğu açarı başqa müraciət əməliyyatı üçün istifadə olunub.",
+    "en": "This request key was used for another feedback operation.",
+    "ru": "Этот ключ запроса использован для другой операции с обращением."
+  },
+  "api.error.FeedbackRequestNotFound": {
+    "az": "Bu müraciət əməliyyatının saxlanmış nəticəsi tapılmadı.",
+    "en": "No saved result was found for this feedback operation.",
+    "ru": "Сохранённый результат этой операции с обращением не найден."
+  },
+  "api.error.FeedbackResolved": {
+    "az": "Bağlı müraciətə mesaj yazmazdan əvvəl səbəb ilə yenidən açın.",
+    "en": "Reopen the resolved request with a reason before sending a message.",
+    "ru": "Перед отправкой сообщения откройте решённое обращение заново, указав причину."
+  },
+  "notification.feedback.title": {
+    "az": "Məxfi müraciət",
+    "en": "Private request",
+    "ru": "Личное обращение"
+  },
+  "notification.feedback.updated": {
+    "az": "Məxfi müraciət üzrə yeni hadisə var.",
+    "en": "There is an update to a private request.",
+    "ru": "Есть обновление личного обращения."
+  }
+}

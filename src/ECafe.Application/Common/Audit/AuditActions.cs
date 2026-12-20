@@ -20,6 +20,10 @@ namespace ECafe.Application.Common.Audit
         public const string RestaurantReviewReplyDeleted = "Review.deleteReply";
         public const string RestaurantReviewReported = "Review.report";
         public const string RestaurantReviewModerated = "ReviewModerated";
+        public const string FeedbackCreated = "CustomerFeedback.create";
+        public const string FeedbackMessageAdded = "CustomerFeedback.message";
+        public const string FeedbackResolved = "CustomerFeedback.resolve";
+        public const string FeedbackReopened = "CustomerFeedback.reopen";
         public const string ReservationPreselectionSettingChanged = "ReservationPreselectionSettingChanged";
         public const string RestaurantDeactivated = "RestaurantDeactivated";
 
@@ -201,7 +205,11 @@ namespace ECafe.Application.Common.Audit
             new(109, RestaurantReviewReplyChanged, "Restoranın rəyə cavabı saxlanıldı"),
             new(110, RestaurantReviewReplyDeleted, "Restoranın rəyə cavabı silindi"),
             new(111, RestaurantReviewReported, "Rəy üzrə şikayət qeydə alındı"),
-            new(112, RestaurantReviewModerated, "Rəy üzrə moderasiya qərarı qeydə alındı")
+            new(112, RestaurantReviewModerated, "Rəy üzrə moderasiya qərarı qeydə alındı"),
+            new(113, FeedbackCreated, "Məxfi müştəri müraciəti yaradıldı"),
+            new(114, FeedbackMessageAdded, "Müraciətə mesaj əlavə edildi"),
+            new(115, FeedbackResolved, "Müraciət həll edildi"),
+            new(116, FeedbackReopened, "Müraciət yenidən açıldı")
         ];
 
         public static string GetDisplayName(string? action)
