@@ -8,7 +8,8 @@ services:
     env_file:
       - ./api.env
     ports:
-      - "8080:8080"
+      # Host reverse proxy uses loopback; container proxies should share a private Docker network.
+      - "${ECAFE_API_BIND_ADDRESS:-127.0.0.1}:8080:8080"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -H \"Host: $${HealthChecks__Host:-localhost}\" -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/health/ready || exit 1"]
       interval: 30s
