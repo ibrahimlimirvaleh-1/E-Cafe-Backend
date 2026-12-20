@@ -111,6 +111,13 @@ namespace ECafe.Application
             services.AddScoped<Services.RestaurantReviews.RestaurantReviewAccess>();
             services.AddScoped<Services.RestaurantReviews.IRestaurantReviewService, Services.RestaurantReviews.RestaurantReviewManager>();
             services.AddScoped<Services.RestaurantReviews.IRestaurantReviewSummary, Services.RestaurantReviews.RestaurantReviewSummary>();
+            services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.CustomerFeedbackAudiencePolicy>();
+            services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.ManagerFeedbackAudiencePolicy>();
+            services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.PlatformFeedbackAudiencePolicy>();
+            services.AddScoped<Services.Feedback.CustomerFeedbackAccess>();
+            services.AddScoped<Services.Feedback.CustomerFeedbackMedia>();
+            services.AddScoped<Services.Feedback.CustomerFeedbackNotifications>();
+            services.AddScoped<Services.Feedback.ICustomerFeedbackService, Services.Feedback.CustomerFeedbackManager>();
             services.AddScoped<IEmailService, EmailManager>();
             services.AddScoped<EmailOutboxManager>();
             services.AddScoped<IEmailOutboxService>(provider => provider.GetRequiredService<EmailOutboxManager>());

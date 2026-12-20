@@ -22,6 +22,7 @@ namespace ECafe.Domain.Entities
 
         public ICollection<RestaurantCampaign> RestaurantCampaigns { get; set; } = new List<RestaurantCampaign>();
         public ICollection<ProductAnnouncement> ProductAnnouncements { get; set; } = new List<ProductAnnouncement>();
+        public ICollection<FeedbackEntry> FeedbackEntries { get; set; } = new List<FeedbackEntry>();
 
         public virtual User? User { get; set; }
 

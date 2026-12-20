@@ -9,6 +9,12 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.FeedbackInvalid] = "Müraciətin mətnini və sorğu məlumatlarını yoxlayın.",
+        [ErrorCode.FeedbackNotFound] = "Müraciət və ya əlaqəli qeyd tapılmadı.",
+        [ErrorCode.FeedbackChanged] = "Müraciət dəyişib. Qaralamanızı qoruyaraq son vəziyyətə baxın.",
+        [ErrorCode.FeedbackRequestConflict] = "Bu sorğu açarı başqa müraciət əməliyyatı üçün istifadə olunub.",
+        [ErrorCode.FeedbackRequestNotFound] = "Bu müraciət əməliyyatının saxlanmış nəticəsi tapılmadı.",
+        [ErrorCode.FeedbackResolved] = "Bağlı müraciətə mesaj yazmazdan əvvəl səbəb ilə yenidən açın.",
         [ErrorCode.ReviewInvalid] = "Rəyin balını, mətnini və sorğu məlumatlarını yoxlayın.",
         [ErrorCode.ReviewNotFound] = "Rəy və ya uyğun ziyarət tapılmadı.",
         [ErrorCode.ReviewVisitIneligible] = "Rəy üçün hesab bağlanmalı və faktiki xidmət alınmalıdır.",

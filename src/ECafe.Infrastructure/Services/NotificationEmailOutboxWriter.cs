@@ -10,10 +10,11 @@ namespace ECafe.Infrastructure.Services;
 
 public sealed class NotificationEmailOutboxWriter(ECafeDbContext context) : INotificationEmailOutboxWriter
 {
-    /// <summary>Bildirişi e-poçt növbəsinə yazır; yeni mətbəx statusu bildirişləri yalnız tətbiqdaxili və push qalır.</summary>
+    /// <summary>Uyğun bildirişi e-poçt növbəsinə yazır; məxfi müraciət yalnız saytdaxili, mətbəx statusları isə mövcud kanallarda qalır.</summary>
     public async Task EnqueueAsync(Notification notification)
     {
         if (notification.ChannelId != (int)NotificationChannel.InApp ||
+            notification.TypeId == (int)NotificationType.FeedbackUpdated ||
             (NotificationType)notification.TypeId is NotificationType.CustomerOrderAccepted
                 or NotificationType.CustomerOrderPreparing or NotificationType.CustomerOrderReady
                 or NotificationType.WaiterOrderAccepted or NotificationType.WaiterOrderPreparing)

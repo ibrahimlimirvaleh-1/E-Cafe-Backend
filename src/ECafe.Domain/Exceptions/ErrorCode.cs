@@ -296,5 +296,11 @@ public enum ErrorCode
     ReviewAlreadyExists = 5172,
     ReviewRequestConflict = 5173,
     ReviewRequestNotFound = 5174,
-    ReviewSelfReaction = 5175
+    ReviewSelfReaction = 5175,
+    FeedbackInvalid = 5176,
+    FeedbackNotFound = 5177,
+    FeedbackChanged = 5178,
+    FeedbackRequestConflict = 5179,
+    FeedbackRequestNotFound = 5180,
+    FeedbackResolved = 5181
 }

@@ -102,6 +102,12 @@ namespace ECafe.Domain.Enums
         ManageMobileApp = 32,
 
         [Description("Restoran rəylərini moderasiya etmək")]
-        ModerateRestaurantReviews = 33
+        ModerateRestaurantReviews = 33,
+
+        [Description("Restoranın məxfi müştəri müraciətlərini idarə etmək")]
+        ManageCustomerFeedback = 34,
+
+        [Description("ECafe dəstəyini və restoran müraciətlərinə nəzarət baxışını idarə etmək")]
+        ManagePlatformFeedback = 35
     }
 }

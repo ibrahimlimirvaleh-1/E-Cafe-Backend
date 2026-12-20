@@ -13,6 +13,7 @@ public sealed class MobilePushOutboxWriter(ECafeDbContext context, IConfiguratio
 {
     public void Enqueue(Notification notification)
     {
+        if (notification.TypeId == (int)NotificationType.FeedbackUpdated) return;
         if (!configuration.GetValue<bool>("MobileApp:PushDeliveryReady") ||
             !Guid.TryParse(configuration["MobileApp:ExpoProjectId"], out _) ||
             notification.RestaurantId is not > 0 ||

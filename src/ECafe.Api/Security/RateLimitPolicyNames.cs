@@ -16,4 +16,6 @@ public static class RateLimitPolicyNames
     public const string FileDownload = "file-download";
     public const string MobileRelease = "mobile-release";
     public const string PublicRead = "public-read";
+    public const string FeedbackRead = "feedback-read";
+    public const string FeedbackWrite = "feedback-write";
 }

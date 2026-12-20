@@ -419,6 +419,203 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("email_change_requests", "auth");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AuthorKind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ImageFileId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ThreadId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("ImageFileId");
+
+                    b.HasIndex("ThreadId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("entries", "feedback", t =>
+                        {
+                            t.HasCheckConstraint("ck_feedback_author", " \"AuthorKind\" IN ('customer','manager','support') ");
+
+                            t.HasCheckConstraint("ck_feedback_body", " length(btrim(\"Body\")) > 0 AND \"Sequence\" > 0 ");
+
+                            t.HasCheckConstraint("ck_feedback_entry_kind", " \"Kind\" IN ('message','resolution','reopen') ");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackOperation", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AppliedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EntryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int?>("ScopeRestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ThreadId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "RequestId");
+
+                    b.HasIndex("EntryId");
+
+                    b.HasIndex("ScopeRestaurantId");
+
+                    b.HasIndex("ThreadId");
+
+                    b.ToTable("operations", "feedback");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackRead", b =>
+                {
+                    b.Property<int>("ThreadId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Audience")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("LastReadSequence")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ReadAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ThreadId", "UserId", "Audience");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("reads", "feedback");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackThread", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CustomerUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("LastSequence")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ReservationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ReservationId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.HasIndex("CustomerUserId", "UpdatedAtUtc", "Id");
+
+                    b.HasIndex("Destination", "RestaurantId", "UpdatedAtUtc", "Id");
+
+                    b.ToTable("threads", "feedback", t =>
+                        {
+                            t.HasCheckConstraint("ck_feedback_destination", "(\"Destination\" = 'support' AND \"RestaurantId\" IS NULL) OR (\"Destination\" = 'restaurant' AND \"RestaurantId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_feedback_record", " \"ReservationId\" IS NULL OR \"OrderId\" IS NULL ");
+
+                            t.HasCheckConstraint("ck_feedback_status", " \"Status\" IN ('new','active','resolved') ");
+
+                            t.HasCheckConstraint("ck_feedback_version", " \"Version\" > 0 AND \"LastSequence\" > 0 ");
+                        });
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.File", b =>
                 {
                     b.Property<int>("Id")
@@ -2881,6 +3078,22 @@ namespace ECafe.Infrastructure.Migrations
                             CreatedBy = "",
                             IsDeleted = false,
                             Name = "Restoran rəylərini moderasiya etmək"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Restoranın məxfi müştəri müraciətlərini idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "ECafe dəstəyini və restoran müraciətlərinə nəzarət baxışını idarə etmək"
                         });
                 });
 
@@ -5709,6 +5922,15 @@ namespace ECafe.Infrastructure.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionId = 35,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionId = 2,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -5864,6 +6086,15 @@ namespace ECafe.Infrastructure.Migrations
                         {
                             RoleId = 3,
                             PermissionId = 18,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            PermissionId = 34,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CreatedBy = "",
                             Id = 0,
@@ -8701,6 +8932,99 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackEntry", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.File", "ImageFile")
+                        .WithMany("FeedbackEntries")
+                        .HasForeignKey("ImageFileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.FeedbackThread", "Thread")
+                        .WithMany("Entries")
+                        .HasForeignKey("ThreadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ImageFile");
+
+                    b.Navigation("Thread");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackOperation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.FeedbackEntry", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("ScopeRestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.FeedbackThread", null)
+                        .WithMany()
+                        .HasForeignKey("ThreadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackRead", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.FeedbackThread", "Thread")
+                        .WithMany("Reads")
+                        .HasForeignKey("ThreadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Thread");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackThread", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.Reservation", null)
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Restaurant");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.File", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.FileType", "FileType")
@@ -10464,8 +10788,17 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Translations");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.FeedbackThread", b =>
+                {
+                    b.Navigation("Entries");
+
+                    b.Navigation("Reads");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.File", b =>
                 {
+                    b.Navigation("FeedbackEntries");
+
                     b.Navigation("Items");
 
                     b.Navigation("ProductAnnouncements");

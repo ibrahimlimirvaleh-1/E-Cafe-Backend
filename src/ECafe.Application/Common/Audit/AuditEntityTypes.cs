@@ -7,6 +7,7 @@ namespace ECafe.Application.Common.Audit
         public const string RestaurantCampaign = "RestaurantCampaign";
         public const string RestaurantReview = "RestaurantReview";
         public const string RestaurantReviewVisit = "RestaurantReviewVisit";
+        public const string FeedbackThread = "FeedbackThread";
         public const string Contract = "Contract";
         public const string User = "User";
         public const string ProductAnnouncement = "ProductAnnouncement";
