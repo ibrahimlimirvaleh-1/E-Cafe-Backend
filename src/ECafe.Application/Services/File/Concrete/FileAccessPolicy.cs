@@ -18,20 +18,30 @@ namespace ECafe.Application.Services.FileAccess.Concrete
         private readonly IAuthorizationService _authorization;
         private readonly Services.RestaurantCampaigns.IRestaurantCampaignAccess? _campaignAccess;
         private readonly IUserRestaurantAccessCache? _restaurantAccess;
+        private readonly Services.TablePanoramas.ITablePanoramaAccess? _panoramaAccess;
 
         public FileAccessPolicy(IHttpContextAccessor httpContextAccessor, IAuthorizationService authorization,
             Services.RestaurantCampaigns.IRestaurantCampaignAccess? campaignAccess = null,
-            IUserRestaurantAccessCache? restaurantAccess = null)
+            IUserRestaurantAccessCache? restaurantAccess = null,
+            Services.TablePanoramas.ITablePanoramaAccess? panoramaAccess = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _authorization = authorization;
             _campaignAccess = campaignAccess;
             _restaurantAccess = restaurantAccess;
+            _panoramaAccess = panoramaAccess;
         }
 
         /// <summary>Məxfi mesaj və yenilik şəklini öz endpoint-inə saxlayır; restoran və menyuda canlı aidiyyəti, kampaniya və müqavilə qaydalarını qoruyur.</summary>
         public async Task EnsureCurrentUserCanAccessAsync(Domain.Entities.File file)
         {
+            if (file.TablePanoramas.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
+            if (file.FileTypeId == (int)FileTypeCode.TablePanorama)
+            {
+                if (_panoramaAccess is null) throw new ForbiddenException(ErrorCode.AccessDenied);
+                await _panoramaAccess.RequireAdminAsync(CancellationToken.None);
+                return;
+            }
             if (file.ProductAnnouncements.Count > 0 || file.FeedbackEntries.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);
@@ -79,6 +89,8 @@ namespace ECafe.Application.Services.FileAccess.Concrete
 
         public void EnsureCurrentUserCanAccess(Domain.Entities.File file)
         {
+            if (file.FileTypeId == (int)FileTypeCode.TablePanorama || file.TablePanoramas.Count > 0)
+                throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.ProductAnnouncements.Count > 0 || file.FeedbackEntries.Count > 0) throw new ForbiddenException(ErrorCode.AccessDenied);
             if (file.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new ForbiddenException(ErrorCode.ManualPaymentRetired);

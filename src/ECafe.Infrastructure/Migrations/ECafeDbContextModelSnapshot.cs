@@ -815,6 +815,19 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 9,
+                            AllowedExtensions = ".jpg,.jpeg,.png,.webp",
+                            AllowedMimeTypes = "image/jpeg,image/png,image/webp",
+                            Code = "table_panorama",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            IsPublic = false,
+                            MaxSizeMb = 10,
+                            Name = "Masanın 360 dərəcə panoraması"
+                        },
+                        new
+                        {
                             Id = 1,
                             AllowedExtensions = ".jpg,.jpeg,.png,.webp,.avif",
                             AllowedMimeTypes = "image/jpeg,image/png,image/webp,image/avif",
@@ -3137,6 +3150,14 @@ namespace ECafe.Infrastructure.Migrations
                             CreatedBy = "",
                             IsDeleted = false,
                             Name = "ECafe dəstəyini və restoran müraciətlərinə nəzarət baxışını idarə etmək"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            IsDeleted = false,
+                            Name = "Masa panoramalarını idarə etmək"
                         });
                 });
 
@@ -4776,6 +4797,19 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDefaultValue(2)
                         .HasColumnName("staff_settlement_period");
 
+                    b.Property<bool>("TablePanoramaEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("table_panorama_enabled");
+
+                    b.Property<int>("TablePanoramaVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("table_panorama_version");
+
                     b.Property<int>("TableTurnoverBufferMinutes")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -6005,6 +6039,15 @@ namespace ECafe.Infrastructure.Migrations
                         },
                         new
                         {
+                            RoleId = 1,
+                            PermissionId = 36,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedBy = "",
+                            Id = 0,
+                            IsDeleted = false
+                        },
+                        new
+                        {
                             RoleId = 2,
                             PermissionId = 2,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -7117,6 +7160,96 @@ namespace ECafe.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("tables", "ops");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.TablePanorama", b =>
+                {
+                    b.Property<int>("TableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_id");
+
+                    b.Property<int?>("FileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("file_id");
+
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("TableId");
+
+                    b.HasIndex("FileId")
+                        .IsUnique()
+                        .HasFilter("file_id IS NOT NULL");
+
+                    b.ToTable("table_panoramas", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_table_panorama_geometry", "(file_id IS NULL AND width IS NULL AND height IS NULL) OR (file_id IS NOT NULL AND width IS NOT NULL AND height IS NOT NULL AND height > 0 AND width = 2::bigint * height)");
+
+                            t.HasCheckConstraint("ck_table_panorama_version", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.TablePanoramaOperation", b =>
+                {
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool?>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<bool?>("HasPanorama")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_panorama");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<int?>("TableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ActorUserId", "RequestId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.ToTable("table_panorama_operations", "ops");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.TableSession", b =>
@@ -10583,6 +10716,39 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Restaurant");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.TablePanorama", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.File", "File")
+                        .WithMany("TablePanoramas")
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ECafe.Domain.Entities.Table", "Table")
+                        .WithOne()
+                        .HasForeignKey("ECafe.Domain.Entities.TablePanorama", "TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("File");
+
+                    b.Navigation("Table");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.TablePanoramaOperation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.TableSession", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.User", "CustomerUser")
@@ -10904,6 +11070,8 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("RestaurantCampaigns");
 
                     b.Navigation("RestaurantContracts");
+
+                    b.Navigation("TablePanoramas");
 
                     b.Navigation("User");
                 });

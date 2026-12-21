@@ -170,6 +170,10 @@ namespace ECafe.Application
             services.AddScoped<IFileAccessUrlService, FileAccessUrlService>();
             services.AddScoped<IFileAccessPolicy, FileAccessPolicy>();
             services.AddSingleton<IImageProcessingService, ImageProcessingManager>();
+            services.AddSingleton<IPanoramaImageService>(provider => (IPanoramaImageService)provider.GetRequiredService<IImageProcessingService>());
+            services.AddScoped<Services.TablePanoramas.ITablePanoramaAccess, Services.TablePanoramas.TablePanoramaAccess>();
+            services.AddScoped<Services.TablePanoramas.TablePanoramaMedia>();
+            services.AddScoped<Services.TablePanoramas.ITablePanoramaService, Services.TablePanoramas.TablePanoramaManager>();
             services.AddScoped<IGeocodingService, GeoapifyGeocodingService>();
             services.AddScoped<IWorkflowActionService, WorkflowActionManager>();
             services.AddScoped<INotificationService, NotificationManager>();

@@ -26,6 +26,9 @@ namespace ECafe.Domain.Enums
         AdminDocument = 7,
 
         [Description("Müvəqqəti yükləmə")]
-        TemporaryUpload = 8
+        TemporaryUpload = 8,
+
+        [Description("Masanın 360 dərəcə panoraması")]
+        TablePanorama = 9
     }
 }

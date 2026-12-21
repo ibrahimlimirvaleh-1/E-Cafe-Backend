@@ -45,6 +45,7 @@ namespace ECafe.Infrastructure.Seeders
                 PermissionCode.ManageMobileApp,
                 PermissionCode.ModerateRestaurantReviews,
                 PermissionCode.ManagePlatformFeedback,
+                PermissionCode.ManageTablePanoramas,
             });
 
             //Owner

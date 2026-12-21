@@ -33,6 +33,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByIdAsync(int fileId)
             => _context.Files
+                .Include(file => file.TablePanoramas)
                 .Include(file => file.FeedbackEntries)
                 .Include(file => file.ProductAnnouncements)
                 .Include(file => file.RestaurantCampaigns)
@@ -50,6 +51,7 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetWithUsageByTokenAsync(string token)
             => _context.Files
+                .Include(file => file.TablePanoramas)
                 .Include(file => file.FeedbackEntries)
                 .Include(file => file.ProductAnnouncements)
                 .Include(file => file.RestaurantCampaigns)
@@ -65,7 +67,8 @@ namespace ECafe.Infrastructure.Repositories.File
 
         public Task<Domain.Entities.File?> GetPublicByTokenAsync(string token)
             => _context.Files
-                .Where(file => !file.ProductAnnouncements.Any() && !file.FeedbackEntries.Any())
+                .Where(file => file.FileTypeId != (int)ECafe.Domain.Enums.FileTypeCode.TablePanorama &&
+                    !file.TablePanoramas.Any() && !file.ProductAnnouncements.Any() && !file.FeedbackEntries.Any())
                 .Include(file => file.FileType)
                 .FirstOrDefaultAsync(file => file.Token == token);
 
@@ -73,7 +76,7 @@ namespace ECafe.Infrastructure.Repositories.File
             => _context.Files
                 .AnyAsync(file =>
                     file.Id == fileId &&
-                    (file.FeedbackEntries.Any() || file.ProductAnnouncements.Any() || file.RestaurantCampaigns.Any() || file.Items.Any() ||
+                    (file.TablePanoramas.Any() || file.FeedbackEntries.Any() || file.ProductAnnouncements.Any() || file.RestaurantCampaigns.Any() || file.Items.Any() ||
                      file.User != null ||
                      file.RestaurantContracts.Any() ||
                      file.ReservationPaymentProofs.Any() ||
@@ -91,7 +94,7 @@ namespace ECafe.Infrastructure.Repositories.File
         private IQueryable<Domain.Entities.File> AttachableQuery()
             => _context.Files
                 .Where(file =>
-                    !file.FeedbackEntries.Any() && !file.ProductAnnouncements.Any() && !file.RestaurantCampaigns.Any() && !file.Items.Any() &&
+                    !file.TablePanoramas.Any() && !file.FeedbackEntries.Any() && !file.ProductAnnouncements.Any() && !file.RestaurantCampaigns.Any() && !file.Items.Any() &&
                     file.User == null &&
                     !file.RestaurantContracts.Any() &&
                     !file.ReservationPaymentProofs.Any() &&

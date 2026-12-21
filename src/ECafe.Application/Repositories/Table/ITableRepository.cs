@@ -4,6 +4,7 @@ namespace ECafe.Application.Repositories.Table
 {
     public interface ITableRepository : IBaseRepository<Domain.Entities.Table>
     {
+        Task AcquireWriteLockAsync(int restaurantId, int tableId, CancellationToken token = default);
         Task<ECafe.Shared.DTOs.PaginatedList<ECafe.Application.DTOs.TableSession.WalkInTableOptionResponse>> GetWalkInTablesAsync(
             int restaurantId, int peopleCount, DateTime nowUtc, ECafe.Shared.DTOs.PaginationFilter pagination,
             int? tableId = null, CancellationToken cancellationToken = default);

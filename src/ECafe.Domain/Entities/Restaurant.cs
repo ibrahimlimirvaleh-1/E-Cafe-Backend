@@ -52,6 +52,9 @@ public partial class Restaurant : AuditableSoftDeletableEntity<int>
 
     public bool ReservationPreselectionEnabled { get; set; }
 
+    public bool TablePanoramaEnabled { get; set; }
+    public int TablePanoramaVersion { get; set; } = 1;
+
     public long ReservationPreselectionVersion { get; set; } = 1;
 
     public virtual List<File>? Files { get; set; }

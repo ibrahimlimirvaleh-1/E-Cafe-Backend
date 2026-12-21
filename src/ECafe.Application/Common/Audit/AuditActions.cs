@@ -2,6 +2,7 @@ namespace ECafe.Application.Common.Audit
 {
     public static class AuditActions
     {
+        public const string TablePanoramaChanged = "TablePanoramaChanged";
         public const string SiteHolidaySettingChanged = "SiteHolidaySettingChanged";
         public const string MfaEnabled = "MfaEnabled";
         public const string MfaRecoveryCodesRegenerated = "MfaRecoveryCodesRegenerated";

@@ -16,7 +16,7 @@ public partial class ECafeDbContext
             if (Database.IsRelational()) Database.ExecuteSqlInterpolated($"SELECT id FROM common.files WHERE id = {id} FOR UPDATE");
             if (RestaurantCampaigns.IgnoreQueryFilters().Any(row => row.ImageFileId == id) ||
                 ProductAnnouncements.IgnoreQueryFilters().Any(row => row.ImageFileId == id) ||
-                FeedbackEntries.Any(row => row.ImageFileId == id))
+                FeedbackEntries.Any(row => row.ImageFileId == id) || TablePanoramas.Any(row => row.FileId == id))
                 throw new BusinessRuleException(ErrorCode.FileNotFoundOrAlreadyAttached);
         }
         var result = save();
@@ -35,7 +35,8 @@ public partial class ECafeDbContext
             if (Database.IsRelational()) await Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM common.files WHERE id = {id} FOR UPDATE", token);
             if (await RestaurantCampaigns.IgnoreQueryFilters().AnyAsync(row => row.ImageFileId == id, token) ||
                 await ProductAnnouncements.IgnoreQueryFilters().AnyAsync(row => row.ImageFileId == id, token) ||
-                await FeedbackEntries.AnyAsync(row => row.ImageFileId == id, token))
+                await FeedbackEntries.AnyAsync(row => row.ImageFileId == id, token) ||
+                await TablePanoramas.AnyAsync(row => row.FileId == id, token))
                 throw new BusinessRuleException(ErrorCode.FileNotFoundOrAlreadyAttached);
         }
         var result = await save();

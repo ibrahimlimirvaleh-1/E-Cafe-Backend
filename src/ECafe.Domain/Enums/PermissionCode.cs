@@ -108,6 +108,9 @@ namespace ECafe.Domain.Enums
         ManageCustomerFeedback = 34,
 
         [Description("ECafe dəstəyini və restoran müraciətlərinə nəzarət baxışını idarə etmək")]
-        ManagePlatformFeedback = 35
+        ManagePlatformFeedback = 35,
+
+        [Description("Masa panoramalarını idarə etmək")]
+        ManageTablePanoramas = 36
     }
 }
