@@ -147,10 +147,12 @@ public sealed class MobilePushInstallationService(
             x.RevokedAt == null && x.ExpiresAt > now && x.User.IsActive,
             cancellationToken);
 
-    /// <summary>Telefon tokenini aktiv müştəri və ya adminin icazəli restoranına aid aktiv işçi üçün qəbul edir.</summary>
+    /// <summary>Telefon tokenini aktiv musteri, icazeli restoran iscisi ve ya support selahiyyetli qlobal admin ucun qebul edir.</summary>
     private async Task<bool> IsEligibleAccountAsync(int userId, CancellationToken cancellationToken)
         => await MobilePushEligibilityPolicy.EligibleCustomers(context)
                .AnyAsync(user => user.Id == userId, cancellationToken) ||
            await MobilePushEligibilityPolicy.EligibleStaff(context)
-               .AnyAsync(assignment => assignment.UserId == userId, cancellationToken);
+               .AnyAsync(assignment => assignment.UserId == userId, cancellationToken) ||
+           await AudienceNotificationEligibility.SupportAdministrators(context)
+               .AnyAsync(user => user.Id == userId, cancellationToken);
 }

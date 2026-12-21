@@ -22,6 +22,49 @@ namespace ECafe.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ECafe.Domain.Entities.AudienceEmailDelivery", b =>
+                {
+                    b.Property<int>("NotificationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("LeaseId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("NotificationId");
+
+                    b.HasIndex("CompletedAt", "NextAttemptAt", "LockedUntil");
+
+                    b.ToTable("audience_email_deliveries", "notification");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<long>("Id")
@@ -1603,7 +1646,7 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("outbox_event_id");
 
-                    b.Property<int>("RestaurantId")
+                    b.Property<int?>("RestaurantId")
                         .HasColumnType("integer")
                         .HasColumnName("restaurant_id");
 
@@ -5048,6 +5091,37 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("restaurant_deposit_rules", "core", t =>
                         {
                             t.HasCheckConstraint("ck_restaurant_deposit_rules_amount_positive", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantDiscovery", b =>
+                {
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AudienceMaxUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CursorUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RestaurantName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("RestaurantId");
+
+                    b.HasIndex("CompletedAt", "RestaurantId");
+
+                    b.ToTable("restaurant_discoveries", "notification", t =>
+                        {
+                            t.HasCheckConstraint("discovery_cursor_valid", "\"CursorUserId\" >= 0 AND \"AudienceMaxUserId\" >= \"CursorUserId\"");
                         });
                 });
 
@@ -8833,6 +8907,17 @@ namespace ECafe.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.AudienceEmailDelivery", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Notification", "Notification")
+                        .WithOne()
+                        .HasForeignKey("ECafe.Domain.Entities.AudienceEmailDelivery", "NotificationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Notification");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.AuditLog", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.User", "User")
@@ -10270,6 +10355,15 @@ namespace ECafe.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantDiscovery", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>
