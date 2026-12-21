@@ -10,6 +10,7 @@ namespace ECafe.Infrastructure.Seeders
         public static void Seed(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<FileType>().HasData(
+                FileType(FileTypeCode.TablePanorama, "table_panorama", false, ".jpg,.jpeg,.png,.webp", "image/jpeg,image/png,image/webp", 10),
                 FileType(FileTypeCode.RestaurantImage, "restaurant_image", true, ".jpg,.jpeg,.png,.webp,.avif", "image/jpeg,image/png,image/webp,image/avif", 10),
                 FileType(FileTypeCode.MenuItemImage, "menu_item_image", true, ".jpg,.jpeg,.png,.webp,.avif", "image/jpeg,image/png,image/webp,image/avif", 10),
                 FileType(FileTypeCode.UserProfileImage, "user_profile_image", true, ".jpg,.jpeg,.png,.webp,.avif", "image/jpeg,image/png,image/webp,image/avif", 5),

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ECafe.Application.Services.ImageProcessing.Concrete;
 
-public sealed class ImageProcessingManager : IImageProcessingService, IDisposable
+public sealed partial class ImageProcessingManager : IImageProcessingService, IDisposable
 {
     private static readonly HashSet<string> SupportedInputContentTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -46,6 +46,8 @@ public sealed class ImageProcessingManager : IImageProcessingService, IDisposabl
         FileTypeCode fileTypeCode, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (fileTypeCode == FileTypeCode.TablePanorama)
+            return (await PrepareAsync(file, policy, cancellationToken)).Image;
         if (!_options.Enabled || !ShouldOptimize(file, policy, fileTypeCode))
             return ImageProcessingResult.Original(file.FileName,
                 FileUploadValidation.NormalizeContentType(file.ContentType), file.Length);

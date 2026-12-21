@@ -18,6 +18,12 @@ namespace ECafe.Infrastructure.Repositories.Table
         {
         }
 
+        /// <summary>Masa silinməsi/deaktivləşməsi ilə media bağlamasını faktiki sətir kilidi ilə ardıcıllaşdırır.</summary>
+        public Task AcquireWriteLockAsync(int restaurantId, int tableId, CancellationToken token = default)
+            => Context.Database.IsRelational()
+                ? Context.Database.ExecuteSqlInterpolatedAsync($"SELECT id FROM ops.tables WHERE id = {tableId} AND restaurant_id = {restaurantId} FOR NO KEY UPDATE", token)
+                : Task.CompletedTask;
+
         /// <summary>Faktiki gəliş anında boş masaları səhifələyir; rezervasiya cutoff-unu tətbiq etmir, növbəti rezervasiya və bağlanışdan gec olmayan təhvil vaxtı verir.</summary>
         public async Task<PaginatedList<WalkInTableOptionResponse>> GetWalkInTablesAsync(int restaurantId, int peopleCount,
             DateTime nowUtc, PaginationFilter pagination, int? tableId = null, CancellationToken cancellationToken = default)

@@ -38,7 +38,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             if (file is null)
                 return null;
 
-            if (file.FileType?.IsPublic == true)
+            if (file.FileType?.IsPublic == true && file.FileTypeId != (int)ECafe.Domain.Enums.FileTypeCode.TablePanorama)
                 return await _minioService.GenerateFileUrl(file.Token);
 
             return BuildViewUrl(file.Id);
@@ -48,7 +48,7 @@ namespace ECafe.Application.Services.FileAccess.Concrete
             Domain.Entities.File file,
             CancellationToken cancellationToken = default)
         {
-            if (file.FileType?.IsPublic == true)
+            if (file.FileType?.IsPublic == true && file.FileTypeId != (int)ECafe.Domain.Enums.FileTypeCode.TablePanorama)
                 return (await _minioService.GenerateFileUrl(file.Token), null);
 
             return (BuildViewUrl(file.Id), BuildDownloadUrl(file.Id));

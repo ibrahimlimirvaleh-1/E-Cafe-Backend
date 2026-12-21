@@ -1,0 +1,417 @@
+{
+  "ui.tablePanorama.feature": {
+    "az": "360° masa görünüşü",
+    "en": "360° table view",
+    "ru": "Обзор столов 360°"
+  },
+  "ui.tablePanorama.view": {
+    "az": "360° baxış",
+    "en": "360° view",
+    "ru": "Обзор 360°"
+  },
+  "ui.tablePanorama.chooseTable": {
+    "az": "Masanızı seçin",
+    "en": "Choose your table",
+    "ru": "Выберите стол"
+  },
+  "ui.tablePanorama.photos": {
+    "az": "Şəkillər",
+    "en": "Photos",
+    "ru": "Фотографии"
+  },
+  "ui.tablePanorama.selected": {
+    "az": "Seçilib",
+    "en": "Selected",
+    "ru": "Выбран"
+  },
+  "ui.tablePanorama.choose": {
+    "az": "Masanı seç",
+    "en": "Choose table",
+    "ru": "Выбрать стол"
+  },
+  "ui.tablePanorama.enabled": {
+    "az": "Aktiv",
+    "en": "Enabled",
+    "ru": "Включено"
+  },
+  "ui.tablePanorama.disabled": {
+    "az": "Bağlı",
+    "en": "Disabled",
+    "ru": "Выключено"
+  },
+  "ui.tablePanorama.setting": {
+    "az": "Restoran üçün 360° baxış",
+    "en": "360° view for this restaurant",
+    "ru": "Обзор 360° для ресторана"
+  },
+  "ui.tablePanorama.enabledHelp": {
+    "az": "Görüntüsü olan masalarda müştərilər 360° baxış görə bilir.",
+    "en": "Customers can view tables that have a panorama.",
+    "ru": "Клиенты видят обзор для столов с панорамой."
+  },
+  "ui.tablePanorama.disabledHelp": {
+    "az": "Müştərilərə göstərilmir. Saxlanmış görüntülər silinmir.",
+    "en": "Hidden from customers. Saved panoramas are not deleted.",
+    "ru": "Скрыто от клиентов. Сохранённые панорамы не удаляются."
+  },
+  "ui.tablePanorama.unaffected": {
+    "az": "Adi şəkillər və rezervasiya axını davam edir.",
+    "en": "Regular photos and reservations remain available.",
+    "ru": "Обычные фотографии и бронирование остаются доступны."
+  },
+  "ui.tablePanorama.defaultOff": {
+    "az": "İlkin ayar bağlıdır.",
+    "en": "Disabled by default.",
+    "ru": "По умолчанию выключено."
+  },
+  "ui.tablePanorama.media": {
+    "az": "Masa görüntüləri",
+    "en": "Table panoramas",
+    "ru": "Панорамы столов"
+  },
+  "ui.tablePanorama.noMedia": {
+    "az": "Görüntü yoxdur",
+    "en": "No panorama",
+    "ru": "Панорамы нет"
+  },
+  "ui.tablePanorama.hasMedia": {
+    "az": "Görüntü var",
+    "en": "Panorama available",
+    "ru": "Панорама есть"
+  },
+  "ui.tablePanorama.hiddenStored": {
+    "az": "Saxlanır · müştəridə gizlidir",
+    "en": "Saved · hidden from customers",
+    "ru": "Сохранена · скрыта от клиентов"
+  },
+  "ui.tablePanorama.visible": {
+    "az": "Müştərilərə görünür",
+    "en": "Visible to customers",
+    "ru": "Видна клиентам"
+  },
+  "ui.tablePanorama.preview": {
+    "az": "Önbaxış",
+    "en": "Preview",
+    "ru": "Предпросмотр"
+  },
+  "ui.tablePanorama.add": {
+    "az": "Görüntü əlavə et",
+    "en": "Add panorama",
+    "ru": "Добавить панораму"
+  },
+  "ui.tablePanorama.replace": {
+    "az": "Dəyiş",
+    "en": "Replace",
+    "ru": "Заменить"
+  },
+  "ui.tablePanorama.delete": {
+    "az": "Görüntünü sil",
+    "en": "Delete panorama",
+    "ru": "Удалить панораму"
+  },
+  "ui.tablePanorama.uploadReady": {
+    "az": "Hazır panorama faylı seçin",
+    "en": "Choose a prepared panorama file",
+    "ru": "Выберите готовый файл панорамы"
+  },
+  "ui.tablePanorama.uploadHelp": {
+    "az": "Adi şəkillərdən avtomatik panorama yaradılmır.",
+    "en": "Regular photos are not automatically stitched into panoramas.",
+    "ru": "Автоматическое создание панорам из обычных фотографий не выполняется."
+  },
+  "ui.tablePanorama.save": {
+    "az": "Görüntünü saxla",
+    "en": "Save panorama",
+    "ru": "Сохранить панораму"
+  },
+  "ui.tablePanorama.saving": {
+    "az": "Saxlanır…",
+    "en": "Saving…",
+    "ru": "Сохранение…"
+  },
+  "ui.tablePanorama.checking": {
+    "az": "Fayl yoxlanır",
+    "en": "Checking file",
+    "ru": "Проверка файла"
+  },
+  "ui.tablePanorama.notGeneration": {
+    "az": "Bu, panorama yaratma prosesi deyil.",
+    "en": "This does not generate a panorama.",
+    "ru": "Это не создание панорамы."
+  },
+  "ui.tablePanorama.uploadFailed": {
+    "az": "Fayl saxlanmadı",
+    "en": "Panorama was not saved",
+    "ru": "Панорама не сохранена"
+  },
+  "ui.tablePanorama.oldUnchanged": {
+    "az": "Əvvəlki görüntü dəyişməyib.",
+    "en": "The previous panorama is unchanged.",
+    "ru": "Предыдущая панорама не изменена."
+  },
+  "ui.tablePanorama.untilSaved": {
+    "az": "Yeni görüntü uğurla saxlanana qədər mövcud görüntü qalır.",
+    "en": "The current panorama remains until the replacement is saved successfully.",
+    "ru": "Текущая панорама остаётся до успешного сохранения замены."
+  },
+  "ui.tablePanorama.disableConfirm": {
+    "az": "360° baxış bağlansın?",
+    "en": "Disable 360° view?",
+    "ru": "Выключить обзор 360°?"
+  },
+  "ui.tablePanorama.filesKept": {
+    "az": "Saxlanmış görüntülər qalır",
+    "en": "Saved panoramas are kept",
+    "ru": "Сохранённые панорамы останутся"
+  },
+  "ui.tablePanorama.disableHelp": {
+    "az": "Fayllar silinmir. Ayarı yenidən açanda görüntüsü olan masalarda baxış bərpa olunur.",
+    "en": "Files are not deleted. Enabling the feature again restores views for tables with saved panoramas.",
+    "ru": "Файлы не удаляются. При повторном включении обзор снова появится для столов с сохранённой панорамой."
+  },
+  "ui.tablePanorama.deleteConfirm": {
+    "az": "{{table}} görüntüsü silinsin?",
+    "en": "Delete the panorama for {{table}}?",
+    "ru": "Удалить панораму стола {{table}}?"
+  },
+  "ui.tablePanorama.deleteScope": {
+    "az": "Yalnız {{table}} üçün saxlanmış 360° görüntü silinəcək.",
+    "en": "Only the saved 360° panorama for {{table}} will be deleted.",
+    "ru": "Будет удалена только сохранённая панорама 360° стола {{table}}."
+  },
+  "ui.tablePanorama.managerReadonly": {
+    "az": "Yalnız baxış",
+    "en": "View only",
+    "ru": "Только просмотр"
+  },
+  "ui.tablePanorama.managerHelp": {
+    "az": "Görüntüləri və restoran ayarını ECafe platforma administratoru idarə edir.",
+    "en": "ECafe platform administrators manage panoramas and the restaurant setting.",
+    "ru": "Панорамами и настройкой ресторана управляет администратор платформы ECafe."
+  },
+  "ui.tablePanorama.loading": {
+    "az": "Görüntü yüklənir…",
+    "en": "Loading panorama…",
+    "ru": "Загрузка панорамы…"
+  },
+  "ui.tablePanorama.loadFailed": {
+    "az": "360° baxış açılmadı",
+    "en": "Could not open 360° view",
+    "ru": "Не удалось открыть обзор 360°"
+  },
+  "ui.tablePanorama.fallback": {
+    "az": "Adi şəkillərə baxa və masa seçiminə davam edə bilərsiniz.",
+    "en": "You can use regular photos and continue selecting a table.",
+    "ru": "Можно посмотреть обычные фотографии и продолжить выбор стола."
+  },
+  "ui.tablePanorama.retry": {
+    "az": "Yenidən cəhd",
+    "en": "Try again",
+    "ru": "Повторить"
+  },
+  "ui.tablePanorama.back": {
+    "az": "Masa seçiminə qayıt",
+    "en": "Back to table selection",
+    "ru": "Вернуться к выбору стола"
+  },
+  "ui.tablePanorama.close": {
+    "az": "Pəncərəni bağla",
+    "en": "Close viewer",
+    "ru": "Закрыть просмотр"
+  },
+  "ui.tablePanorama.drag": {
+    "az": "Sürüşdürərək ətrafa baxın",
+    "en": "Drag to look around",
+    "ru": "Проведите, чтобы осмотреться"
+  },
+  "ui.tablePanorama.left": {
+    "az": "Sola çevir",
+    "en": "Look left",
+    "ru": "Посмотреть влево"
+  },
+  "ui.tablePanorama.right": {
+    "az": "Sağa çevir",
+    "en": "Look right",
+    "ru": "Посмотреть вправо"
+  },
+  "ui.tablePanorama.up": {
+    "az": "Yuxarı bax",
+    "en": "Look up",
+    "ru": "Посмотреть вверх"
+  },
+  "ui.tablePanorama.down": {
+    "az": "Aşağı bax",
+    "en": "Look down",
+    "ru": "Посмотреть вниз"
+  },
+  "ui.tablePanorama.zoomIn": {
+    "az": "Yaxınlaşdır",
+    "en": "Zoom in",
+    "ru": "Приблизить"
+  },
+  "ui.tablePanorama.zoomOut": {
+    "az": "Uzaqlaşdır",
+    "en": "Zoom out",
+    "ru": "Отдалить"
+  },
+  "ui.tablePanorama.reset": {
+    "az": "Baxışı sıfırla",
+    "en": "Reset view",
+    "ru": "Сбросить ракурс"
+  },
+  "ui.tablePanorama.optional": {
+    "az": "360° baxış masa seçmək üçün məcburi deyil.",
+    "en": "Viewing a panorama is optional when choosing a table.",
+    "ru": "Обзор 360° не обязателен для выбора стола."
+  },
+  "ui.tablePanorama.viewForTable": {
+    "az": "{{table}} üçün 360° baxış",
+    "en": "360° view for {{table}}",
+    "ru": "Обзор 360° для {{table}}"
+  },
+  "ui.tablePanorama.directionGroup": {
+    "az": "Baxış istiqaməti",
+    "en": "View direction",
+    "ru": "Направление обзора"
+  },
+  "ui.tablePanorama.zoomGroup": {
+    "az": "Baxış məsafəsi",
+    "en": "Zoom",
+    "ru": "Масштаб"
+  },
+  "ui.tablePanorama.tableNumber": {
+    "az": "Masa {{number}}",
+    "en": "Table {{number}}",
+    "ru": "Стол {{number}}"
+  },
+  "ui.tablePanorama.restaurantNumber": {
+    "az": "Restoran #{{number}}",
+    "en": "Restaurant #{{number}}",
+    "ru": "Ресторан #{{number}}"
+  },
+  "ui.tablePanorama.chooseNamed": {
+    "az": "{{table}} masasını seç",
+    "en": "Choose table {{table}}",
+    "ru": "Выбрать стол {{table}}"
+  },
+  "ui.tablePanorama.cancel": {
+    "az": "İmtina",
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "ui.tablePanorama.confirm": {
+    "az": "Təsdiqlə",
+    "en": "Confirm",
+    "ru": "Подтвердить"
+  },
+  "ui.tablePanorama.loadingContext": {
+    "az": "360° ayarları yüklənir…",
+    "en": "Loading 360° settings…",
+    "ru": "Загрузка настроек 360°…"
+  },
+  "ui.tablePanorama.contextFailed": {
+    "az": "360° ayarları yoxlanmadı. Yenidən cəhd edin.",
+    "en": "Could not verify 360° settings. Try again.",
+    "ru": "Не удалось проверить настройки 360°. Повторите попытку."
+  },
+  "ui.tablePanorama.storageUnavailable": {
+    "az": "Bərpa məlumatını bu brauzerdə saxlamaq mümkün deyil. Təhlükəsiz saxlama üçün əməliyyat dayandırılıb.",
+    "en": "Recovery data cannot be saved in this browser. The operation is blocked for safe recovery.",
+    "ru": "Не удалось сохранить данные восстановления в браузере. Операция остановлена для безопасного восстановления."
+  },
+  "ui.tablePanorama.unknown": {
+    "az": "Nəticə təsdiqlənməyib. Yeni əməliyyat yaratmadan əvvəl saxlanmış nəticəni yoxlayın.",
+    "en": "The result is not confirmed. Check the saved result before starting another operation.",
+    "ru": "Результат не подтверждён. Проверьте сохранённый результат перед новой операцией."
+  },
+  "ui.tablePanorama.notRecorded": {
+    "az": "Bu əməliyyat serverdə qeydə alınmayıb. Cari ayarı nəzərdən keçirin və ya eyni əməliyyatı yenidən göndərin.",
+    "en": "The server has not recorded this operation. Review the current setting or resend the same operation.",
+    "ru": "Сервер не зарегистрировал эту операцию. Проверьте текущую настройку или повторите ту же операцию."
+  },
+  "ui.tablePanorama.conflict": {
+    "az": "Ayar dəyişib və ya nəticə hələ yoxlanmayıb. Qaralamanız saxlanır; cari server nəticəsini yoxlayın.",
+    "en": "The setting changed or the result is not verified yet. Your draft is kept; check the current server result.",
+    "ru": "Настройка изменилась или результат ещё не проверен. Черновик сохранён; проверьте текущее состояние на сервере."
+  },
+  "ui.tablePanorama.saved": {
+    "az": "Serverdə saxlanıldı və cari ayar yoxlanıldı.",
+    "en": "Saved on the server and the current setting verified.",
+    "ru": "Сохранено на сервере, текущее состояние проверено."
+  },
+  "ui.tablePanorama.reviewDraft": {
+    "az": "Qaralamanı cari ayarla müqayisə et",
+    "en": "Compare draft with current setting",
+    "ru": "Сравнить черновик с текущей настройкой"
+  },
+  "ui.tablePanorama.checkResult": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.tablePanorama.retrySame": {
+    "az": "Eyni əməliyyatı yenidən göndər",
+    "en": "Resend same operation",
+    "ru": "Повторить ту же операцию"
+  },
+  "ui.tablePanorama.pendingTarget": {
+    "az": "Restoran #{{restaurant}} · {{table}}",
+    "en": "Restaurant #{{restaurant}} · {{table}}",
+    "ru": "Ресторан #{{restaurant}} · {{table}}"
+  },
+  "ui.tablePanorama.noTables": {
+    "az": "Bu restoranda masa yoxdur.",
+    "en": "This restaurant has no tables.",
+    "ru": "В этом ресторане нет столов."
+  },
+  "ui.tablePanorama.policyUnavailable": {
+    "az": "Fayl yükləmə qaydaları hazırda əlçatan deyil.",
+    "en": "File upload rules are currently unavailable.",
+    "ru": "Правила загрузки файлов сейчас недоступны."
+  },
+  "ui.tablePanorama.invalidFile": {
+    "az": "Hazır 2:1 JPEG, PNG və ya WebP panorama və göstərilən fayl hədləri tələb olunur.",
+    "en": "A prepared 2:1 JPEG, PNG or WebP panorama within the displayed file limits is required.",
+    "ru": "Нужна готовая панорама JPEG, PNG или WebP с пропорциями 2:1 в указанных пределах файла."
+  },
+  "ui.tablePanorama.filePolicy": {
+    "az": "JPEG / PNG / WebP · 2:1 · ən çox {{size}} MiB · ölçü həddi {{dimension}} px",
+    "en": "JPEG / PNG / WebP · 2:1 · up to {{size}} MiB · dimension limit {{dimension}} px",
+    "ru": "JPEG / PNG / WebP · 2:1 · до {{size}} МиБ · предел размера {{dimension}} px"
+  },
+  "ui.tablePanorama.uploadUnknown": {
+    "az": "Fayl yükləməsi təsdiqlənmədi. Masaya yeni görüntü bağlanmayıb. Yenidən göndərmək əlavə müvəqqəti fayl yarada bilər.",
+    "en": "The file upload was not confirmed. No new panorama has been attached to the table. Sending again may create an additional temporary file.",
+    "ru": "Загрузка файла не подтверждена. Новая панорама к столу не привязана. Повторная отправка может создать дополнительный временный файл."
+  },
+  "api.error.TablePanoramaInvalid": {
+    "az": "360° sorğusunun məlumatlarını yoxlayın.",
+    "en": "Check the 360° request information.",
+    "ru": "Проверьте данные запроса 360°."
+  },
+  "api.error.TablePanoramaChanged": {
+    "az": "360° məlumatı dəyişib. Son vəziyyəti yoxlayın.",
+    "en": "The 360° information has changed. Check its latest state.",
+    "ru": "Данные 360° изменились. Проверьте текущее состояние."
+  },
+  "api.error.TablePanoramaNotFound": {
+    "az": "Masa panoraması və ya restoran tapılmadı.",
+    "en": "The table panorama or restaurant was not found.",
+    "ru": "Панорама стола или ресторан не найдены."
+  },
+  "api.error.TablePanoramaRequestConflict": {
+    "az": "Bu sorğu açarı başqa 360° əməliyyatı üçün istifadə olunub.",
+    "en": "This request key was used for another 360° operation.",
+    "ru": "Этот ключ запроса использован для другой операции 360°."
+  },
+  "api.error.TablePanoramaRequestNotFound": {
+    "az": "Bu 360° əməliyyatının saxlanmış nəticəsi tapılmadı.",
+    "en": "No saved result was found for this 360° operation.",
+    "ru": "Сохранённый результат этой операции 360° не найден."
+  },
+  "api.error.TablePanoramaProjectionInvalid": {
+    "az": "Hazır panorama tək-kadr və 2:1 nisbətində olmalıdır.",
+    "en": "The prepared panorama must be a single frame with a 2:1 aspect ratio.",
+    "ru": "Готовая панорама должна содержать один кадр с соотношением сторон 2:1."
+  }
+}

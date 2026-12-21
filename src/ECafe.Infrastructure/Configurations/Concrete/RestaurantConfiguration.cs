@@ -35,6 +35,10 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.ReservationPreselectionEnabled)
                 .HasDefaultValue(false)
                 .HasColumnName("reservation_preselection_enabled");
+            builder.Property(e => e.TablePanoramaVersion).HasDefaultValue(1).IsConcurrencyToken().HasColumnName("table_panorama_version");
+            builder.Property(e => e.TablePanoramaEnabled)
+                .HasDefaultValue(false)
+                .HasColumnName("table_panorama_enabled");
             builder.Property(e => e.ReservationPreselectionVersion)
                 .HasDefaultValue(1L)
                 .IsConcurrencyToken()

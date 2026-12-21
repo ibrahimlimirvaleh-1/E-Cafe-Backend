@@ -302,5 +302,11 @@ public enum ErrorCode
     FeedbackChanged = 5178,
     FeedbackRequestConflict = 5179,
     FeedbackRequestNotFound = 5180,
-    FeedbackResolved = 5181
+    FeedbackResolved = 5181,
+    TablePanoramaInvalid = 5182,
+    TablePanoramaChanged = 5183,
+    TablePanoramaNotFound = 5184,
+    TablePanoramaRequestConflict = 5185,
+    TablePanoramaRequestNotFound = 5186,
+    TablePanoramaProjectionInvalid = 5187
 }

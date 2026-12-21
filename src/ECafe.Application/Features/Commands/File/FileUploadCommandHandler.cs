@@ -25,6 +25,7 @@ namespace ECafe.Application.Features.Commands.File
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IMapper _mapper;
+        private readonly Services.TablePanoramas.ITablePanoramaAccess? _panoramaAccess;
 
         public FileUploadCommandHandler(
             IMinioService minioService,
@@ -33,7 +34,8 @@ namespace ECafe.Application.Features.Commands.File
             IFileAccessUrlService fileAccessUrlService,
             IImageProcessingService imageProcessingService,
             IHttpContextAccessor httpContextAccessor,
-            IMapper mapper)
+            IMapper mapper,
+            Services.TablePanoramas.ITablePanoramaAccess? panoramaAccess = null)
         {
             _minioService = minioService;
             _fileRepository = fileRepository;
@@ -42,10 +44,16 @@ namespace ECafe.Application.Features.Commands.File
             _imageProcessingService = imageProcessingService;
             _httpContextAccessor = httpContextAccessor;
             _mapper = mapper;
+            _panoramaAccess = panoramaAccess;
         }
 
         public async Task<FileResponse> Handle(FileUploadCommand request, CancellationToken cancellationToken)
         {
+            if (request.FileTypeId == (int)FileTypeCode.TablePanorama)
+            {
+                if (_panoramaAccess is null) throw new ForbiddenException(ErrorCode.AccessDenied);
+                await _panoramaAccess.RequireAdminAsync(cancellationToken);
+            }
             if (request.FileTypeId == (int)FileTypeCode.PaymentReceipt)
                 throw new BusinessRuleException(ErrorCode.ManualPaymentRetired);
             var file = request.File;
@@ -58,6 +66,8 @@ namespace ECafe.Application.Features.Commands.File
 
             var uploadPolicy = FileUploadPolicyFactory.FromFileType(fileType);
             var fileTypeCode = ParseFileTypeCode(fileType.Id);
+            if (fileTypeCode == FileTypeCode.TablePanorama && fileType.IsPublic)
+                throw new BusinessRuleException(ErrorCode.FileTypeNotFound);
             var processedFile = await _imageProcessingService.OptimizeForUploadAsync(
                 file,
                 uploadPolicy,
@@ -74,7 +84,7 @@ namespace ECafe.Application.Features.Commands.File
                 }, uploadPolicy)
                 : await _minioService.UploadFileAsync(new UploadFileDto(file), uploadPolicy);
 
-            var url = fileType.IsPublic
+            var url = fileType.IsPublic && fileType.Id != (int)FileTypeCode.TablePanorama
                 ? await _minioService.GenerateFileUrl(token)
                 : string.Empty;
 
@@ -90,6 +100,8 @@ namespace ECafe.Application.Features.Commands.File
 
             await _fileRepository.Add(fileEntity);
             await _fileRepository.SaveChangesAsync();
+            if (fileType.Id == (int)FileTypeCode.TablePanorama)
+                await _panoramaAccess!.RequireAdminAsync(cancellationToken);
 
             fileEntity.FileType = fileType;
             var urls = await _fileAccessUrlService.BuildUrlsAsync(fileEntity, cancellationToken);
@@ -104,7 +116,7 @@ namespace ECafe.Application.Features.Commands.File
                 DownloadUrl = urls.DownloadUrl,
                 FileTypeId = fileType.Id,
                 FileTypeCode = fileType.Code,
-                IsPublic = fileType.IsPublic,
+                IsPublic = fileType.IsPublic && fileType.Id != (int)FileTypeCode.TablePanorama,
                 IsAttached = false
             };
         }
