@@ -95,3 +95,4 @@ jobs:
             docker compose --profile migrate run --rm migrator
             docker compose up -d api
             docker compose ps
+            python3 "$APP_PATH/backend/deploy/api/verify_deployment_health.py" --expected-commit "${{ github.sha }}" --timeout-seconds 120
