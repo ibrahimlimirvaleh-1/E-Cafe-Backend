@@ -33,6 +33,52 @@ public class ControllerRouteTests
         Assert.All(GetEndpoints(), endpoint => Assert.Contains(endpoint.Template, templates));
     }
 
+    [Theory]
+    [InlineData(nameof(CustomerFeedbackController), "api/v1/feedback")]
+    [InlineData(nameof(ManagerFeedbackController), "api/v1/restaurants/{restaurantId:int}/feedback")]
+    [InlineData(nameof(SupportFeedbackController), "api/v1/admin/feedback/support")]
+    [InlineData(nameof(FeedbackOversightController), "api/v1/admin/feedback/oversight")]
+    public void Feedback_http_contracts_preserve_urls_methods_and_catalog_coverage(string controller, string root)
+    {
+        var expected = new List<(string Action, string Verb, string Path)>
+        {
+            ("Capabilities", "GET", root + "/capabilities"),
+            ("List", "GET", root),
+            ("Detail", "GET", root + "/{id:int}"),
+            ("Entries", "GET", root + "/{id:int}/entries"),
+            ("Image", "GET", root + "/{id:int}/entries/{entryId:int}/image")
+        };
+        if (controller != nameof(FeedbackOversightController))
+        {
+            expected.Add(("Operation", "GET", root + "/operations/{requestId:guid}"));
+            expected.Add(("Message", "POST", root + "/{id:int}/messages"));
+            expected.Add(("Read", "POST", root + "/{id:int}/read"));
+            if (controller == nameof(CustomerFeedbackController))
+            {
+                expected.Add(("Create", "POST", root));
+                expected.Add(("Reopen", "POST", root + "/{id:int}/reopen"));
+                expected.Add(("Restaurants", "GET", root + "/restaurants"));
+                expected.Add(("Records", "GET", root + "/records"));
+            }
+            else expected.Add(("Resolve", "POST", root + "/{id:int}/resolve"));
+        }
+        var actual = GetEndpoints().Where(endpoint => endpoint.Controller == controller).ToArray();
+        Assert.Equal(expected.OrderBy(endpoint => endpoint.Action), actual.Select(endpoint =>
+            (endpoint.Action, endpoint.HttpMethod, endpoint.Template)).OrderBy(endpoint => endpoint.Action));
+        var templates = GetCatalogTemplates();
+        Assert.All(actual, endpoint => Assert.Contains(endpoint.Template, templates));
+    }
+
+    [Fact]
+    public void Feedback_catalog_exposes_complete_paths_not_shared_suffixes()
+    {
+        var templates = typeof(FeedbackRoutes).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field.IsLiteral && field.FieldType == typeof(string))
+            .Select(field => (string)field.GetRawConstantValue()!).ToArray();
+        Assert.NotEmpty(templates);
+        Assert.All(templates, template => Assert.StartsWith("api/v1/", template));
+    }
+
     [Fact]
     public void Catalog_discovers_standalone_and_nested_route_groups_without_duplicates()
     {

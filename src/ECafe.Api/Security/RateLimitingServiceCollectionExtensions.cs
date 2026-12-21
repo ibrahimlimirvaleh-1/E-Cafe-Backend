@@ -111,6 +111,10 @@ public static class RateLimitingServiceCollectionExtensions
                 "RateLimiting:PaymentRefresh", permitLimit: 120, windowSeconds: 60, partitionByUserWhenAuthenticated: true);
             AddFixedWindowPolicy(options, configuration, RateLimitPolicyNames.PaymentRead,
                 "RateLimiting:PaymentRead", permitLimit: 120, windowSeconds: 60, partitionByUserWhenAuthenticated: true);
+            AddFixedWindowPolicy(options, configuration, RateLimitPolicyNames.FeedbackRead,
+                "RateLimiting:FeedbackRead", permitLimit: 120, windowSeconds: 60, partitionByUserWhenAuthenticated: true);
+            AddFixedWindowPolicy(options, configuration, RateLimitPolicyNames.FeedbackWrite,
+                "RateLimiting:FeedbackWrite", permitLimit: 30, windowSeconds: 60, partitionByUserWhenAuthenticated: true);
 
             AddFixedWindowPolicy(
                 options,
