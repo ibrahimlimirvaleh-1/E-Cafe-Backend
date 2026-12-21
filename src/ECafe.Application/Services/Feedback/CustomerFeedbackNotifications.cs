@@ -11,9 +11,10 @@ using Microsoft.EntityFrameworkCore;
 namespace ECafe.Application.Services.Feedback;
 
 public sealed class CustomerFeedbackNotifications(IUserRepository users, IBaseRepository<RolePermission> permissions,
-    IBaseRepository<Domain.Entities.Notification> notifications, ITranslationService translations, INotificationChangeDispatcher dispatcher, TimeProvider clock)
+    IBaseRepository<Domain.Entities.Notification> notifications, ITranslationService translations, INotificationChangeDispatcher dispatcher, TimeProvider clock,
+    ECafe.Application.Services.Notification.Abstract.IAudienceNotificationWriter audienceWriter)
 {
-    /// <summary>Yalnız qarşı tərəfə in-app sətir əlavə edir; email/push writer və oversight fanout çağırılmır.</summary>
+    /// <summary>Qarsi terefe inbox yazir; yalniz ilk support muracietinde admin ucun generic email/push elave edir, oversight yayimi yoxdur.</summary>
     public async Task AddAsync(FeedbackThread thread, FeedbackEntry entry, string kind, CancellationToken token)
     {
         var toCustomer = kind == "resolve" || kind == "message" && entry.AuthorKind != CustomerFeedbackPolicy.Customer;
@@ -41,7 +42,7 @@ public sealed class CustomerFeedbackNotifications(IUserRepository users, IBaseRe
         {
             var language = TranslationPolicy.NormalizeLanguage(recipient.PreferredLanguage);
             var dictionary = snapshot.ForLanguage(language).Messages;
-            await notifications.Add(new Domain.Entities.Notification
+            var notification = new Domain.Entities.Notification
             {
                 UserId = recipient.Id, RestaurantId = target == CustomerFeedbackPolicy.Manager ? thread.RestaurantId : null,
                 TypeId = (int)NotificationType.FeedbackUpdated, ChannelId = (int)NotificationChannel.InApp, StatusId = (int)NotificationStatus.Unread,
@@ -52,7 +53,10 @@ public sealed class CustomerFeedbackNotifications(IUserRepository users, IBaseRe
                 RelatedEntityType = FeedbackNotificationTexts.EntityType, RelatedEntityId = thread.Id, CreatedAt = clock.GetUtcNow().UtcDateTime,
                 PayloadJson = JsonSerializer.Serialize(new { feedbackTarget = target, threadId = thread.Id,
                     restaurantId = target == CustomerFeedbackPolicy.Manager ? thread.RestaurantId : null })
-            });
+            };
+            await notifications.Add(notification);
+            if (kind == "create" && thread.Destination == CustomerFeedbackPolicy.Support && target == CustomerFeedbackPolicy.Support)
+                audienceWriter.AddSupportRequest(notification);
             await dispatcher.NotifyChangedAsync(recipient.Id, token);
         }
     }

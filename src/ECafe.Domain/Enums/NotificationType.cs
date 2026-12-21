@@ -41,6 +41,7 @@
         WaiterOrderAccepted = 37,
         WaiterOrderPreparing = 38,
         RestaurantCampaignPublished = 39,
-        FeedbackUpdated = 40
+        FeedbackUpdated = 40,
+        RestaurantDiscovered = 41
     }
 }

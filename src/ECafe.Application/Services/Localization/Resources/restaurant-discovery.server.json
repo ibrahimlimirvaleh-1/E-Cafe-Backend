@@ -1,0 +1,12 @@
+{
+  "notification.restaurantDiscovery.title": {
+    "az": "ECafe-da yeni restoran",
+    "en": "A new restaurant on ECafe",
+    "ru": "Новый ресторан в ECafe"
+  },
+  "notification.restaurantDiscovery.message": {
+    "az": "{{restaurant}} artıq ECafe-da. Restoranın profilinə baxa bilərsiniz.",
+    "en": "{{restaurant}} is now on ECafe. Explore the restaurant profile.",
+    "ru": "{{restaurant}} теперь в ECafe. Посмотрите профиль ресторана."
+  }
+}

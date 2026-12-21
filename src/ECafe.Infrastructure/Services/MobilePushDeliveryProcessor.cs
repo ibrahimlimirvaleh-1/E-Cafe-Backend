@@ -26,7 +26,7 @@ public sealed class MobilePushDeliveryProcessor(
     private readonly IDataProtector _protector = dataProtectionProvider.CreateProtector("ECafe.MobilePush.InstallationToken.v1");
     private readonly OutboxBatchReader _outboxBatches = new(context);
 
-    /// <summary>Batch oxuyucusunun seçdiyi hadisələri əvvəlki transaction və idempotentlik qaydaları ilə mobil çatdırılmalara çevirir.</summary>
+    /// <summary>Batch hadiselerini atomik mobil catdirilmaya cevirir; yalniz support-create ucun aciq global scope-u, digerleri ucun restoran aidiyyetini saxlayir.</summary>
     public async Task<int> ExpandOutboxAsync(int batchSize, CancellationToken cancellationToken)
     {
         if (!IsReady() || batchSize <= 0)
@@ -57,7 +57,9 @@ public sealed class MobilePushDeliveryProcessor(
                 payload = null;
             }
 
-            if (payload is null || payload.UserId <= 0 || payload.RestaurantId <= 0)
+            if (payload is null || payload.UserId <= 0 ||
+                (payload.RestaurantId is not > 0 && !(payload.RestaurantId == null &&
+                    payload.RelatedEntityType == ECafe.Application.Services.Notification.AudienceNotificationKinds.SupportRequest)))
             {
                 eventItem.LastError = "InvalidMobilePushPayload";
                 eventItem.ProcessedAt = now;

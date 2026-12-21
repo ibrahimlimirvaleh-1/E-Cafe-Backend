@@ -298,6 +298,7 @@ builder.Services.AddHostedService<AuditOutboxWorker>();
 builder.Services.AddHostedService<RealtimeOutboxWorker>();
 builder.Services.AddHostedService<EmailOutboxWorker>();
 builder.Services.AddHostedService<CampaignBroadcastWorker>();
+builder.Services.AddHostedService<AudienceNotificationWorker>();
 builder.Services.AddHostedService<MobilePushWorker>();
 builder.Services.AddHostedService<ContractExpiryWorker>();
 builder.Services.AddHostedService<ReservationExpiryWorker>();

@@ -8,7 +8,7 @@ public sealed class MobilePushDelivery
     public Guid OutboxEventId { get; set; }
     public Guid InstallationId { get; set; }
     public int UserId { get; set; }
-    public int RestaurantId { get; set; }
+    public int? RestaurantId { get; set; }
     public MobilePushDeliveryStatus Status { get; set; }
     public int AttemptCount { get; set; }
     public DateTime CreatedAt { get; set; }

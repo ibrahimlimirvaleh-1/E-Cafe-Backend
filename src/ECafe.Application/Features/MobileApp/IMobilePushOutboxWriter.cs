@@ -8,4 +8,4 @@ public interface IMobilePushOutboxWriter
 }
 
 public sealed record MobilePushOutboxPayload(
-    int UserId, int RestaurantId, string? RelatedEntityType = null, long? RelatedEntityId = null);
+    int UserId, int? RestaurantId, string? RelatedEntityType = null, long? RelatedEntityId = null);

@@ -35,12 +35,19 @@ internal static class MobilePushEligibilityPolicy
         => context.Users.Where(UserProfileAccessPolicy.PersonalAccounts);
 
     /// <summary>
-    /// Müştəriyə yalnız öz əməliyyatı və ya davam edən kampaniya yayımında saxlanmış alıcı aidiyyəti üçün push icazəsi verir.
-    /// Kampaniya üçün actual müştəri tələb edir; personal fallback-i yalnız digər bildirişlərə tətbiq olunur.
+    /// Musterinin oz emeliyyati/kampaniya/ilk restoran elani ve ya selahiyyetli adminin support-create aliciligini canli yoxlayir.
+    /// Xususi auditoriya novleri isci fallback-ine kecmir; global scope yalniz support-create ucundur.
     /// </summary>
     public static async Task<bool> CanReceiveAsync(ECafeDbContext context,
         MobilePushOutboxPayload payload, CancellationToken cancellationToken)
     {
+        if (payload.RelatedEntityType == ECafe.Application.Services.Notification.AudienceNotificationKinds.SupportRequest)
+            return payload.RestaurantId == null &&
+                await AudienceNotificationEligibility.CanReceiveSupportAsync(context, payload.UserId, payload.RelatedEntityId, cancellationToken);
+        if (payload.RelatedEntityType == ECafe.Application.Services.Notification.AudienceNotificationKinds.RestaurantDiscovery)
+            return payload.RelatedEntityId == payload.RestaurantId &&
+                await AudienceNotificationEligibility.CanReceiveDiscoveryAsync(context, payload.UserId, payload.RestaurantId, cancellationToken);
+        if (payload.RestaurantId is not > 0) return false;
         // Kampaniya yayımı şəxsi müştəri auditoriyası üçündür; personal fallback-i alıcı/epoxa yoxlamasını əvəz etmir.
         if (payload.RelatedEntityType == Campaigns.CampaignBroadcastProcessor.RelatedEntityType)
             return await EligibleCustomers(context).AnyAsync(user => user.Id == payload.UserId, cancellationToken) &&

@@ -285,18 +285,20 @@ public sealed partial class MobileAuthPostgresTests
 
     /// <summary>Gerçək repository/DB və tranzaksiyanı sintetik claims, storage və saytdaxili dispatcher ilə bağlayır.</summary>
     private static CustomerFeedbackManager Feedback(ECafeDbContext db, int actor = 1001, int role = 5, int? restaurant = null,
-        int? selectedRole = null, IMinioService? storage = null, ITranslationService? translations = null)
+        int? selectedRole = null, IMinioService? storage = null, ITranslationService? translations = null,
+        Microsoft.Extensions.Configuration.IConfiguration? pushConfig = null)
     {
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim("userId", actor.ToString()),
             new Claim(ClaimTypes.Role, role.ToString()), new Claim("sessionVersion", "0"), new Claim("sessionId", Session) }, "feedback-test")) };
         context.Request.Headers["X-Active-Role-Id"] = (selectedRole ?? role).ToString();
         if (restaurant.HasValue) context.Request.Headers["X-Active-Restaurant-Id"] = restaurant.Value.ToString();
-        return FeedbackForHttp(db, Mock.Of<IHttpContextAccessor>(value => value.HttpContext == context), storage, translations);
+        return FeedbackForHttp(db, Mock.Of<IHttpContextAccessor>(value => value.HttpContext == context), storage, translations, pushConfig);
     }
 
     /// <summary>Eyni real backend xidmətini birbaşa test və MVC testhost üçün qurur; xarici provayder çağırılmır.</summary>
     private static CustomerFeedbackManager FeedbackForHttp(ECafeDbContext db, IHttpContextAccessor http,
-        IMinioService? storage = null, ITranslationService? translations = null)
+        IMinioService? storage = null, ITranslationService? translations = null,
+        Microsoft.Extensions.Configuration.IConfiguration? pushConfig = null)
     {
         var users = new UserRepository(db);
         var sessions = new UserRefreshTokenRepository(db);
@@ -311,7 +313,10 @@ public sealed partial class MobileAuthPostgresTests
             new BaseRepository<FeedbackOperation>(db), new BaseRepository<AuditLog>(db), new BaseRepository<Reservation>(db),
             new BaseRepository<Order>(db), new RestaurantRepository(db), new Transactions(db), access,
             new CustomerFeedbackMedia(new FileRepository(db), new FileTypeRepository(db), storage ?? AnnouncementStorage().Object),
-            new CustomerFeedbackNotifications(users, permissions, new BaseRepository<Notification>(db), translations ?? catalog.Object, dispatcher, TimeProvider.System),
+            new CustomerFeedbackNotifications(users, permissions, new BaseRepository<Notification>(db), translations ?? catalog.Object, dispatcher, TimeProvider.System,
+                new ECafe.Infrastructure.Services.AudienceNotificationWriter(db,
+                    new ECafe.Infrastructure.Services.MobilePushOutboxWriter(db, pushConfig ?? new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()),
+                    pushConfig ?? new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), TimeProvider.System)),
             dispatcher, TimeProvider.System);
     }
 
