@@ -46,14 +46,18 @@ public static class OrderCancellationRequestPolicy
         if (!CanProcess(order)) throw new BusinessRuleException(ErrorCode.OrderCancellationRequestNotAllowed);
     }
 
-    /// <summary>Sorğunu müştəridən ofisianta, ofisiantdan birbaşa mətbəxə yaradır; stok və sifariş statusu dəyişmir.</summary>
-    public static bool Request(Order order, bool customer, int actorId, DateTime nowUtc, string reason)
+    /// <summary>Sorğunu mövcud qərar axınına yaradır; yalnız serverdə seçilmiş məhsul dəstində səbəb opsionaldır, tam ləğvdə məcburi qalır.</summary>
+    public static bool Request(Order order, bool customer, int actorId, DateTime nowUtc, string? reason,
+        IReadOnlyList<OrderItemCancellationSelection>? selectedItems = null)
     {
         if (order.CancellationRequest != null) return false;
         EnsureEligible(order);
+        if (selectedItems is { Count: 0 }) throw new BusinessRuleException(ErrorCode.OrderItemCancellationInvalid);
         order.CancellationRequest = new OrderCancellationRequest
         {
-            OrderId = order.Id, Order = order, Reason = OrderCancellationPolicy.NormalizeReason(reason),
+            OrderId = order.Id, Order = order,
+            Reason = selectedItems == null ? OrderCancellationPolicy.NormalizeReason(reason) : OrderItemCancellationPolicy.NormalizeReason(reason),
+            SelectedItemsJson = selectedItems == null ? null : OrderItemCancellationPolicy.Serialize(selectedItems),
             StatusId = customer ? OrderCancellationRequestStatus.AwaitingWaiter : OrderCancellationRequestStatus.PendingKitchen,
             RequestedAt = nowUtc, RequestedByUserId = actorId,
             ForwardedAt = customer ? null : nowUtc, ForwardedByUserId = customer ? null : actorId

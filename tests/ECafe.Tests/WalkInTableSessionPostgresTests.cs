@@ -190,14 +190,13 @@ public sealed partial class OrderStockPostgresTests
         Assert.Empty(await read.TableSessions.ToListAsync());
     }
 
-    [StockPostgresFact]
-    public async Task WalkInMissingConsentAndFailedAuditLeaveNoSessionOrMoneyChanges()
+    [StockPostgresTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WalkInFailedAuditLeavesNoSessionOrMoneyChangesWithEitherConsentValue(bool consent)
     {
         await using var f = await WalkInDatabaseAsync();
-        var request = await WalkInRequestAsync(f);
-        await using (var db = f.Context())
-            Assert.Equal(ErrorCode.WalkInConsentRequired, (await Assert.ThrowsAsync<BusinessRuleException>(() =>
-                WalkInService(db).OpenAsync(1001, request with { CustomerConsent = false }))).Code);
+        var request = (await WalkInRequestAsync(f)) with { CustomerConsent = consent };
         await using (var db = f.Context())
             await Assert.ThrowsAsync<InvalidOperationException>(() => WalkInService(db, audit: FailingAudit()).OpenAsync(1001, request));
         await using var read = f.Context();

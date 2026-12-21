@@ -50,9 +50,9 @@
     "ru": "Освободить стол до:"
   },
   "ui.walkIn.consent": {
-    "az": "Qonağa təhvil vaxtını bildirdim və razılığını aldım.",
-    "en": "I informed the guest of the departure time and obtained their agreement.",
-    "ru": "Я сообщил гостю время освобождения стола и получил его согласие."
+    "az": "Qonağa təhvil vaxtını bildirdim və razılığını aldım (istəyə bağlı).",
+    "en": "I informed the guest of the departure time and obtained their agreement (optional).",
+    "ru": "Я сообщил гостю время освобождения стола и получил его согласие (необязательно)."
   },
   "ui.walkIn.pending": {
     "az": "Əvvəlki masa açma sorğusunun nəticəsi təsdiqlənməyib. Yeni sessiya yaratmadan eyni sorğunu yoxlayın.",
@@ -80,14 +80,14 @@
     "ru": "Проверьте выбранный стол и количество гостей."
   },
   "ui.walkIn.conflict": {
-    "az": "Bu sorğu başqa seçimlə istifadə edilib. Masanı yenidən seçin və şərtləri təsdiqləyin.",
-    "en": "This request was used with different selections. Select a table again and confirm the terms.",
-    "ru": "Этот запрос использован с другими параметрами. Выберите стол заново и подтвердите условия."
+    "az": "Bu sorğu başqa seçimlə istifadə edilib. Masanı yenidən seçin və təhvil vaxtını yoxlayın.",
+    "en": "This request was used with different selections. Select a table again and review the departure time.",
+    "ru": "Этот запрос использован с другими параметрами. Выберите стол заново и проверьте время освобождения."
   },
   "ui.walkIn.termsChanged": {
-    "az": "Masanın təhvil vaxtı və ya əlçatanlığı dəyişib. Masanı yenidən seçin və qonağın razılığını alın.",
-    "en": "The departure time or table availability has changed. Select a table again and obtain the guest's agreement.",
-    "ru": "Время освобождения или доступность стола изменились. Выберите стол заново и получите согласие гостя."
+    "az": "Masanın təhvil vaxtı və ya əlçatanlığı dəyişib. Masanı yenidən seçin və təhvil vaxtını yoxlayın.",
+    "en": "The departure time or table availability has changed. Select a table again and review the departure time.",
+    "ru": "Время освобождения или доступность стола изменились. Выберите стол заново и проверьте время освобождения."
   },
   "ui.walkIn.consentRequired": {
     "az": "Qonağın təhvil vaxtına razılığını təsdiqləyin.",

@@ -15,6 +15,59 @@ namespace ECafe.Tests;
 
 public sealed class OrderItemCancellationTests
 {
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("", "")]
+    [InlineData(" \t\r\n ", "")]
+    [InlineData("  Guest changed mind  ", "Guest changed mind")]
+    public void OptionalItemReasonNormalizesWithoutWeakeningTheFullCancellationReason(string? input, string expected)
+    {
+        Assert.Equal(expected, OrderItemCancellationPolicy.NormalizeReason(input));
+        if (expected.Length == 0)
+            Assert.Equal(ErrorCode.OrderCancellationReasonInvalid,
+                Assert.Throws<BusinessRuleException>(() => OrderCancellationPolicy.NormalizeReason(input)).Code);
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("ab")]
+    public void ProvidedItemReasonRetainsExistingMinimumLength(string reason)
+        => Assert.Equal(ErrorCode.OrderCancellationReasonInvalid,
+            Assert.Throws<BusinessRuleException>(() => OrderItemCancellationPolicy.NormalizeReason(reason)).Code);
+
+    [Fact]
+    public void OptionalItemReasonRetainsExistingMaximumLength()
+    {
+        Assert.Equal(500, OrderItemCancellationPolicy.NormalizeReason(new string('x', 500)).Length);
+        Assert.Equal(ErrorCode.OrderCancellationReasonInvalid,
+            Assert.Throws<BusinessRuleException>(() => OrderItemCancellationPolicy.NormalizeReason(new string('x', 501))).Code);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PreparingItemRequestAllowsEmptyReasonButFullRequestAndKitchenDecisionStillRequireOne(bool customer)
+    {
+        var order = Sample();
+        var now = DateTime.UtcNow;
+        order.StatusId = 2003;
+        order.SentToKitchenAt = order.AcceptedAt = order.PreparingAt = now;
+        Assert.Throws<BusinessRuleException>(() => OrderCancellationRequestPolicy.Request(order, customer, 7, now, null));
+        Assert.Null(order.CancellationRequest);
+        Assert.Equal(ErrorCode.OrderItemCancellationInvalid, Assert.Throws<BusinessRuleException>(() =>
+            OrderCancellationRequestPolicy.Request(order, customer, 7, now, null, [])).Code);
+        var selection = OrderItemCancellationPolicy.Select(order, [new(1, 1)]);
+        Assert.True(OrderCancellationRequestPolicy.Request(order, customer, 7, now, null, selection));
+        Assert.Equal("", order.CancellationRequest!.Reason);
+        Assert.Single(OrderItemCancellationPolicy.Read(order.CancellationRequest.SelectedItemsJson)!);
+        Assert.All(order.OrderItems, line => Assert.Equal(0, line.CancelledQuantity));
+        if (customer) Assert.True(OrderCancellationRequestPolicy.Forward(order, 7, now));
+        Assert.Throws<BusinessRuleException>(() => OrderCancellationRequestPolicy.Decide(order, true, 8, now, ""));
+        Assert.Null(order.CancellationRequest.ResolvedAt);
+        Assert.True(OrderCancellationRequestPolicy.Decide(order, true, 8, now, "Kitchen confirmed"));
+        Assert.Equal(1, order.OrderItems.First().CancelledQuantity);
+    }
+
     [Fact]
     public void OneLatteCanBeCancelledWithoutCancellingAmericanoOrTheOriginalSnapshot()
     {
@@ -124,7 +177,7 @@ public sealed class OrderItemCancellationTests
         Assert.False(string.IsNullOrWhiteSpace(messages["api.error.OrderItemCancellationInvalid"]));
         Assert.False(string.IsNullOrWhiteSpace(messages["api.error.OrderItemCancellationConflict"]));
         var ui = messages.Where(row => row.Key.StartsWith("ui.itemCancel.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(22, ui.Count);
+        Assert.Equal(23, ui.Count);
         Assert.All(ui, row => Assert.False(string.IsNullOrWhiteSpace(row.Value)));
     }
 

@@ -11,7 +11,7 @@ namespace ECafe.Api.Controllers;
 [Authorize]
 public sealed class TableSessionFlowController : BaseController
 {
-    /// <summary>Öz restoranındakı aktiv ofisiantın rezervasiyasız masasını qonağa bildirilmiş şərtlərlə bir dəfə açır.</summary>
+    /// <summary>Öz restoranındakı aktiv ofisiantın rezervasiyasız masasını serverdə yoxlanmış təhvil vaxtı ilə bir dəfə açır; bildirmə xanası opsionaldır.</summary>
     [HasPermission(PermissionCode.ManageOrders)]
     [HttpPost(ApiRoutes.TableSessionFlow.OpenWalkIn)]
     [ProducesResponseType(typeof(WaiterTableSessionResponse), StatusCodes.Status200OK)]

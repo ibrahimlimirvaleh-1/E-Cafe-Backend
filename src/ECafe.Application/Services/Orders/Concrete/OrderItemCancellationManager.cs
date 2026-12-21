@@ -43,12 +43,12 @@ public sealed class OrderItemCancellationManager(IHttpContextAccessor accessor, 
         CancelOrderItemsRequest request, CancellationToken token = default)
         => CustomerOrderTrackingMapper.Map(await CancelAsync(null, sessionId, orderId, request, true, token));
 
-    /// <summary>Sorğu və masa kilidlərində canlı aidiyyəti təkrar yoxlayır; seçim, rezervin azaldılması, hesab, audit və bildiriş eyni transaction-dadır.</summary>
+    /// <summary>Opsional səbəbi və seçimi eyni sorğuya bağlayır; canlı aidiyyət, stok, hesab, audit və bildiriş masa kilidində eyni transaction-dadır.</summary>
     private async Task<Order> CancelAsync(int? restaurantId, int sessionId, int orderId, CancelOrderItemsRequest request, bool customer, CancellationToken token)
     {
         if (orderId <= 0) throw new BadRequestException(ErrorCode.InvalidOrderId);
         if (request == null || request.RequestId == Guid.Empty) throw new BadRequestException(ErrorCode.OrderItemCancellationInvalid);
-        var reason = OrderCancellationPolicy.NormalizeReason(request.Reason);
+        var reason = OrderItemCancellationPolicy.NormalizeReason(request.Reason);
         var snapshot = await RequireSessionAsync(restaurantId, sessionId, customer, false, token);
         await using var transaction = await transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
         await cancellations.LockRequestAsync(snapshot.RestaurantId, request.RequestId, token);
@@ -84,8 +84,7 @@ public sealed class OrderItemCancellationManager(IHttpContextAccessor accessor, 
             if (customer && (!session.WaiterUserId.HasValue ||
                 await assignments.GetActiveRoleIdAsync(session.WaiterUserId.Value, session.RestaurantId) != (int)RoleCode.Waiter))
                 throw new BusinessRuleException(ErrorCode.OrderCancellationWaiterUnavailable);
-            OrderCancellationRequestPolicy.Request(order, customer, GetCurrentUserId(), now, reason);
-            order.CancellationRequest!.SelectedItemsJson = json;
+            OrderCancellationRequestPolicy.Request(order, customer, GetCurrentUserId(), now, reason, selection);
         }
         else
         {
