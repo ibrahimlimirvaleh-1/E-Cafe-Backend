@@ -14,6 +14,10 @@ public static class OrderItemCancellationPolicy
 {
     public const int MaximumLines = 100;
 
+    /// <summary>Yalnız məhsul üzrə ləğvdə boş səbəbi vahid boş mətnə çevirir; yazılmış səbəbin mövcud uzunluq qaydasını saxlayır.</summary>
+    public static string NormalizeReason(string? reason)
+        => string.IsNullOrWhiteSpace(reason) ? "" : OrderCancellationPolicy.NormalizeReason(reason);
+
     /// <summary>Yalnız sifarişin öz məhsullarını və qalan miqdarını qəbul edir; qiymət və ilkin miqdarı server nüsxəsindən dondurur.</summary>
     public static IReadOnlyList<OrderItemCancellationSelection> Select(Order order, IReadOnlyList<OrderItemCancellationQuantity>? quantities)
     {

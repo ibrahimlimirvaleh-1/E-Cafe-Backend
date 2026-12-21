@@ -1,8 +1,8 @@
 {
   "api.error.OrderItemCancellationInvalid": {
-    "az": "Sifarişə aid məhsulları və qalan miqdardan çox olmayan müsbət say seçin.",
-    "en": "Select products belonging to this order and a positive quantity within the remaining amount.",
-    "ru": "Выберите позиции этого заказа и положительное количество не больше оставшегося."
+    "az": "Ən azı bir məhsul seçin və qalan saydan artıq olmayan tam miqdar daxil edin. Səbəb yazırsınızsa, 3–500 simvol olmalıdır.",
+    "en": "Select at least one item and enter whole quantities within the remaining amounts. If provided, the reason must be 3–500 characters.",
+    "ru": "Выберите хотя бы одну позицию и укажите целое количество не больше остатка. Если причина указана, её длина должна быть 3–500 символов."
   },
   "api.error.OrderItemCancellationConflict": {
     "az": "Ləğv sorğusunun açarı və ya məhsul miqdarı dəyişib. Sifarişi yeniləyin.",

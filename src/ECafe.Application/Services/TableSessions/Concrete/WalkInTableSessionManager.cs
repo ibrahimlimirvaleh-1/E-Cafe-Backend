@@ -37,7 +37,7 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
             PaginationFilterNormalizer.Normalize(pagination), cancellationToken: cancellationToken);
     }
 
-    /// <summary>Cədvəl və masa kilidlərində şərtləri təkrar yoxlayır; qonaq, ofisiant və açılma vaxtını serverdən götürüb sorğu açarını bir dəfə saxlayır.</summary>
+    /// <summary>Cədvəl və masa kilidlərində şərtləri təkrar yoxlayır; sessiyanı bir dəfə saxlayır və opsional bildirmə xanasının faktiki dəyərini auditə yazır.</summary>
     public async Task<WaiterTableSessionResponse> OpenAsync(int restaurantId, OpenWalkInTableSessionRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -45,7 +45,6 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
         if (request == null || request.RequestId == Guid.Empty || request.TableId <= 0 || request.ExpectedMustVacateAt == default)
             throw new BadRequestException(ErrorCode.WalkInRequestInvalid);
         ValidatePeopleCount(request.PeopleCount);
-        if (!request.CustomerConsent) throw new BusinessRuleException(ErrorCode.WalkInConsentRequired);
         await using var transaction = await transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         await restaurants.AcquireScheduleLockAsync(restaurantId, cancellationToken);
         await tables.AcquireReservationLockAsync(restaurantId, request.TableId, cancellationToken);
@@ -78,7 +77,7 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
         await sessions.Add(session);
         await sessions.SaveChangesAsync();
         await audit.RecordRestaurantActionAsync(restaurantId, AuditActions.WalkInTableOpened,
-            new { tableSessionId = session.Id, session.TableId, session.PeopleCount, session.MustVacateAt, customerConsent = true }, AuditEntityTypes.TableSession, session.Id);
+            new { tableSessionId = session.Id, session.TableId, session.PeopleCount, session.MustVacateAt, customerConsent = request.CustomerConsent }, AuditEntityTypes.TableSession, session.Id);
         await transaction.CommitAsync(cancellationToken);
         return await sessions.GetOpenByIdForWaiterAsync(restaurantId, GetCurrentUserId(), session.Id, cancellationToken)
             ?? throw new NotFoundException(ErrorCode.TableSessionNotFound);
