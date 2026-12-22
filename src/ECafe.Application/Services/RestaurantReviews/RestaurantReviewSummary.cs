@@ -7,6 +7,11 @@ namespace ECafe.Application.Services.RestaurantReviews;
 
 public sealed class RestaurantReviewSummary(IBaseRepository<Review> reviews) : IRestaurantReviewSummary
 {
+    /// <summary>Uyğun kataloq namizədlərinin görünən rəylərini SQL-də toplayır; yuvarlaqlaşdırılmamış həddi paging və COUNT-dan əvvəl tətbiq edir.</summary>
+    public IQueryable<int> RestaurantIdsAtLeast(IQueryable<int> restaurantIds, decimal minimumRating)
+        => reviews.Query().Visible().Where(row => restaurantIds.Contains(row.RestaurantId)).GroupBy(row => row.RestaurantId)
+            .Where(group => group.Average(row => row.Rating) >= minimumRating).Select(group => group.Key);
+
     /// <summary>Səhifədən asılı olmayan görünən qiymətləri bir SQL aggregate-də toplayır; ürək və köhnə demo sütunlarını bala qatmır.</summary>
     public async Task<IReadOnlyDictionary<int, ReviewSummary>> GetAsync(int[] restaurantIds, CancellationToken token)
     {

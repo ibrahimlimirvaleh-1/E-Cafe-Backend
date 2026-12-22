@@ -27,6 +27,11 @@ public partial class RestaurantManager
             query = RestaurantSearchQuery.Search(query, search, GetContentLanguageId(), true);
         if (catalogFilter.RestaurantGroupId.HasValue)
             query = query.Where(row => row.RestaurantGroupId == catalogFilter.RestaurantGroupId.Value && row.RestaurantGroup != null);
+        if (catalogFilter.MinimumRating.HasValue)
+        {
+            var ratedIds = _reviewSummary.RestaurantIdsAtLeast(query.Select(row => row.Id), catalogFilter.MinimumRating.Value);
+            query = query.Where(row => ratedIds.Contains(row.Id));
+        }
 
         var filterByDeposit = catalogFilter.DepositFreeOnly || catalogFilter.MaxDepositAmount.HasValue;
         if (filterByDeposit)
@@ -83,13 +88,15 @@ public partial class RestaurantManager
             .Distinct().OrderBy(row => row.Name).ThenBy(row => row.Id)
             .Select(row => new PublicRestaurantGroupDto(row.Id, row.Name)).ToListAsync(cancellationToken);
 
-    /// <summary>Məbləğ və qrup identifikatorunu serverdə yoxlayır; boş maksimum məbləği limitsiz saxlayır.</summary>
+    /// <summary>Məbləğ, qrup və təsdiqlənmiş minimum reytinqi yoxlayır; boş filtrlər məhdudiyyət yaratmır.</summary>
     private static void ValidateCatalogFilter(PublicRestaurantCatalogFilter filter)
     {
         if (filter.MaxDepositAmount < 0m)
             throw new BadRequestException(ErrorCode.CatalogDepositAmountInvalid);
         if (filter.RestaurantGroupId <= 0)
             throw new BadRequestException(ErrorCode.InvalidRestaurantGroupId);
+        if (filter.MinimumRating is not (null or 3m or 4m or 4.5m))
+            throw new BadRequestException(ErrorCode.CatalogRatingInvalid);
     }
 
     /// <summary>Depozit şərtini paging-dən əvvəl SQL-ə keçirir; yalnız fərqli saat qurşaqlarının yerli tarixini mövcud converter ilə hesablayır.</summary>

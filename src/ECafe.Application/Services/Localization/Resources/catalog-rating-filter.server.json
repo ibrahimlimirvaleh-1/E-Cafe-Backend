@@ -1,0 +1,32 @@
+{
+  "ui.catalogFilters.rating": {
+    "az": "Reytinq",
+    "en": "Rating",
+    "ru": "Рейтинг"
+  },
+  "ui.catalogFilters.ratingMinimum": {
+    "az": "{{rating}} və yuxarı",
+    "en": "{{rating}} and above",
+    "ru": "От {{rating}}"
+  },
+  "ui.catalogFilters.today": {
+    "az": "Bu gün",
+    "en": "Today",
+    "ru": "Сегодня"
+  },
+  "ui.catalogFilters.notApplied": {
+    "az": "Tətbiq edilməyib",
+    "en": "Not applied",
+    "ru": "Не применено"
+  },
+  "ui.catalogFilters.closeFilters": {
+    "az": "Filtrləri bağla",
+    "en": "Close filters",
+    "ru": "Закрыть фильтры"
+  },
+  "api.error.CatalogRatingInvalid": {
+    "az": "Minimum reytinq üçün 3.0, 4.0 və ya 4.5 seçin.",
+    "en": "Select a minimum rating of 3.0, 4.0 or 4.5.",
+    "ru": "Выберите минимальный рейтинг 3.0, 4.0 или 4.5."
+  }
+}

@@ -18,7 +18,7 @@ public sealed class PublicRestaurantCatalogLocalizationTests
         Assert.Equal(group, messages["ui.catalogFilters.group"]);
         Assert.False(string.IsNullOrWhiteSpace(messages["api.error.CatalogDepositAmountInvalid"]));
         var keys = messages.Keys.Where(key => key.StartsWith("ui.catalogFilters.", StringComparison.Ordinal)).Order().ToArray();
-        Assert.Equal(37, keys.Length);
+        Assert.Equal(42, keys.Length);
         foreach (var other in new[] { "az", "en", "ru" })
         {
             var translated = snapshot.ForLanguage(other).Messages;

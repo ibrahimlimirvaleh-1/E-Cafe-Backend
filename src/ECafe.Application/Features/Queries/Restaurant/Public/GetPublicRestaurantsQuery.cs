@@ -17,4 +17,6 @@ public class GetPublicRestaurantsQuery : IRequest<PaginatedList<PublicRestaurant
     [ModelBinder(BinderType = typeof(CatalogDepositAmountModelBinder))]
     public decimal? MaxDepositAmount { get; set; }
     public int? RestaurantGroupId { get; set; }
+    [ModelBinder(BinderType = typeof(CatalogRatingModelBinder))]
+    public decimal? MinimumRating { get; set; }
 }
