@@ -122,7 +122,7 @@ public sealed class PublicRestaurantCatalogHttpTests
     }
 
     /// <summary>Yalnız in-process MVC, query binding və public rate-limit tətbiq edir; production Program və konfiqurasiya açılmır.</summary>
-    private static async Task<WebApplication> HostAsync(IMediator mediator)
+    internal static async Task<WebApplication> HostAsync(IMediator mediator)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing", ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer();

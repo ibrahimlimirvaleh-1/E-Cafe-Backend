@@ -21,6 +21,6 @@ public class GetPublicRestaurantsQueryHandler
     {
         var filter = new PaginationFilter(request.PageNumber, request.PageSize);
         return _restaurantService.GetPublicRestaurantsAsync(filter, request.Search, request.ReservationDate,
-            new(request.OpenNow, request.DepositFreeOnly, request.MaxDepositAmount, request.RestaurantGroupId), cancellationToken);
+            new(request.OpenNow, request.DepositFreeOnly, request.MaxDepositAmount, request.RestaurantGroupId, request.MinimumRating), cancellationToken);
     }
 }

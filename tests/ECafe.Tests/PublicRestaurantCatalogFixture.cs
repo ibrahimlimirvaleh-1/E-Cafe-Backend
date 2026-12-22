@@ -26,7 +26,7 @@ using Moq;
 
 namespace ECafe.Tests;
 
-internal sealed class PublicRestaurantCatalogFixture : IAsyncDisposable
+internal sealed partial class PublicRestaurantCatalogFixture : IAsyncDisposable
 {
     internal static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-12-14T22:30:00Z");
     internal static readonly DateOnly Today = new(2026, 12, 15);

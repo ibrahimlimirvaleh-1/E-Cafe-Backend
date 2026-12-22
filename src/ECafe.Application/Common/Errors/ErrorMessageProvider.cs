@@ -69,6 +69,7 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
         [ErrorCode.ValidationFailed] = "Validation failed.",
         [ErrorCode.BadRequest] = "Bad request.",
         [ErrorCode.CatalogDepositAmountInvalid] = "Enter a valid non-negative maximum deposit amount.",
+        [ErrorCode.CatalogRatingInvalid] = "Minimum reytinq üçün 3.0, 4.0 və ya 4.5 seçin.",
         [ErrorCode.Forbidden] = "Access denied.",
         [ErrorCode.NotFound] = "Resource not found.",
         [ErrorCode.InternalServerError] = "Internal server error.",
