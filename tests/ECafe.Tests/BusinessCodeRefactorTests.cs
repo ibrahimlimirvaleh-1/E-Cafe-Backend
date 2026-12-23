@@ -27,10 +27,12 @@ public sealed class BusinessCodeRefactorTests
             Assert.True(DashboardReportCatalog.TryGet(definition.Code, out var byCode));
             Assert.Same(definition, byCode);
             Assert.Same(definition, DashboardReportCatalog.Get(definition.Kind));
-            var financial = definition.Kind is DashboardReportKind.Payments or DashboardReportKind.Settlements or DashboardReportKind.Branches;
-            Assert.Equal(financial, definition.UsesPaymentMode);
-            Assert.Equal(!financial, definition.AllowsManager);
-            if (financial) Assert.Throws<ECafe.Application.Common.Exceptions.ForbiddenException>(() => DashboardReportPolicy.Resolve(RoleCode.Manager, definition.Code, null, "all"));
+            var usesPaymentMode = definition.Kind is DashboardReportKind.Payments or DashboardReportKind.Settlements or DashboardReportKind.Branches;
+            var allowsManager = !usesPaymentMode && definition.Kind is not (DashboardReportKind.Sales or
+                DashboardReportKind.Purchases or DashboardReportKind.Production or DashboardReportKind.ProductSales);
+            Assert.Equal(usesPaymentMode, definition.UsesPaymentMode);
+            Assert.Equal(allowsManager, definition.AllowsManager);
+            if (!allowsManager) Assert.Throws<ECafe.Application.Common.Exceptions.ForbiddenException>(() => DashboardReportPolicy.Resolve(RoleCode.Manager, definition.Code, null, "all"));
             else Assert.Equal(definition.Kind, DashboardReportPolicy.Resolve(RoleCode.Manager, definition.Code, null, "all"));
         }
     }
@@ -73,8 +75,30 @@ public sealed class BusinessCodeRefactorTests
             var csv = Encoding.UTF8.GetString(file.Content);
             Assert.StartsWith("\uFEFF\"report_kind\",\"time_zone\",\"period_from\",\"period_to\",\"payment_mode\",\"day_start_hour\",", csv);
             if (definition.Kind is not (DashboardReportKind.Orders or DashboardReportKind.Reservations or DashboardReportKind.Payments))
-                Assert.Contains($"\"{(definition.UsesPaymentMode ? "test" : "not_applicable")}\",\"4\",\"0.25\"\r\n", csv);
+            {
+                var productViewCell = definition.Kind == DashboardReportKind.ProductSales ? "\"period-sales\"," : "";
+                Assert.Contains($"\"{(definition.UsesPaymentMode ? "test" : "not_applicable")}\",\"4\",{productViewCell}\"0.25\"\r\n", csv);
+                if (definition.Kind == DashboardReportKind.ProductSales)
+                    Assert.Contains("\"day_start_hour\",\"product_view\",\"quantity\"\r\n", csv);
+            }
         }
+    }
+
+    /// <summary>Məhsul satışının dövr və bütün tarix rejimlərini CSV metadata-sında və fayl adında ayırır.</summary>
+    [Theory]
+    [InlineData("sales", "period-sales", false)]
+    [InlineData("never-sold", "never-sold-all-time", true)]
+    public void ProductSalesCsvKeepsExplicitViewMetadata(string view, string context, bool neverSold)
+    {
+        var detail = new DashboardReportDetail([new("quantity", "number")], [new("1", [new(Number: .25m)])]);
+        var report = new DashboardReportResponse("product-sales", DateTime.UtcNow, "Asia/Baku", new(2026, 11, 1), new(2026, 11, 3),
+            "real", [], [], [], [], 1, 20, 1, detail, 4) { ProductView = view };
+        var file = DashboardReportCsvMapper.Map(report);
+        var csv = Encoding.UTF8.GetString(file.Content);
+        Assert.Contains("\"day_start_hour\",\"product_view\",\"quantity\"\r\n", csv);
+        Assert.Contains($"\"not_applicable\",\"4\",\"{context}\",\"0.25\"\r\n", csv);
+        Assert.Equal(neverSold, file.FileName.Contains("-never-sold-", StringComparison.Ordinal));
+        Assert.DoesNotContain("-real.csv", file.FileName);
     }
 
     [Theory]
