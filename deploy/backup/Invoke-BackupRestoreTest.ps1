@@ -1,4 +1,5 @@
 param(
+    [string] $RecipientSha256 = '3d373d60f448646259e72165d9099fbec69b2816844d964dc5e372d3ed5db87a',
     [string] $BackupPath = 'C:\Users\mirvaleh.ibrahimli\Downloads\ecafe_manual_20261130T123845Z-18554ffe_backup.tar.gz.age',
     [string] $IdentityPath = 'C:\Users\mirvaleh.ibrahimli\ECafe-Recovery-20261130T115312Z-31148d\recovery-identity.age',
     [string] $ApprovedReceiptPath,
@@ -23,7 +24,7 @@ function Invoke-IsolatedRestoreTest {
         }
     }
     $arguments = @('-B', (Join-Path $PSScriptRoot 'restore_local.py'), '--docker', $DockerPath,
-        '--backup', $BackupPath, '--identity', $IdentityPath)
+        '--backup', $BackupPath, '--identity', $IdentityPath, '--recipient-sha256', $RecipientSha256)
     if ($ApprovedReceiptPath -or $ApprovedReceiptSha256) {
         if (-not [IO.Path]::IsPathRooted($ApprovedReceiptPath) -or
             -not (Test-Path -LiteralPath $ApprovedReceiptPath -PathType Leaf) -or
@@ -41,7 +42,7 @@ function Invoke-IsolatedRestoreTest {
     }
     Write-Host 'Canli servere baglanti yoxdur. SSH, canli DB ve B2 write istifade edilmir.'
     if (-not $PreflightOnly) {
-        Write-Host 'age sorusanda evvelki backup sifreleme parolunu daxil et. Parolu cata yazma.'
+        Write-Host 'age sorusanda secilmis recovery kimliyinin parolunu gizli daxil et. Parolu cata yazma.'
         Write-Host 'Bu sifreli arxivden yalniz DB ve obyektler lokal private test qovluguna acilacaq.'
         Write-Host 'Server konfiqurasiyasi, roles.sql ve gizli acarlar ise salinmayacaq.'
         Write-Host "Test hesabat qovlugu: $work"
