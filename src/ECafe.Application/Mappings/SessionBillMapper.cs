@@ -7,11 +7,11 @@ namespace ECafe.Application.Mappings;
 
 public static class SessionBillMapper
 {
-    /// <summary>Yekun hesabı yalnız server imkanları və cari obyekt icazəsi əsasında API görünüşünə çevirir.</summary>
+    /// <summary>Yekun hesabda bütün etibarlı ödənişləri sayır; son provayder əməliyyatını nağd/POS tarixçəsindən ayrı qaytarır.</summary>
     public static SessionBillResponse Map(TableSession session, PaymentCapabilities capability, bool customer)
     {
         var bill = TableSessionBillingPolicy.Calculate(session);
-        var latest = session.Payments.Where(payment => !payment.IsDeleted).OrderByDescending(payment => payment.Id).FirstOrDefault();
+        var latest = session.Payments.Where(payment => !payment.IsDeleted && !payment.IsManual).OrderByDescending(payment => payment.Id).FirstOrDefault();
         var ready = bill.IsOpen && !bill.HasUnservedOrders && !bill.HasPendingPayment && !bill.RequiresReview;
         return new(session.Id, session.RestaurantId, session.ReservationId, TableSessionBillingPolicy.Currency,
             bill.TotalAmount, bill.DepositCreditAmount, bill.PaidAmount, bill.RemainingAmount, bill.HasUnservedOrders,
