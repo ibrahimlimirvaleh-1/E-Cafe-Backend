@@ -1,0 +1,497 @@
+{
+  "ui.paymentsReports.method": {
+    "az": "Ödəniş növü",
+    "en": "Payment method",
+    "ru": "Способ оплаты"
+  },
+  "ui.paymentsReports.cash": {
+    "az": "Nağd",
+    "en": "Cash",
+    "ru": "Наличные"
+  },
+  "ui.paymentsReports.card": {
+    "az": "Kart",
+    "en": "Card",
+    "ru": "Карта"
+  },
+  "ui.paymentsReports.split": {
+    "az": "Bölünmüş",
+    "en": "Split",
+    "ru": "Раздельная"
+  },
+  "ui.paymentsReports.cashPortion": {
+    "az": "Nağd hissə",
+    "en": "Cash portion",
+    "ru": "Наличная часть"
+  },
+  "ui.paymentsReports.cardPortion": {
+    "az": "Kart hissəsi",
+    "en": "Card portion",
+    "ru": "Часть по карте"
+  },
+  "ui.paymentsReports.cashReceived": {
+    "az": "Alınan nağd pul",
+    "en": "Cash received",
+    "ru": "Получено наличными"
+  },
+  "ui.paymentsReports.change": {
+    "az": "Qaytarılacaq pul",
+    "en": "Change to return",
+    "ru": "Сдача"
+  },
+  "ui.paymentsReports.exact": {
+    "az": "Dəqiq",
+    "en": "Exact",
+    "ru": "Без сдачи"
+  },
+  "ui.paymentsReports.invalidCash": {
+    "az": "Nağd hissəni qalıq borc daxilində, ən çox iki onluq rəqəmlə yazın.",
+    "en": "Enter a cash portion within the outstanding balance, with at most two decimal places.",
+    "ru": "Укажите наличную часть в пределах остатка долга, не более двух знаков после запятой."
+  },
+  "ui.paymentsReports.receivedTooLow": {
+    "az": "Alınan nağd pul nağd ödəniş hissəsindən az ola bilməz.",
+    "en": "Cash received cannot be less than the cash payment portion.",
+    "ru": "Полученная сумма не может быть меньше наличной части платежа."
+  },
+  "ui.paymentsReports.cashConfirmed": {
+    "az": "Nağd pulu aldım",
+    "en": "I received the cash",
+    "ru": "Наличные получены"
+  },
+  "ui.paymentsReports.posConfirmed": {
+    "az": "POS terminalında uğurlu ödənişi yoxladım",
+    "en": "I verified the successful payment on the POS terminal",
+    "ru": "Успешная оплата проверена на POS-терминале"
+  },
+  "ui.paymentsReports.recordAmount": {
+    "az": "{{amount}} qeydə al",
+    "en": "Record {{amount}}",
+    "ru": "Записать {{amount}}"
+  },
+  "ui.paymentsReports.physicalPayments": {
+    "az": "Nağd / POS qeydi",
+    "en": "Cash / POS record",
+    "ru": "Наличные / POS"
+  },
+  "ui.paymentsReports.onlinePayments": {
+    "az": "Onlayn ödəniş",
+    "en": "Online payment",
+    "ru": "Онлайн-оплата"
+  },
+  "ui.paymentsReports.refresh": {
+    "az": "Hesabı yenilə",
+    "en": "Refresh bill",
+    "ru": "Обновить счёт"
+  },
+  "ui.paymentsReports.loading": {
+    "az": "Hesab yüklənir…",
+    "en": "Loading bill…",
+    "ru": "Загрузка счёта…"
+  },
+  "ui.paymentsReports.loadFailed": {
+    "az": "Hesab yüklənmədi. Yenidən yoxlayın.",
+    "en": "Could not load the bill. Check again.",
+    "ru": "Не удалось загрузить счёт. Проверьте ещё раз."
+  },
+  "ui.paymentsReports.accessLost": {
+    "az": "Cari profilin bu hesaba girişini yoxlayın.",
+    "en": "Check this profile's current access to the bill.",
+    "ru": "Проверьте текущий доступ профиля к этому счёту."
+  },
+  "ui.paymentsReports.storageUnavailable": {
+    "az": "Əməliyyatın təhlükəsiz bərpası hazırda mümkün deyil. Yeni ödəniş göndərilmədi.",
+    "en": "Safe operation recovery is unavailable. No new payment was sent.",
+    "ru": "Безопасное восстановление операции недоступно. Новый платёж не отправлен."
+  },
+  "ui.paymentsReports.unknown": {
+    "az": "Qeydin nəticəsi bilinmir. Yeni ödəniş yaratmadan nəticəni yoxlayın.",
+    "en": "The record's result is unknown. Check it before creating another payment.",
+    "ru": "Результат записи неизвестен. Проверьте его до создания нового платежа."
+  },
+  "ui.paymentsReports.saved": {
+    "az": "Ödəniş qeydə alındı.",
+    "en": "Payment recorded.",
+    "ru": "Платёж записан."
+  },
+  "ui.paymentsReports.notRecorded": {
+    "az": "Bu əməliyyat üçün saxlanmış qeyd tapılmadı. Yalnız eyni cəhd təkrarlana bilər.",
+    "en": "No saved record was found for this operation. Only the same attempt may be retried.",
+    "ru": "Сохранённая запись операции не найдена. Допустим только повтор той же попытки."
+  },
+  "ui.paymentsReports.requestConflict": {
+    "az": "Əməliyyat məlumatı uyğun gəlmir. Əvvəlki nəticəni yoxlayın.",
+    "en": "Operation details do not match. Check the original result.",
+    "ru": "Данные операции не совпадают. Проверьте первоначальный результат."
+  },
+  "ui.paymentsReports.changed": {
+    "az": "Hesab dəyişib. Qaralamanız saxlanılıb; cari hesabı yoxlayın.",
+    "en": "The bill changed. Your draft is retained; review the current bill.",
+    "ru": "Счёт изменился. Черновик сохранён; проверьте текущий счёт."
+  },
+  "ui.paymentsReports.invalid": {
+    "az": "Ödəniş məlumatını yoxlayın. Qeyd saxlanılmadı.",
+    "en": "Check the payment details. The record was not saved.",
+    "ru": "Проверьте данные платежа. Запись не сохранена."
+  },
+  "ui.paymentsReports.invalidAmount": {
+    "az": "Düzgün nağd məbləği daxil edin.",
+    "en": "Enter a valid cash amount.",
+    "ru": "Введите корректную сумму наличных."
+  },
+  "ui.paymentsReports.checking": {
+    "az": "Yoxlanılır…",
+    "en": "Checking…",
+    "ru": "Проверяется…"
+  },
+  "ui.paymentsReports.checkResult": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.paymentsReports.retrySame": {
+    "az": "Eyni cəhdi təkrarla",
+    "en": "Retry same attempt",
+    "ru": "Повторить ту же попытку"
+  },
+  "ui.paymentsReports.acceptLatest": {
+    "az": "Cari hesabı yoxla və qəbul et",
+    "en": "Review and accept current bill",
+    "ru": "Проверить и принять текущий счёт"
+  },
+  "ui.paymentsReports.paid": {
+    "az": "Tam ödənilib",
+    "en": "Fully paid",
+    "ru": "Полностью оплачено"
+  },
+  "ui.paymentsReports.history": {
+    "az": "Ödəniş tarixçəsi",
+    "en": "Payment history",
+    "ru": "История платежей"
+  },
+  "ui.paymentsReports.recordedBy": {
+    "az": "Ödənişi qeydə alan",
+    "en": "Payment recorded by",
+    "ru": "Кто записал платёж"
+  },
+  "ui.paymentsReports.sales": {
+    "az": "Satış",
+    "en": "Sales",
+    "ru": "Продажи"
+  },
+  "ui.paymentsReports.purchases": {
+    "az": "Alış",
+    "en": "Purchases",
+    "ru": "Закупки"
+  },
+  "ui.paymentsReports.production": {
+    "az": "İstehsal",
+    "en": "Production",
+    "ru": "Производство"
+  },
+  "ui.paymentsReports.salesWaiterId": {
+    "az": "Satış ofisiantı",
+    "en": "Sales waiter",
+    "ru": "Официант продажи"
+  },
+  "ui.paymentsReports.paymentRecorderId": {
+    "az": "Ödənişi qeydə alan",
+    "en": "Payment recorder",
+    "ru": "Кто записал платёж"
+  },
+  "ui.paymentsReports.all": {
+    "az": "Hamısı",
+    "en": "All",
+    "ru": "Все"
+  },
+  "ui.paymentsReports.method4001": {
+    "az": "Nağd",
+    "en": "Cash",
+    "ru": "Наличные"
+  },
+  "ui.paymentsReports.method4002": {
+    "az": "POS terminal",
+    "en": "POS terminal",
+    "ru": "POS-терминал"
+  },
+  "ui.paymentsReports.method4003": {
+    "az": "Onlayn",
+    "en": "Online",
+    "ru": "Онлайн"
+  },
+  "ui.paymentsReports.method4004": {
+    "az": "Bank köçürməsi",
+    "en": "Bank transfer",
+    "ru": "Банковский перевод"
+  },
+  "ui.paymentsReports.selectRestaurant": {
+    "az": "Restoran seçin",
+    "en": "Select a restaurant",
+    "ru": "Выберите ресторан"
+  },
+  "ui.paymentsReports.monthly": {
+    "az": "Aylıq yekunlar",
+    "en": "Monthly totals",
+    "ru": "Итоги по месяцам"
+  },
+  "ui.paymentsReports.month": {
+    "az": "Ay",
+    "en": "Month",
+    "ru": "Месяц"
+  },
+  "ui.paymentsReports.quantity": {
+    "az": "Say",
+    "en": "Quantity",
+    "ru": "Количество"
+  },
+  "ui.paymentsReports.salesAmount": {
+    "az": "Satış məbləği",
+    "en": "Sales amount",
+    "ru": "Сумма продаж"
+  },
+  "ui.paymentsReports.cost": {
+    "az": "Maya dəyəri",
+    "en": "Cost",
+    "ru": "Себестоимость"
+  },
+  "ui.paymentsReports.incomplete": {
+    "az": "Məlumat natamamdır",
+    "en": "Incomplete data",
+    "ru": "Неполные данные"
+  },
+  "ui.dashboard.period.quarter": {
+    "az": "Rüb",
+    "en": "Quarter",
+    "ru": "Квартал"
+  },
+  "ui.dashboard.period.year": {
+    "az": "İl",
+    "en": "Year",
+    "ru": "Год"
+  },
+  "ui.paymentsReports.metric.salesRows": {
+    "az": "Satış sətirləri",
+    "en": "Sales lines",
+    "ru": "Строки продаж"
+  },
+  "ui.paymentsReports.metric.servedUnits": {
+    "az": "Təqdim edilmiş say",
+    "en": "Served quantity",
+    "ru": "Поданное количество"
+  },
+  "ui.paymentsReports.metric.salesAmount": {
+    "az": "Satış məbləği",
+    "en": "Sales amount",
+    "ru": "Сумма продаж"
+  },
+  "ui.paymentsReports.metric.incompleteCostRows": {
+    "az": "Mayası natamam sətirlər",
+    "en": "Lines with incomplete cost",
+    "ru": "Строки с неполной себестоимостью"
+  },
+  "ui.paymentsReports.metric.ingredientCost": {
+    "az": "Ərzaq mayası",
+    "en": "Ingredient cost",
+    "ru": "Себестоимость продуктов"
+  },
+  "ui.paymentsReports.metric.grossProfit": {
+    "az": "Brüt qazanc",
+    "en": "Gross profit",
+    "ru": "Валовая прибыль"
+  },
+  "ui.paymentsReports.metric.grossMargin": {
+    "az": "Brüt marja",
+    "en": "Gross margin",
+    "ru": "Валовая маржа"
+  },
+  "ui.paymentsReports.metric.purchaseRows": {
+    "az": "Alış sətirləri",
+    "en": "Purchase lines",
+    "ru": "Строки закупок"
+  },
+  "ui.paymentsReports.metric.purchaseAmount": {
+    "az": "Alış məbləği",
+    "en": "Purchase amount",
+    "ru": "Сумма закупок"
+  },
+  "ui.paymentsReports.metric.productionRows": {
+    "az": "İstehsal sətirləri",
+    "en": "Production lines",
+    "ru": "Строки производства"
+  },
+  "ui.paymentsReports.metric.incompleteQuantityRows": {
+    "az": "Sayı natamam sətirlər",
+    "en": "Lines with incomplete quantity",
+    "ru": "Строки с неполным количеством"
+  },
+  "ui.paymentsReports.metric.preparingOrders": {
+    "az": "Hazırlanan sifarişlər",
+    "en": "Preparing orders",
+    "ru": "Готовящиеся заказы"
+  },
+  "ui.paymentsReports.metric.recordedWasteMovements": {
+    "az": "Qeyd edilmiş itkilər",
+    "en": "Recorded waste movements",
+    "ru": "Учтённые потери"
+  },
+  "ui.paymentsReports.metric.producedUnits": {
+    "az": "İstehsal sayı",
+    "en": "Produced quantity",
+    "ru": "Произведённое количество"
+  },
+  "ui.paymentsReports.metric.productionCost": {
+    "az": "İstehsal mayası",
+    "en": "Production cost",
+    "ru": "Себестоимость производства"
+  },
+  "ui.paymentsReports.column.orderId": {
+    "az": "Sifariş",
+    "en": "Order",
+    "ru": "Заказ"
+  },
+  "ui.paymentsReports.column.restaurant": {
+    "az": "Restoran",
+    "en": "Restaurant",
+    "ru": "Ресторан"
+  },
+  "ui.paymentsReports.column.servedAt": {
+    "az": "Təqdim tarixi",
+    "en": "Served at",
+    "ru": "Время подачи"
+  },
+  "ui.paymentsReports.column.salesWaiterId": {
+    "az": "Satış ofisiantı",
+    "en": "Sales waiter",
+    "ru": "Официант продажи"
+  },
+  "ui.paymentsReports.column.product": {
+    "az": "Məhsul",
+    "en": "Product",
+    "ru": "Продукт"
+  },
+  "ui.paymentsReports.column.servedQuantity": {
+    "az": "Təqdim edilmiş say",
+    "en": "Served quantity",
+    "ru": "Поданное количество"
+  },
+  "ui.paymentsReports.column.salesAmount": {
+    "az": "Satış məbləği",
+    "en": "Sales amount",
+    "ru": "Сумма продаж"
+  },
+  "ui.paymentsReports.column.ingredientCost": {
+    "az": "Ərzaq mayası",
+    "en": "Ingredient cost",
+    "ru": "Себестоимость продуктов"
+  },
+  "ui.paymentsReports.column.grossProfit": {
+    "az": "Brüt qazanc",
+    "en": "Gross profit",
+    "ru": "Валовая прибыль"
+  },
+  "ui.paymentsReports.column.grossMargin": {
+    "az": "Marja, %",
+    "en": "Margin, %",
+    "ru": "Маржа, %"
+  },
+  "ui.paymentsReports.column.ingredient": {
+    "az": "Ərzaq",
+    "en": "Ingredient",
+    "ru": "Ингредиент"
+  },
+  "ui.paymentsReports.column.purchasedAt": {
+    "az": "Alış tarixi",
+    "en": "Purchased at",
+    "ru": "Дата закупки"
+  },
+  "ui.paymentsReports.column.quantity": {
+    "az": "Miqdar",
+    "en": "Quantity",
+    "ru": "Количество"
+  },
+  "ui.paymentsReports.column.unit": {
+    "az": "Vahid",
+    "en": "Unit",
+    "ru": "Единица"
+  },
+  "ui.paymentsReports.column.purchaseUnitPrice": {
+    "az": "Vahid qiyməti",
+    "en": "Unit price",
+    "ru": "Цена за единицу"
+  },
+  "ui.paymentsReports.column.purchaseAmount": {
+    "az": "Alış məbləği",
+    "en": "Purchase amount",
+    "ru": "Сумма закупки"
+  },
+  "ui.paymentsReports.column.readyAt": {
+    "az": "Hazır olma tarixi",
+    "en": "Ready at",
+    "ru": "Время готовности"
+  },
+  "ui.paymentsReports.column.producedQuantity": {
+    "az": "İstehsal sayı",
+    "en": "Produced quantity",
+    "ru": "Произведённое количество"
+  },
+  "ui.paymentsReports.column.productionUnitCost": {
+    "az": "Vahid maya",
+    "en": "Unit cost",
+    "ru": "Себестоимость единицы"
+  },
+  "ui.paymentsReports.column.productionCost": {
+    "az": "İstehsal mayası",
+    "en": "Production cost",
+    "ru": "Себестоимость производства"
+  },
+  "ui.paymentsReports.product-sales": {
+    "az": "Məhsul satışları",
+    "en": "Product sales ranking",
+    "ru": "Продажи по продуктам"
+  },
+  "ui.paymentsReports.top": {
+    "az": "Ən çox satılan 10",
+    "en": "Top 10 by quantity",
+    "ru": "Топ-10 по количеству"
+  },
+  "ui.paymentsReports.least": {
+    "az": "Ən az satılan 10",
+    "en": "Least 10 by quantity",
+    "ru": "10 наименее продаваемых"
+  },
+  "ui.paymentsReports.never-sold": {
+    "az": "Heç satılmayanlar",
+    "en": "Never sold",
+    "ru": "Ни разу не проданные"
+  },
+  "ui.paymentsReports.productView": {
+    "az": "Məhsullar",
+    "en": "Products",
+    "ru": "Продукты"
+  },
+  "ui.paymentsReports.allHistory": {
+    "az": "Bütün tarix üzrə",
+    "en": "All history",
+    "ru": "За всё время"
+  },
+  "ui.paymentsReports.metric.neverSoldProducts": {
+    "az": "Heç satılmayan məhsullar",
+    "en": "Products never sold",
+    "ru": "Ни разу не проданные продукты"
+  },
+  "ui.paymentsReports.metric.soldProducts": {
+    "az": "Satılmış məhsullar",
+    "en": "Products sold",
+    "ru": "Проданные продукты"
+  },
+  "ui.paymentsReports.column.itemId": {
+    "az": "Məhsul nömrəsi",
+    "en": "Product ID",
+    "ru": "Номер продукта"
+  },
+  "ui.paymentsReports.column.active": {
+    "az": "Aktivdir",
+    "en": "Active",
+    "ru": "Активен"
+  }
+}

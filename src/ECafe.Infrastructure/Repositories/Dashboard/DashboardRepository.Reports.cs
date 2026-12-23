@@ -33,6 +33,10 @@ public sealed partial class DashboardRepository
             DashboardReportKind.Settlements => await ReadSettlementReportAsync(scope, period, pageIndex, export, cancellationToken),
             DashboardReportKind.Branches => await ReadBranchComparisonReportAsync(scope, period, pageIndex, export, cancellationToken),
             DashboardReportKind.Stock => await ReadStockReportAsync(scope, period, pageIndex, export, cancellationToken),
+            DashboardReportKind.Sales => await ReadSalesReportAsync(scope, period, new(), pageIndex, export, cancellationToken),
+            DashboardReportKind.Purchases => await ReadPurchaseReportAsync(scope, period, new(), pageIndex, export, cancellationToken),
+            DashboardReportKind.Production => await ReadProductionReportAsync(scope, period, new(), pageIndex, export, cancellationToken),
+            DashboardReportKind.ProductSales => await ReadProductSalesReportAsync(scope, period, new(), pageIndex, export, cancellationToken),
             _ => throw new ForbiddenException(ErrorCode.AccessDenied)
         };
         if (transaction != null) await transaction.CommitAsync(cancellationToken);

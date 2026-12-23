@@ -1599,6 +1599,47 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("login_attempts", "auth");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.ManualSettlementOperation", b =>
+                {
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<int>("TableSessionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_session_id");
+
+                    b.HasKey("ActorUserId", "RequestId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.HasIndex("TableSessionId");
+
+                    b.ToTable("manual_settlement_operations", "billing");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.MobileAppPublication", b =>
                 {
                     b.Property<int>("Id")
@@ -2671,6 +2712,11 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("bill_fingerprint");
 
+                    b.Property<decimal?>("CashReceivedAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("cash_received_amount");
+
                     b.Property<DateTime?>("CheckoutExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("checkout_expires_at");
@@ -2716,9 +2762,19 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsManual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_manual");
+
                     b.Property<bool>("IsTest")
                         .HasColumnType("boolean")
                         .HasColumnName("is_test");
+
+                    b.Property<Guid?>("ManualRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("manual_request_id");
 
                     b.Property<int?>("OrderId")
                         .HasColumnType("integer")
@@ -2800,6 +2856,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.HasIndex("TableSessionId")
                         .HasDatabaseName("IX_payments_table_session_id");
 
+                    b.HasIndex("CreatedByUserId", "ManualRequestId", "PaymentMethodId")
+                        .IsUnique()
+                        .HasFilter("manual_request_id IS NOT NULL");
+
                     b.HasIndex(new[] { "CreatedByUserId", "CheckoutKey" }, "payments_customer_checkout_key")
                         .IsUnique()
                         .HasFilter("checkout_key IS NOT NULL");
@@ -2821,6 +2881,8 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.ToTable("payments", "billing", t =>
                         {
+                            t.HasCheckConstraint("payments_manual_record_check", "(NOT is_manual AND manual_request_id IS NULL AND cash_received_amount IS NULL) OR (is_manual AND manual_request_id IS NOT NULL AND manual_request_id <> '00000000-0000-0000-0000-000000000000'::uuid AND table_session_id IS NOT NULL AND created_by_user_id IS NOT NULL AND amount > 0 AND provider_name IS NULL AND provider_ref IS NULL AND payment_status_id = 3002 AND paid_at IS NOT NULL AND ((payment_method_id = 4001 AND cash_received_amount IS NOT NULL AND cash_received_amount >= amount) OR (payment_method_id = 4002 AND cash_received_amount IS NULL)))");
+
                             t.HasCheckConstraint("payments_session_bill_link_check", "(table_session_id IS NULL AND bill_fingerprint IS NULL) OR (table_session_id IS NOT NULL AND reservation_id IS NULL AND order_id IS NULL AND bill_fingerprint IS NOT NULL)");
                         });
                 });
@@ -6741,7 +6803,7 @@ namespace ECafe.Infrastructure.Migrations
                             BlocksTableAvailability = false,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CreatedBy = "",
-                            IsDeleted = true,
+                            IsDeleted = false,
                             Name = "Nağd ödəniş",
                             StatusTypeId = 4
                         },
@@ -6751,7 +6813,7 @@ namespace ECafe.Infrastructure.Migrations
                             BlocksTableAvailability = false,
                             CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             CreatedBy = "",
-                            IsDeleted = true,
+                            IsDeleted = false,
                             Name = "Kartla ödəniş",
                             StatusTypeId = 4
                         },
@@ -9441,6 +9503,27 @@ namespace ECafe.Infrastructure.Migrations
                         .HasConstraintName("login_attempts_user_id_fkey");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ManualSettlementOperation", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.TableSession", null)
+                        .WithMany()
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.MobilePushDelivery", b =>

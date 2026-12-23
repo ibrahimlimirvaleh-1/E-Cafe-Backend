@@ -18,6 +18,11 @@ public static class DashboardReportCsvMapper
         var context = new object?[] { report.Kind, report.TimeZone, report.From, report.To,
             definition.UsesPaymentMode ? report.PaymentMode : DashboardFilterCodes.PaymentMode.NotApplicable, report.DayStartHour };
         var headings = new[] { "report_kind", "time_zone", "period_from", "period_to", "payment_mode", "day_start_hour" };
+        if (definition.Kind == DashboardReportKind.ProductSales)
+        {
+            headings = [.. headings, "product_view"];
+            context = [.. context, report.ProductView == DashboardFilterCodes.ProductView.NeverSold ? "never-sold-all-time" : "period-sales"];
+        }
         switch (definition.Kind)
         {
             case DashboardReportKind.Orders:
@@ -36,7 +41,8 @@ public static class DashboardReportCsvMapper
         }
         var content = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
         var mode = definition.UsesPaymentMode ? "-" + report.PaymentMode : "";
-        return new(content, $"ecafe-{report.Kind}-{report.From:yyyy-MM-dd}-{report.To:yyyy-MM-dd}{mode}.csv");
+        var view = report.ProductView == DashboardFilterCodes.ProductView.NeverSold ? "-never-sold" : "";
+        return new(content, $"ecafe-{report.Kind}{view}-{report.From:yyyy-MM-dd}-{report.To:yyyy-MM-dd}{mode}.csv");
     }
 
     /// <summary>Sifariş ixracının sabit sütun sırasını və snapshot qiymətlərini qoruyur; ümumi təhlükəsiz yazı funksiyasından istifadə edir.</summary>
@@ -57,13 +63,14 @@ public static class DashboardReportCsvMapper
                 row.ReservedAtUtc, row.PeopleCount, row.DepositAmount, row.ArrivedAtUtc, row.SeatedAtUtc]));
     }
 
-    /// <summary>Ödəniş və refund hadisələrinin mövcud CSV müqaviləsini həssas provayder rekvizitləri olmadan saxlayır.</summary>
+    /// <summary>Ödəniş hadisəsini üsul, satış ofisiantı və ilkin qeydçi sütunları ilə, provayder rekviziti olmadan ixrac edir.</summary>
     private static void WritePayments(StringBuilder csv, IEnumerable<string> headings, IEnumerable<object?> context, IEnumerable<DashboardPaymentReportRow> rows)
     {
-        Append(csv, headings.Concat(["event_id", "event", "restaurant_id", "restaurant", "occurred_at_utc", "amount_azn", "purpose", "reservation_id", "session_id", "status_id", "is_test"]));
+        Append(csv, headings.Concat(["event_id", "event", "restaurant_id", "restaurant", "occurred_at_utc", "amount_azn", "purpose", "reservation_id", "session_id", "status_id", "is_test", "payment_method_id", "sales_waiter_ids", "recorded_by_user_id"]));
         foreach (var row in rows)
             Append(csv, context.Concat([row.Id, row.Event, row.RestaurantId, row.RestaurantName, row.OccurredAtUtc,
-                row.Amount, row.Purpose, row.ReservationId, row.TableSessionId, row.StatusId, row.IsTest]));
+                row.Amount, row.Purpose, row.ReservationId, row.TableSessionId, row.StatusId, row.IsTest,
+                row.PaymentMethodId, string.Join(';', row.SalesWaiterUserIds ?? []), row.RecordedByUserId]));
     }
 
     /// <summary>Metadata əsaslı hesabatları eyni tipli hüceyrələrdən yazır; hər hesabat üçün yeni strategiya sinfi tələb etmir.</summary>

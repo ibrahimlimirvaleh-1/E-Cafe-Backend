@@ -309,5 +309,9 @@ public enum ErrorCode
     TablePanoramaRequestConflict = 5185,
     TablePanoramaRequestNotFound = 5186,
     TablePanoramaProjectionInvalid = 5187,
-    CatalogRatingInvalid = 5188
+    CatalogRatingInvalid = 5188,
+    ManualPaymentInvalid = 5189,
+    ManualPaymentChanged = 5190,
+    ManualPaymentRequestConflict = 5191,
+    ManualPaymentRequestNotFound = 5192
 }

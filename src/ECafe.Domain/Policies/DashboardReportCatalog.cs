@@ -17,7 +17,11 @@ public static class DashboardReportCatalog
         new(DashboardReportKind.Tables, "tables", false, true),
         new(DashboardReportKind.Settlements, "settlements", true, false),
         new(DashboardReportKind.Branches, "branches", true, false),
-        new(DashboardReportKind.Stock, "stock", false, true)
+        new(DashboardReportKind.Stock, "stock", false, true),
+        new(DashboardReportKind.Sales, "sales", false, false),
+        new(DashboardReportKind.Purchases, "purchases", false, false),
+        new(DashboardReportKind.Production, "production", false, false),
+        new(DashboardReportKind.ProductSales, "product-sales", false, false)
     ]);
 
     private static readonly IReadOnlyDictionary<string, DashboardReportDefinition> ByCode = All.ToDictionary(row => row.Code, StringComparer.Ordinal);

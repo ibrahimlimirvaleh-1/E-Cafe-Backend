@@ -15,6 +15,14 @@ public static class DashboardFilterCodes
         public const string Week = "week";
         public const string Month = "month";
         public const string Custom = "custom";
+        public const string Quarter = "quarter";
+        public const string Year = "year";
+    }
+
+    public static class ProductView
+    {
+        public const string Sales = "sales";
+        public const string NeverSold = "never-sold";
     }
 
     public static class PaymentEvent

@@ -16,6 +16,9 @@ public partial class Payment : AuditableSoftDeletableEntity<int>
     public virtual TableSession? TableSession { get; set; }
 
     public decimal Amount { get; set; }
+    public bool IsManual { get; set; }
+    public Guid? ManualRequestId { get; set; }
+    public decimal? CashReceivedAmount { get; set; }
 
     public int PaymentMethodId { get; set; }
 

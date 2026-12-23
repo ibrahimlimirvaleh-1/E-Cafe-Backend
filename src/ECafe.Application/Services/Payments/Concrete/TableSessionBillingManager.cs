@@ -61,6 +61,8 @@ public sealed class TableSessionBillingManager(IHttpContextAccessor accessor, IM
             return SessionBillMapper.Map(existing);
         }
         var bill = TableSessionBillingPolicy.Calculate(session);
+        if (gateway.IsTest && session.Payments.Any(ManualPaymentPolicy.IsRecorded))
+            throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         if (bill.RequiresReview) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         if (!bill.IsOpen || bill.RemainingAmount <= 0) throw new BusinessRuleException(ErrorCode.PaymentTransitionNotAllowed);
         if (bill.HasUnservedOrders) throw new BusinessRuleException(ErrorCode.SessionBillOrdersUnserved);

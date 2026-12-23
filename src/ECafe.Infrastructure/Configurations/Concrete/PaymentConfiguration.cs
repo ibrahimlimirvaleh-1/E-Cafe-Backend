@@ -18,6 +18,17 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.Amount)
                 .HasPrecision(10, 2)
                 .HasColumnName("amount");
+            builder.Property(e => e.IsManual).HasColumnName("is_manual").HasDefaultValue(false);
+            builder.Property(e => e.ManualRequestId).HasColumnName("manual_request_id");
+            builder.Property(e => e.CashReceivedAmount).HasColumnName("cash_received_amount").HasPrecision(10, 2);
+            builder.HasIndex(e => new { e.CreatedByUserId, e.ManualRequestId, e.PaymentMethodId })
+                .IsUnique().HasFilter("manual_request_id IS NOT NULL");
+            builder.ToTable("payments", "billing", table => table.HasCheckConstraint("payments_manual_record_check",
+                "(NOT is_manual AND manual_request_id IS NULL AND cash_received_amount IS NULL) OR " +
+                "(is_manual AND manual_request_id IS NOT NULL AND manual_request_id <> '00000000-0000-0000-0000-000000000000'::uuid " +
+                "AND table_session_id IS NOT NULL AND created_by_user_id IS NOT NULL AND amount > 0 " +
+                "AND provider_name IS NULL AND provider_ref IS NULL AND payment_status_id = 3002 AND paid_at IS NOT NULL " +
+                "AND ((payment_method_id = 4001 AND cash_received_amount IS NOT NULL AND cash_received_amount >= amount) OR (payment_method_id = 4002 AND cash_received_amount IS NULL)))"));
             builder.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("now()")
                 .HasColumnName("created_at");
