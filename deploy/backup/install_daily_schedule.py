@@ -18,7 +18,7 @@ BEGIN = "# BEGIN ECAFE DAILY BACKUP v1"
 END = "# END ECAFE DAILY BACKUP v1"
 DISK_BEGIN = "# BEGIN ECAFE DISK MAINTENANCE v1"
 DISK_END = "# END ECAFE DISK MAINTENANCE v1"
-RUNTIME = {"backup_crypto.py", "rotate_upload_key.py", "one_time_backup.py", "daily_backup.py",
+RUNTIME = {"recovery_generation.py", "test_recovery_generation.py", "backup_crypto.py", "rotate_upload_key.py", "one_time_backup.py", "daily_backup.py",
            "backup_retention.py", "install_daily_schedule.py", "test_daily_backup.py", "test_one_time_backup.py",
            "test_backup_retention.py", "retention_policy.py", "disk_maintenance.py", "test_disk_maintenance.py",
            "backup_heartbeat.py", "test_backup_heartbeat.py"}

@@ -9,6 +9,7 @@ import tarfile
 import threading
 
 from backup_approval import BackupApproval, RECIPIENT_SHA256
+import recovery_console
 
 BACKUP_SHA256 = "567626e226c1640c6c78ab75972d6a5ca59833cfee20b3ad1d6f447a9af65780"
 BACKUP_BYTES = 444049794
@@ -117,26 +118,27 @@ def validate_stream(stream, payload, approval=None):
 
 # Parolu age oz konsolunda sorusur; decrypted tar stderr/terminala ve ya tam tar faylina yazilmir.
 def decrypt_and_validate(age, identity, backup, payload, approval=None):
-    process = subprocess.Popen([str(age), "--decrypt", "--identity", str(identity), str(backup)],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    timer = threading.Timer(900, process.kill)
-    timer.daemon = True
-    timer.start()
-    try:
-        result = validate_stream(process.stdout, payload, approval)
-        tail_bytes = 0
-        for tail in iter(lambda: process.stdout.read(65536), b""):
-            tail_bytes += len(tail)
-            if tail_bytes > 1024 * 1024: raise ValueError("unexpected_archive_tail")
-        if process.wait(timeout=30) != 0: raise ValueError("decryption_not_authenticated")
-        return result
-    except BaseException:
-        process.kill()
-        process.wait(timeout=30)
-        raise
-    finally:
-        timer.cancel()
-        process.stdout.close()
+    with recovery_console.stderr_sink(subprocess.DEVNULL) as owner_errors:
+        process = subprocess.Popen([str(age), "--decrypt", "--identity", str(identity), str(backup)],
+            stdout=subprocess.PIPE, stderr=owner_errors)
+        timer = threading.Timer(900, process.kill)
+        timer.daemon = True
+        timer.start()
+        try:
+            result = validate_stream(process.stdout, payload, approval)
+            tail_bytes = 0
+            for tail in iter(lambda: process.stdout.read(65536), b""):
+                tail_bytes += len(tail)
+                if tail_bytes > 1024 * 1024: raise ValueError("unexpected_archive_tail")
+            if process.wait(timeout=30) != 0: raise ValueError("decryption_not_authenticated")
+            return result
+        except BaseException:
+            process.kill()
+            process.wait(timeout=30)
+            raise
+        finally:
+            timer.cancel()
+            process.stdout.close()
 
 
 # Yalniz bu prosesin yeni payload qovlugundaki mehdud fayllari silir; rekursiv delete/prune yoxdur.

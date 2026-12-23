@@ -14,7 +14,7 @@ import time
 import uuid
 
 import backup_crypto as crypto
-from backup_approval import load_receipt
+from backup_approval import load_receipt, RECIPIENT_SHA256
 import restore_archive as archive
 
 POSTGRES_IMAGE = "postgres@sha256:4717f90960a225c2d1c5dac50508c401230f693ff626e06e84e6db0a68ded508"
@@ -70,9 +70,15 @@ class Docker:
     # Image tagi run vaxti deyil, preflightde immutable lokal image ID-sine cevrilir.
     def image(self, reference, pull=False):
         if reference not in {POSTGRES_IMAGE, MINIO_IMAGE}: raise ValueError("unapproved_image")
-        try:
-            data = json.loads(self.call(["image", "inspect", reference]))[0]
-        except ValueError:
+        data = None
+        # Lokal image-store ilk oxunuşda keçici 404 verə bilər; yalnız eyni pinned ref təkrar oxunur.
+        for attempt in range(4):
+            try:
+                data = json.loads(self.call(["image", "inspect", reference]))[0]
+                break
+            except ValueError:
+                if attempt < 3: time.sleep(0.25 * (2 ** attempt))
+        if data is None:
             if not pull: raise ValueError("approved_image_not_cached")
             self.call(["pull", reference], timeout=900, output=False)
             data = json.loads(self.call(["image", "inspect", reference]))[0]
@@ -283,7 +289,7 @@ def perform(args):
     lab, payload, success, cleanup_ok = None, None, False, True
     result = {"status": "failed", "phase": phase, "production_touched": False}
     try:
-        approval = load_receipt(getattr(args, "receipt", None), getattr(args, "receipt_sha256", None))
+        approval = load_receipt(getattr(args, "receipt", None), getattr(args, "receipt_sha256", None), getattr(args,"recipient_sha256",RECIPIENT_SHA256))
         docker = Docker(args.docker)
         archive.verify_ciphertext(args.backup, approval)
         if not Path(args.identity).is_file() or Path(args.identity).is_symlink(): raise ValueError("identity_missing")
@@ -347,6 +353,7 @@ if __name__ == "__main__":
     parser.add_argument("--backup", required=True)
     parser.add_argument("--identity", required=True)
     parser.add_argument("--receipt")
+    parser.add_argument("--recipient-sha256", default=RECIPIENT_SHA256)
     parser.add_argument("--receipt-sha256")
     parser.add_argument("--work")
     parser.add_argument("--preflight", action="store_true")

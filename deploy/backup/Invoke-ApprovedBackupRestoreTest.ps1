@@ -1,4 +1,5 @@
 param(
+    [string] $RecipientSha256 = '3d373d60f448646259e72165d9099fbec69b2816844d964dc5e372d3ed5db87a',
     [Parameter(Mandatory = $true)][string] $ReceiptPath,
     [Parameter(Mandatory = $true)][string] $ReceiptSha256,
     [string] $RecoveryDirectory = 'C:\Users\mirvaleh.ibrahimli\ECafe-Recovery-20261130T115312Z-31148d',
@@ -20,7 +21,7 @@ try {
     $identity = Join-Path $RecoveryDirectory 'recovery-identity.age'
     $credentials = Join-Path $RecoveryDirectory 'b2-read-credentials.age'
     $arguments = @('-B', (Join-Path $PSScriptRoot 'download_approved_backup.py'), '--receipt', $ReceiptPath,
-        '--receipt-sha256', $ReceiptSha256, '--identity', $identity, '--credentials', $credentials, '--docker', $DockerPath)
+        '--receipt-sha256', $ReceiptSha256, '--recipient-sha256', $RecipientSha256, '--identity', $identity, '--credentials', $credentials, '--docker', $DockerPath)
     $raw = & $python @arguments --preflight 2>$null
     $code = $LASTEXITCODE
     $ready = ($raw -join "`n") | ConvertFrom-Json
@@ -47,7 +48,7 @@ try {
     Write-Host 'B2 NUSXESI TESDIQLENDI: exact versiya, olcu, SHA-1 ve SHA-256 uygundur.'
     Write-Host 'Indi izolasiya olunmus lokal DB/fayl berpa sinagi. age eyni parolu yeniden sorusa biler.'
     . (Join-Path $PSScriptRoot 'Invoke-BackupRestoreTest.ps1') -BackupPath $downloadedBackup -IdentityPath $identity `
-        -ApprovedReceiptPath $ReceiptPath -ApprovedReceiptSha256 $ReceiptSha256 -PythonPath $python `
+        -ApprovedReceiptPath $ReceiptPath -ApprovedReceiptSha256 $ReceiptSha256 -RecipientSha256 $RecipientSha256 -PythonPath $python `
         -DockerPath $DockerPath -Cleanup:$Cleanup
     if (-not (Invoke-IsolatedRestoreTest)) { exit 1 }
 } catch {
