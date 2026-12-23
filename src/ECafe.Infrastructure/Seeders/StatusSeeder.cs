@@ -49,7 +49,7 @@ namespace ECafe.Infrastructure.Seeders
                     Id = (statusTypeId * 1000) + Convert.ToInt32(paymentMethod),
                     Name = paymentMethod.GetName(),
                     StatusTypeId = statusTypeId,
-                    IsDeleted = paymentMethod is not (PaymentMethod.Online or PaymentMethod.BankTransfer)
+                    IsDeleted = false
                 });
         }
 

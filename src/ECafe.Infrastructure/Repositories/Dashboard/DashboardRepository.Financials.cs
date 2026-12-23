@@ -10,7 +10,7 @@ namespace ECafe.Infrastructure.Repositories.Dashboard;
 
 public sealed partial class DashboardRepository
 {
-    /// <summary>Ödənilmiş və sonradan qaytarılmış provayder ödənişlərini ilkin pul daxilolması kimi seçir; test və real rejimləri ayırır.</summary>
+    /// <summary>Faktiki qeydə alınmış fiziki və provayder daxilolmalarını seçir; artıq əskinası və depozit tətbiqini yeni daxilolma saymır.</summary>
     private IQueryable<Payment> Receipts(DashboardScope scope)
     {
         var ids = Restaurants(scope).Select(restaurant => restaurant.Id);
@@ -18,7 +18,12 @@ public sealed partial class DashboardRepository
         var refunded = StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Refunded);
         return db.Payments.AsNoTracking().Where(payment => ids.Contains(payment.RestaurantId) && payment.IsTest == scope.IsTest &&
             payment.PaidAt.HasValue && payment.Amount > 0 && payment.CurrencyCode == TableSessionBillingPolicy.Currency &&
-            payment.ProviderName != null && payment.ProviderName != "" && payment.ProviderRef != null && payment.ProviderRef != "" &&
+            ((!payment.IsManual && payment.ProviderName != null && payment.ProviderName != "" && payment.ProviderRef != null && payment.ProviderRef != "") ||
+             (payment.IsManual && payment.ManualRequestId != null && payment.ManualRequestId != Guid.Empty &&
+              payment.TableSessionId != null && payment.CreatedByUserId != null && payment.ReservationId == null && payment.OrderId == null &&
+              payment.ProviderName == null && payment.ProviderRef == null &&
+              (payment.PaymentMethodId == ManualPaymentPolicy.CashMethodId && payment.CashReceivedAmount >= payment.Amount ||
+               payment.PaymentMethodId == ManualPaymentPolicy.CardMethodId && payment.CashReceivedAmount == null))) &&
             (payment.PaymentStatusId == paid || payment.PaymentStatusId == refunded));
     }
 

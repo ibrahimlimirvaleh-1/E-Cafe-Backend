@@ -9,6 +9,10 @@ public sealed class ErrorMessageProvider(ITextLocalizer? localizer = null) : IEr
     public static IReadOnlyDictionary<ErrorCode, string> DefaultMessages => Messages;
     private static readonly IReadOnlyDictionary<ErrorCode, string> Messages = new Dictionary<ErrorCode, string>
     {
+        [ErrorCode.ManualPaymentInvalid] = "Ödəniş məbləğini və faktiki qəbul təsdiqini yoxlayın.",
+        [ErrorCode.ManualPaymentChanged] = "Hesab dəyişib. Son vəziyyəti yoxlayın.",
+        [ErrorCode.ManualPaymentRequestConflict] = "Bu əməliyyat başqa məlumatla qeydə alınıb.",
+        [ErrorCode.ManualPaymentRequestNotFound] = "Bu əməliyyat üçün saxlanmış nəticə tapılmadı.",
         [ErrorCode.FeedbackInvalid] = "Müraciətin mətnini və sorğu məlumatlarını yoxlayın.",
         [ErrorCode.FeedbackNotFound] = "Müraciət və ya əlaqəli qeyd tapılmadı.",
         [ErrorCode.FeedbackChanged] = "Müraciət dəyişib. Qaralamanızı qoruyaraq son vəziyyətə baxın.",

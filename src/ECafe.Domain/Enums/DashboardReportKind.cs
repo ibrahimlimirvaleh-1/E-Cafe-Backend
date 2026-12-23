@@ -12,5 +12,9 @@ public enum DashboardReportKind
     Tables = 8,
     Settlements = 9,
     Branches = 10,
-    Stock = 11
+    Stock = 11,
+    Sales = 12,
+    Purchases = 13,
+    Production = 14,
+    ProductSales = 15
 }

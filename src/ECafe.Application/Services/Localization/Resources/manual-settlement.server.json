@@ -1,0 +1,22 @@
+{
+  "api.error.ManualPaymentInvalid": {
+    "az": "Ödəniş məbləğini və faktiki qəbul təsdiqini yoxlayın.",
+    "en": "Check the payment amount and confirmation of receipt.",
+    "ru": "Проверьте сумму платежа и подтверждение фактического получения."
+  },
+  "api.error.ManualPaymentChanged": {
+    "az": "Hesab dəyişib. Son vəziyyəti yoxlayın.",
+    "en": "The bill has changed. Check its current state.",
+    "ru": "Счёт изменился. Проверьте текущее состояние."
+  },
+  "api.error.ManualPaymentRequestConflict": {
+    "az": "Bu əməliyyat başqa məlumatla qeydə alınıb.",
+    "en": "This operation was recorded with different details.",
+    "ru": "Эта операция записана с другими данными."
+  },
+  "api.error.ManualPaymentRequestNotFound": {
+    "az": "Bu əməliyyat üçün saxlanmış nəticə tapılmadı.",
+    "en": "No saved result was found for this operation.",
+    "ru": "Сохранённый результат этой операции не найден."
+  }
+}

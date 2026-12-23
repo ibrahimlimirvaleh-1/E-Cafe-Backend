@@ -154,6 +154,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Bool overload-un əvvəlki audit davranışını dəyişmədən B tarixçəsini və C-nin ömürlük conversion əlaqəsini qoruyur.</summary>
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        EnsureManualSettlementHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();
@@ -171,6 +172,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Async bool overload-u B tarixçəsini və C conversion əlaqəsini qoruyur; mövcud audit semantikası və cancellation saxlanılır.</summary>
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        EnsureManualSettlementHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();
@@ -182,6 +184,7 @@ public partial class ECafeDbContext : DbContext
     /// <summary>Yazıdan əvvəl dəyişməz tarixçəni qoruyur, soft-delete və audit tarixlərini eyni saxlamaya tətbiq edir.</summary>
     private void ApplyAuditInformation()
     {
+        EnsureManualSettlementHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();

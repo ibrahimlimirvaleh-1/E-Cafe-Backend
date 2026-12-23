@@ -51,9 +51,12 @@ public static class TableSessionBillingPolicy
             payment.ReservationId == null && payment.OrderId == null).ToList();
         var paid = payments.Where(payment => payment.PaymentStatusId == PaymentStatusId(PaymentStatus.Paid) &&
             payment.PaidAt.HasValue && payment.RefundedAt == null && !payment.RequiresRefund && payment.Amount > 0 &&
-            payment.CurrencyCode == Currency && !string.IsNullOrWhiteSpace(payment.ProviderName) &&
-            !string.IsNullOrWhiteSpace(payment.ProviderRef)).Sum(payment => payment.Amount);
+            payment.CurrencyCode == Currency && (ManualPaymentPolicy.IsRecorded(payment) ||
+            !payment.IsManual && !string.IsNullOrWhiteSpace(payment.ProviderName) &&
+            !string.IsNullOrWhiteSpace(payment.ProviderRef))).Sum(payment => payment.Amount);
         var pending = payments.Any(payment => payment.PaymentStatusId == PaymentStatusId(PaymentStatus.Pending));
+        if (payments.Any(ManualPaymentPolicy.IsRecorded) && ManualPaymentPolicy.HasTestFunds(session, deposit))
+            throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         var review = payments.Any(payment => payment.RequiresRefund);
         var unserved = orders.Any(order => order.StatusId != OrderStatusId(OrderStatus.Served) &&
             order.StatusId != OrderStatusId(OrderStatus.Closed) || order.ServedAt == null);
