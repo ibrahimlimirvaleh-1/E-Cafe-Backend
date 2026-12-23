@@ -14,8 +14,10 @@ import urllib.parse
 import urllib.request
 
 import backup_crypto as crypto
-from backup_approval import load_receipt
+from backup_approval import load_receipt, RECIPIENT_SHA256
 import restore_archive as archive
+import recovery_read_policy
+import recovery_console
 import rotate_upload_key as b2
 
 
@@ -94,7 +96,7 @@ def perform(args):
     phase = "local_preflight"
     record = None
     try:
-        approval = load_receipt(args.receipt, args.receipt_sha256)
+        approval = load_receipt(args.receipt, args.receipt_sha256, getattr(args,"recipient_sha256",RECIPIENT_SHA256))
         if approval is None: raise ValueError("approved_receipt_pin_required")
         encrypted_input(args.identity, identity=True)
         ciphertext = encrypted_input(args.credentials)
@@ -111,14 +113,14 @@ def perform(args):
             return {"status": "download_verified", "cached_copy": True, "b2_write_used": False}
         age, _ = crypto.ensure_tools(Path(__file__).parent / ".tools")
         phase = "decrypting_read_credential"
-        raw = crypto.decrypt_local(age, args.identity, ciphertext)
+        raw = recovery_console.decrypt_credential(age, args.identity, ciphertext)
         if len(raw) > 8192: raise ValueError("invalid_read_credential")
         record = json.loads(raw); raw = None
         if (record.get("bucket"), record.get("bucket_id"), record.get("prefix"), record.get("endpoint")) != (b2.BUCKET, b2.BUCKET_ID, b2.PREFIX, b2.ENDPOINT):
             raise ValueError("invalid_read_credential")
         phase = "verify_read_only_authority"
         auth = b2.authorize(record["key_id"], record["application_key"])
-        b2.verify_storage_authority(auth, ["listFiles", "readFiles"])
+        recovery_read_policy.verify(auth, record.get("credential_policy", "native-minimal-v1"))
         record = None
         phase = "downloading_exact_version"
         download(approval, auth, output)
@@ -134,6 +136,7 @@ def perform(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--receipt", required=True)
+    parser.add_argument("--recipient-sha256", default=RECIPIENT_SHA256)
     parser.add_argument("--receipt-sha256", required=True)
     parser.add_argument("--identity", required=True)
     parser.add_argument("--credentials", required=True)

@@ -40,7 +40,10 @@ def unique_fields(pairs):
 
 
 # Yalniz sabit bucket/prefix/recipient, mehdud olcu ve exact versiya ID-si qebul edilir.
-def validate_receipt(value):
+def validate_receipt(value, recipient_sha256=RECIPIENT_SHA256):
+    # Yeni recipient yalnız operatorun ayrıca etibarlı kit pin-indən gəlir.
+    if not isinstance(recipient_sha256,str) or not re.fullmatch("[0-9a-f]{64}",recipient_sha256):
+        raise ValueError("invalid_recipient_pin")
     if not isinstance(value, dict) or set(value) != FIELDS or type(value["version"]) is not int or value["version"] != 1:
         raise ValueError("invalid_approved_receipt")
     if any(not isinstance(value[key], str) for key in ("run_id", "sha256", "sha1", "bucket", "object_name",
@@ -56,7 +59,7 @@ def validate_receipt(value):
     for field, length in (("sha256", 64), ("sha1", 40)):
         if not isinstance(value[field], str) or not re.fullmatch(r"[0-9a-f]{" + str(length) + "}", value[field]):
             raise ValueError("invalid_approved_receipt")
-    if (value["bucket"] != BUCKET or value["recipient_sha256"] != RECIPIENT_SHA256 or
+    if (value["bucket"] != BUCKET or value["recipient_sha256"] != recipient_sha256 or
         value["object_name"] not in {"ecafe/" + kind + "/" + run + "/backup.tar.gz.age" for kind in ("manual", "daily")} or
         not isinstance(value["file_id"], str) or not re.fullmatch(r"[A-Za-z0-9_-]{10,256}", value["file_id"]) or
         type(value["ciphertext_bytes"]) is not int or not 0 < value["ciphertext_bytes"] <= 2 * 1024**3):
@@ -68,8 +71,10 @@ def validate_receipt(value):
 
 
 # Receipt xaricden etibarli kanalla tesdiqlenmis hash olmadan yeni backup secile bilmir.
-def load_receipt(path, expected_sha256):
-    if not path and not expected_sha256: return None
+def load_receipt(path, expected_sha256, recipient_sha256=RECIPIENT_SHA256):
+    if not path and not expected_sha256:
+        if recipient_sha256 != RECIPIENT_SHA256: raise ValueError("approved_receipt_pin_required")
+        return None
     if not path or not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
         raise ValueError("approved_receipt_pin_required")
     path = Path(path)
@@ -82,4 +87,4 @@ def load_receipt(path, expected_sha256):
         raw = source.read(8193)
     if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError("approved_receipt_hash_mismatch")
-    return validate_receipt(json.loads(raw, object_pairs_hook=unique_fields))
+    return validate_receipt(json.loads(raw, object_pairs_hook=unique_fields), recipient_sha256)

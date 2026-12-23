@@ -22,6 +22,7 @@ import uuid
 
 import backup_crypto as crypto
 import rotate_upload_key as b2
+import recovery_generation
 
 EXPECTED_RECIPIENT_DIGEST = "3d373d60f448646259e72165d9099fbec69b2816844d964dc5e372d3ed5db87a"
 MAX_ARCHIVE = 2 * 1024**3
@@ -396,16 +397,19 @@ def _execute(kind, progress):
         raise failure from None
     b2.verify_upload_authority(auth)
     progress("encryption_preflight")
-    config = json.loads((root / "encryption.json").read_text())
-    recipient = config["recipient"]
-    if hashlib.sha256(recipient.encode()).hexdigest() != EXPECTED_RECIPIENT_DIGEST:
-        raise ValueError("recipient_changed")
     age, _ = crypto.ensure_tools(root / ("age-" + crypto.VERSION))
     with os.fdopen(os.open(root / "backup.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "wb") as lock:
         info = os.fstat(lock.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600:
             raise ValueError("unsafe_lock")
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Recipient və trust manifesti eyni backup kilidi altında birlikdə oxunur.
+        config = json.loads((root / "encryption.json").read_text())
+        recipient = config["recipient"]
+        crypto.validate_recipient(recipient)
+        recipient_digest = recovery_generation.active_digest(root, EXPECTED_RECIPIENT_DIGEST)
+        if hashlib.sha256(recipient.encode()).hexdigest() != recipient_digest or config.get("recipient_sha256") != recipient_digest:
+            raise ValueError("recipient_changed")
         if shutil.disk_usage(root).free < RESERVE + 3 * 1024**3: raise ValueError("insufficient_disk_space")
         runs = root / "runs"
         runs.mkdir(mode=0o700, exist_ok=True)
@@ -448,7 +452,7 @@ def _execute(kind, progress):
             manifest = {"version": 1, "run_id": run_id, "started_at_utc": started,
                 "database_snapshot": "repeatable-read-exported", "active_file_references": referenced,
                 "object_count": object_count, "object_bytes": object_bytes, "data_protection_files": key_count,
-                "private_release_files": release_count, "recipient_sha256": EXPECTED_RECIPIENT_DIGEST,
+                "private_release_files": release_count, "recipient_sha256": recipient_digest,
                 "redis_data_included": False, "container_images_included": False,
                 "restore_tested": False, "files": []}
             for path in sorted(stage.rglob("*")):
@@ -470,7 +474,7 @@ def _execute(kind, progress):
         progress("uploading_encrypted_archive", run_id=run_id, bytes=cipher.stat().st_size)
         upload = upload_ciphertext(cipher, b2.PREFIX + kind + "/" + run_id + "/backup.tar.gz.age", auth)
         receipt = {"status": "uploaded_readback_pending", "run_id": run_id, "started_at_utc": started,
-            "finished_at_utc": datetime.now(timezone.utc).isoformat(), "recipient_sha256": EXPECTED_RECIPIENT_DIGEST,
+            "finished_at_utc": datetime.now(timezone.utc).isoformat(), "recipient_sha256": recipient_digest,
             "object_count": object_count, "active_file_references": referenced, "data_protection_files": key_count,
             "private_release_files": release_count, "readback_verified": False, "restore_verified": False,
             "scheduled": kind == "daily", "plaintext_staging_removed": True, **upload}
