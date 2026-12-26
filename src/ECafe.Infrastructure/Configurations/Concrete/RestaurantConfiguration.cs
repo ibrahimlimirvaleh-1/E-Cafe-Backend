@@ -23,6 +23,9 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             });
 
             builder.Property(e => e.Id).HasColumnName("id");
+            builder.Property(e => e.ReportDayStartHour).HasColumnName("report_day_start_hour").HasDefaultValue(0);
+            builder.Property(e => e.ReportDayVersion).HasColumnName("report_day_version").HasDefaultValue(1L).IsConcurrencyToken();
+            builder.ToTable("restaurants", "core", t => t.HasCheckConstraint("ck_restaurants_report_day", "report_day_start_hour BETWEEN 0 AND 12 AND report_day_version > 0"));
             builder.Property(e => e.IsActive)
                 .HasDefaultValue(true)
                 .HasColumnName("is_active");

@@ -42,6 +42,9 @@ namespace ECafe.Application.DTOs.Restaurant
         public int RestaurantResponseMinutes { get; set; }
 
         public decimal ServiceFeePercent { get; set; }
+        public int ReportDayStartHour { get; set; }
+        [System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.WriteAsString)]
+        public long ReportDayVersion { get; set; }
 
         public string TimeZone { get; set; } = RestaurantDefaults.TimeZone;
 

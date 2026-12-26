@@ -22,16 +22,16 @@ public sealed partial class DashboardRepository
         if (scope.RestaurantId.HasValue)
         {
             selected = await allowed.Where(restaurant => restaurant.Id == scope.RestaurantId)
-                .Select(restaurant => new DashboardRestaurantOption(restaurant.Id, restaurant.Name, restaurant.BranchName, restaurant.TimeZone))
+                .Select(restaurant => new DashboardRestaurantOption(restaurant.Id, restaurant.Name, restaurant.BranchName, restaurant.TimeZone, restaurant.ReportDayStartHour, restaurant.ReportDayVersion))
                 .SingleOrDefaultAsync(cancellationToken);
             if (selected == null) return null;
         }
         var options = await allowed.OrderBy(restaurant => restaurant.Name).ThenBy(restaurant => restaurant.Id)
-            .Select(restaurant => new DashboardRestaurantOption(restaurant.Id, restaurant.Name, restaurant.BranchName, restaurant.TimeZone))
+            .Select(restaurant => new DashboardRestaurantOption(restaurant.Id, restaurant.Name, restaurant.BranchName, restaurant.TimeZone, restaurant.ReportDayStartHour, restaurant.ReportDayVersion))
             .Take(DashboardPeriodPolicy.RestaurantOptionLimit + 1).ToListAsync(cancellationToken);
         var more = options.Count > DashboardPeriodPolicy.RestaurantOptionLimit;
         if (more) options.RemoveAt(options.Count - 1);
         if (selected != null && options.All(option => option.Id != selected.Id)) options[^1] = selected;
-        return new(options, more, selected?.TimeZone ?? DashboardPeriodPolicy.DefaultTimeZone);
+        return new(options, more, selected?.TimeZone ?? DashboardPeriodPolicy.DefaultTimeZone, selected?.ReportDayStartHour ?? 0);
     }
 }

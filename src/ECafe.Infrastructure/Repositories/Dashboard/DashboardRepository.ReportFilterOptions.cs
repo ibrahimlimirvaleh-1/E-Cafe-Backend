@@ -3,6 +3,7 @@ using ECafe.Application.DTOs.Dashboard;
 using ECafe.Application.Repositories.Dashboard;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECafe.Infrastructure.Repositories.Dashboard;
@@ -26,6 +27,6 @@ public sealed partial class DashboardRepository
             .Select(row => new DashboardActorOption(row.Id, row.IsDeleted ? null : row.Name)).ToListAsync(token);
         var recorders = await users.Where(row => recorderIds.Contains(row.Id)).OrderBy(row => row.Name).ThenBy(row => row.Id)
             .Select(row => new DashboardActorOption(row.Id, row.IsDeleted ? null : row.Name)).ToListAsync(token);
-        return new([4001, 4002, 4003, 4004], waiters, recorders);
+        return new(DashboardReceiptFilterPolicy.PaymentMethodIds, waiters, recorders);
     }
 }

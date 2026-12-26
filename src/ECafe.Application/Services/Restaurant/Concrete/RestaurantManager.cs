@@ -345,6 +345,8 @@ namespace ECafe.Application.Services.Restaurant.Concrete
             await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
             var restaurant = await GetTrackedRestaurantAsync(restaurantId);
 
+            ReportDaySettingPolicy.Apply(restaurant, request.ReportDayStartHour, request.ExpectedReportDayVersion);
+
             if (!IsCurrentUserSuperAdmin() &&
                 (request.RestaurantGroupId.HasValue ||
                  request.RestaurantGroupName is not null ||
@@ -427,6 +429,8 @@ namespace ECafe.Application.Services.Restaurant.Concrete
                     restaurant.RestaurantResponseMinutes,
                     restaurant.ServiceFeePercent,
                     restaurant.StaffSettlementPeriod,
+                    restaurant.ReportDayStartHour,
+                    restaurant.ReportDayVersion,
                     restaurant.TimeZone,
                     WorkingHours = BuildWorkingHoursAuditPayload(restaurant.WorkingHours),
                     restaurant.RestaurantGroupId

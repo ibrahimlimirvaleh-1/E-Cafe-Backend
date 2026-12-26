@@ -29,7 +29,9 @@ public sealed class BusinessCodeRefactorTests
             Assert.Same(definition, DashboardReportCatalog.Get(definition.Kind));
             var usesPaymentMode = definition.Kind is DashboardReportKind.Payments or DashboardReportKind.Settlements or DashboardReportKind.Branches;
             var allowsManager = !usesPaymentMode && definition.Kind is not (DashboardReportKind.Sales or
-                DashboardReportKind.Purchases or DashboardReportKind.Production or DashboardReportKind.ProductSales);
+                DashboardReportKind.Purchases or DashboardReportKind.Production or DashboardReportKind.ProductSales or
+                DashboardReportKind.AccountSales or DashboardReportKind.ProductProfit or DashboardReportKind.WaiterSales or
+                DashboardReportKind.WaiterCommission or DashboardReportKind.SalesCorrections);
             Assert.Equal(usesPaymentMode, definition.UsesPaymentMode);
             Assert.Equal(allowsManager, definition.AllowsManager);
             if (!allowsManager) Assert.Throws<ECafe.Application.Common.Exceptions.ForbiddenException>(() => DashboardReportPolicy.Resolve(RoleCode.Manager, definition.Code, null, "all"));

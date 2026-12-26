@@ -10,7 +10,14 @@ namespace ECafe.Infrastructure.Configurations.Concrete
         {
             builder.HasKey(e => e.Id).HasName("orders_pkey");
 
-            builder.ToTable("orders", "ops");
+            builder.ToTable("orders", "ops", table => table.HasCheckConstraint("orders_commission_snapshot_ck",
+                "(commission_waiter_id IS NULL AND commission_rate_percent IS NULL AND commission_accrued_at IS NULL) OR " +
+                "(commission_waiter_id IS NOT NULL AND commission_waiter_id > 0 AND commission_rate_percent IS NOT NULL AND " +
+                "commission_rate_percent BETWEEN 0 AND 100 AND served_at IS NOT NULL AND " +
+                "(commission_accrued_at IS NULL OR commission_accrued_at >= served_at))"));
+            builder.Property(e => e.CommissionWaiterId).HasColumnName("commission_waiter_id");
+            builder.Property(e => e.CommissionRatePercent).HasPrecision(5, 2).HasColumnName("commission_rate_percent");
+            builder.Property(e => e.CommissionAccruedAt).HasColumnName("commission_accrued_at");
 
             builder.Property(e => e.Id).HasColumnName("id");
             builder.Property(e => e.AcceptedAt).HasColumnName("accepted_at");

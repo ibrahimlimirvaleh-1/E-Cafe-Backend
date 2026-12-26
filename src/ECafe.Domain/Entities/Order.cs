@@ -38,6 +38,9 @@ public partial class Order : AuditableSoftDeletableEntity<int>
     public int? ReadyByUserId { get; set; }
 
     public DateTime? ServedAt { get; set; }
+    public int? CommissionWaiterId { get; internal set; }
+    public decimal? CommissionRatePercent { get; internal set; }
+    public DateTime? CommissionAccruedAt { get; internal set; }
 
     public DateTime? ClosedAt { get; set; }
 

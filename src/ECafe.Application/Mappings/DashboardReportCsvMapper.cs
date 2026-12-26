@@ -78,7 +78,19 @@ public static class DashboardReportCsvMapper
     {
         Append(csv, headings.Concat(detail.Columns.Select(column => column.Key)));
         foreach (var row in detail.Rows)
-            Append(csv, context.Concat(row.Cells.Select(cell => cell.Number.HasValue ? (object)cell.Number.Value : cell.Utc.HasValue ? cell.Utc.Value : cell.Text)));
+            Append(csv, context.Concat(row.Cells.Select((cell, index) => DetailValue(cell, detail.Columns[index].Key))));
+    }
+
+    /// <summary>Faiz məbləğində kəsr qəpiyi saxlayır, CSV-də eyni dəyəri 2–6 kəsr mərtəbəsi ilə rəqəm kimi verir.</summary>
+    private static object? DetailValue(DashboardReportCell cell, string key)
+    {
+        if (cell.Number is decimal amount)
+        {
+            if (key is "feeAmount" or "commissionAdjustment" && decimal.Round(amount, 6) == amount)
+                return decimal.Parse(amount.ToString("0.00####", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            return amount;
+        }
+        return cell.Utc.HasValue ? cell.Utc.Value : cell.Text;
     }
 
     /// <summary>CSV sətrində hər xananı ayrıca qaçırır; vergül, dırnaq və yeni sətrin struktur pozmasına yol vermir.</summary>

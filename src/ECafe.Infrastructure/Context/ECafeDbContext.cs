@@ -155,6 +155,7 @@ public partial class ECafeDbContext : DbContext
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         EnsureManualSettlementHistory();
+        EnsureClosedSaleCorrectionHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();
@@ -173,6 +174,7 @@ public partial class ECafeDbContext : DbContext
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         EnsureManualSettlementHistory();
+        EnsureClosedSaleCorrectionHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();
@@ -185,6 +187,7 @@ public partial class ECafeDbContext : DbContext
     private void ApplyAuditInformation()
     {
         EnsureManualSettlementHistory();
+        EnsureClosedSaleCorrectionHistory();
         EnsureTablePanoramaHistory();
         EnsureFeedbackHistory();
         EnsureRestaurantReviewHistory();

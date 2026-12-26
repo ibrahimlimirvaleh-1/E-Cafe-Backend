@@ -42,6 +42,8 @@ public partial class Restaurant : AuditableSoftDeletableEntity<int>
     public int StaffSettlementPeriod { get; set; }
 
     public string TimeZone { get; set; } = RestaurantDefaults.TimeZone;
+    public int ReportDayStartHour { get; set; }
+    public long ReportDayVersion { get; set; } = 1;
 
 
     public bool IsActive { get; set; }

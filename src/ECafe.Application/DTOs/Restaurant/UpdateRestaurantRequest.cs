@@ -39,6 +39,9 @@ namespace ECafe.Application.DTOs.Restaurant
         public int? StaffSettlementPeriod { get; set; }
 
         public string? TimeZone { get; set; }
+        public int? ReportDayStartHour { get; set; }
+        [System.Text.Json.Serialization.JsonNumberHandling(System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString)]
+        public long? ExpectedReportDayVersion { get; set; }
 
         public List<RestaurantWorkingHourDto> WorkingHours { get; set; } = [];
 

@@ -92,6 +92,7 @@ namespace ECafe.Application.Common.Audit
         public const string SessionBillCheckoutCreated = "SessionBillCheckoutCreated";
         public const string SessionBillPaymentUpdated = "SessionBillPaymentUpdated";
         public const string ManualPaymentRecorded = "ManualPaymentRecorded";
+        public const string ClosedSaleCorrected = "ClosedSaleCorrected";
         public const string TableSessionServiceContinued = "TableSessionServiceContinued";
         public const string WalkInTableOpened = "WalkInTableOpened";
         public const string WalkInTableCompleted = "WalkInTableCompleted";
@@ -212,7 +213,8 @@ namespace ECafe.Application.Common.Audit
             new(114, FeedbackMessageAdded, "Müraciətə mesaj əlavə edildi"),
             new(115, FeedbackResolved, "Müraciət həll edildi"),
             new(116, FeedbackReopened, "Müraciət yenidən açıldı"),
-            new(117, ManualPaymentRecorded, "Faktiki nağd/POS ödənişi qeydə alındı")
+            new(117, ManualPaymentRecorded, "Faktiki nağd/POS ödənişi qeydə alındı"),
+            new(118, ClosedSaleCorrected, "Bağlanmış satış üçün uçot düzəlişi qeydə alındı")
         ];
 
         public static string GetDisplayName(string? action)

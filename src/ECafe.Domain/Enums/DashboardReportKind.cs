@@ -16,5 +16,10 @@ public enum DashboardReportKind
     Sales = 12,
     Purchases = 13,
     Production = 14,
-    ProductSales = 15
+    ProductSales = 15,
+    AccountSales = 16,
+    ProductProfit = 17,
+    WaiterSales = 18,
+    WaiterCommission = 19,
+    SalesCorrections = 20
 }

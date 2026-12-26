@@ -389,6 +389,105 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("category_translations", "catalog");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.ClosedSaleCorrection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<decimal>("CommissionRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("commission_rate");
+
+                    b.Property<decimal>("CommissionReduction")
+                        .HasPrecision(16, 6)
+                        .HasColumnType("numeric(16,6)")
+                        .HasColumnName("commission_reduction");
+
+                    b.Property<int>("ExpectedRemainingQuantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("expected_remaining_quantity");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_id");
+
+                    b.Property<int>("OrderItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at_utc");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<decimal>("SalesReduction")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("sales_reduction");
+
+                    b.Property<int>("SalesWaiterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("sales_waiter_id");
+
+                    b.Property<int>("TableSessionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_session_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("OrderItemId");
+
+                    b.HasIndex("SalesWaiterId");
+
+                    b.HasIndex("TableSessionId");
+
+                    b.HasIndex("ActorUserId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("RestaurantId", "RecordedAtUtc", "Id");
+
+                    b.ToTable("closed_sale_corrections", "ops", t =>
+                        {
+                            t.HasCheckConstraint("closed_sale_correction_amounts_ck", "quantity > 0 AND expected_remaining_quantity >= quantity AND sales_reduction > 0 AND commission_rate BETWEEN 0 AND 100 AND commission_reduction = sales_reduction * commission_rate / 100");
+
+                            t.HasCheckConstraint("closed_sale_correction_reason_ck", "kind IN ('wrong-sale', 'duplicate-sale') AND length(btrim(reason)) > 0 AND request_id <> '00000000-0000-0000-0000-000000000000'::uuid");
+                        });
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.EmailChangeRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -1927,6 +2026,19 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
 
+                    b.Property<DateTime?>("CommissionAccruedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("commission_accrued_at");
+
+                    b.Property<decimal?>("CommissionRatePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("commission_rate_percent");
+
+                    b.Property<int?>("CommissionWaiterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("commission_waiter_id");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2068,7 +2180,10 @@ namespace ECafe.Infrastructure.Migrations
 
                     b.HasIndex(new[] { "TableSessionId" }, "orders_table_session_id_idx");
 
-                    b.ToTable("orders", "ops");
+                    b.ToTable("orders", "ops", t =>
+                        {
+                            t.HasCheckConstraint("orders_commission_snapshot_ck", "(commission_waiter_id IS NULL AND commission_rate_percent IS NULL AND commission_accrued_at IS NULL) OR (commission_waiter_id IS NOT NULL AND commission_waiter_id > 0 AND commission_rate_percent IS NOT NULL AND commission_rate_percent BETWEEN 0 AND 100 AND served_at IS NOT NULL AND (commission_accrued_at IS NULL OR commission_accrued_at >= served_at))");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.OrderCancellationRequest", b =>
@@ -2196,6 +2311,11 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("cancelled_quantity");
 
+                    b.Property<decimal?>("CommissionBasisAtServing")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("commission_basis_at_serving");
+
                     b.Property<int?>("ConsumedQuantitySnapshot")
                         .HasColumnType("integer")
                         .HasColumnName("consumed_quantity_snapshot");
@@ -2280,6 +2400,8 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("order_items", "ops", t =>
                         {
                             t.HasCheckConstraint("order_items_cancelled_quantity_ck", "cancelled_quantity >= 0 AND cancelled_quantity <= quantity AND (consumed_quantity_snapshot IS NULL OR consumed_quantity_snapshot BETWEEN 0 AND quantity)");
+
+                            t.HasCheckConstraint("order_items_commission_basis_ck", "commission_basis_at_serving IS NULL OR commission_basis_at_serving >= 0");
                         });
                 });
 
@@ -4811,6 +4933,19 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("rating_count");
 
+                    b.Property<int>("ReportDayStartHour")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("report_day_start_hour");
+
+                    b.Property<long>("ReportDayVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L)
+                        .HasColumnName("report_day_version");
+
                     b.Property<int>("ReservationPreBlockMinutes")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -4902,6 +5037,8 @@ namespace ECafe.Infrastructure.Migrations
                             t.HasCheckConstraint("ck_restaurants_latitude_range", "latitude IS NULL OR (latitude >= -90 AND latitude <= 90)");
 
                             t.HasCheckConstraint("ck_restaurants_longitude_range", "longitude IS NULL OR (longitude >= -180 AND longitude <= 180)");
+
+                            t.HasCheckConstraint("ck_restaurants_report_day", "report_day_start_hour BETWEEN 0 AND 12 AND report_day_version > 0");
                         });
                 });
 
@@ -9199,6 +9336,45 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Language");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.ClosedSaleCorrection", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.OrderItem", null)
+                        .WithMany()
+                        .HasForeignKey("OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("SalesWaiterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.TableSession", null)
+                        .WithMany()
+                        .HasForeignKey("TableSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.EmailChangeRequest", b =>

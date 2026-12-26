@@ -156,6 +156,7 @@ namespace ECafe.Application
             services.AddScoped<ITableSessionBillingService, TableSessionBillingManager>();
             services.AddScoped<IManualSettlementService, ManualSettlementManager>();
             services.AddScoped<IOrderRefundService, OrderRefundManager>();
+            services.AddScoped<IClosedSaleCorrectionService, ClosedSaleCorrectionManager>();
             services.AddScoped<IKitchenOrderService, KitchenOrderManager>();
             services.AddScoped<IOrderStockService, OrderStockManager>();
             services.AddScoped<ICustomerOrderTrackingService, CustomerOrderTrackingManager>();

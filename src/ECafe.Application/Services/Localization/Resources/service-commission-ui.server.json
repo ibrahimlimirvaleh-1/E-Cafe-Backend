@@ -1,0 +1,47 @@
+{
+  "ui.paymentsReports.waiter-commission": {
+    "az": "Ofisiantın xidmət faizi",
+    "en": "Waiter service commission",
+    "ru": "Комиссия официанта за обслуживание"
+  },
+  "ui.paymentsReports.commissionCoverage": {
+    "az": "Yalnız tam ödənib bağlanmış hesablarda qeydə alınmış xidmət faizi göstərilir. Tarixi dərəcəsi olmayan satışlar yekuna daxil deyil.",
+    "en": "Only recorded commission from fully paid, closed accounts is shown. Sales without a historical rate are not included in the total.",
+    "ru": "Показана только учтённая комиссия по полностью оплаченным и закрытым счетам. Продажи без исторической ставки не входят в итог."
+  },
+  "ui.paymentsReports.commissionEmpty": {
+    "az": "Bu dövrdə qeydə alınmış xidmət faizi yoxdur.",
+    "en": "No recorded service commission in this period.",
+    "ru": "За этот период нет учтённой комиссии за обслуживание."
+  },
+  "ui.paymentsReports.metric.commissionOrders": {
+    "az": "Faiz qeydi olan sifarişlər",
+    "en": "Orders with commission records",
+    "ru": "Заказы с учтённой комиссией"
+  },
+  "ui.paymentsReports.metric.commissionBasis": {
+    "az": "Faiz üçün satış məbləği",
+    "en": "Sales eligible for commission",
+    "ru": "Сумма продаж для расчёта комиссии"
+  },
+  "ui.paymentsReports.metric.knownCommissionAmount": {
+    "az": "Qeydə alınmış xidmət faizi",
+    "en": "Recorded service commission",
+    "ru": "Учтённая комиссия за обслуживание"
+  },
+  "ui.paymentsReports.column.commissionAccruedAt": {
+    "az": "Hesabın bağlandığı vaxt",
+    "en": "Account closed at",
+    "ru": "Время закрытия счёта"
+  },
+  "ui.paymentsReports.column.commissionBasis": {
+    "az": "Faiz üçün satış məbləği",
+    "en": "Sales eligible for commission",
+    "ru": "Сумма продаж для расчёта комиссии"
+  },
+  "ui.paymentsReports.column.commissionRate": {
+    "az": "Təqdimat vaxtındakı dərəcə",
+    "en": "Rate at time of service",
+    "ru": "Ставка на момент подачи"
+  }
+}

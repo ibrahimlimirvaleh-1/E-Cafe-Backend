@@ -34,10 +34,10 @@ internal sealed partial class PublicRestaurantCatalogFixture : IAsyncDisposable
     internal RestaurantManager Service { get; }
 
     /// <summary>Həqiqi repository, mapper və depozit xidmətini yalnız test DB-də sabit saatla birləşdirir.</summary>
-    internal PublicRestaurantCatalogFixture(ECafeDbContext? db = null, DateTimeOffset? now = null)
+    internal PublicRestaurantCatalogFixture(ECafeDbContext? db = null, DateTimeOffset? now = null, DefaultHttpContext? http = null)
     {
         Db = db ?? new(new DbContextOptionsBuilder<ECafeDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
+        var accessor = new HttpContextAccessor { HttpContext = http ?? new DefaultHttpContext() };
         var mapper = new MapperConfiguration(options => options.AddProfile<RestaurantProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var configuration = new ConfigurationBuilder().Build();
         var restaurants = new RestaurantRepository(Db);

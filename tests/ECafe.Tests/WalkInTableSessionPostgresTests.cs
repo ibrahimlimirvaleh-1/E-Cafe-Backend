@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using AutoMapper;
 using ECafe.Application.Common.Audit;
+using ECafe.Application.DTOs.Dashboard;
 using ECafe.Application.DTOs.Order;
 using ECafe.Application.DTOs.TableSession;
+using ECafe.Application.Repositories.Dashboard;
 using ECafe.Application.Services.AuditLog.Abstract;
 using ECafe.Application.Services.InventoryMovement.Abstract;
 using ECafe.Application.Services.Notification.Abstract;
@@ -14,8 +16,10 @@ using ECafe.Application.Services.TableSessions.Concrete;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
 using ECafe.Infrastructure.Context;
 using ECafe.Infrastructure.Repositories;
+using ECafe.Infrastructure.Repositories.Dashboard;
 using ECafe.Infrastructure.Repositories.InventoryItem;
 using ECafe.Infrastructure.Repositories.InventoryMovement;
 using ECafe.Infrastructure.Repositories.Item;
@@ -255,7 +259,138 @@ public sealed partial class OrderStockPostgresTests
         Assert.Equal(0m, (await read.InventoryItems.SingleAsync()).QuantityReserved);
         Assert.Single(await read.InventoryMovements.ToListAsync());
         Assert.True(Assert.Single(await read.Payments.ToListAsync()).IsTest);
+        Assert.Null((await read.Orders.SingleAsync(order => order.Id == orderId)).CommissionAccruedAt);
         Assert.Empty(await read.Reservations.ToListAsync());
+    }
+
+    [StockPostgresFact]
+    public async Task ServiceCommissionPostgresPreservesServedRatesAndBooksEachWaiterOnlyOnPaidClose()
+    {
+        await using var fixture = await WalkInDatabaseAsync();
+        var request = await WalkInRequestAsync(fixture);
+        await using var db = fixture.Context();
+        var sessionId = (await WalkInService(db).OpenAsync(1001, request)).Id;
+        var assembly = db.GetService<IMigrationsAssembly>();
+        var entry = assembly.Migrations.Single(pair => pair.Key.EndsWith("_AddServedSaleCommission", StringComparison.Ordinal));
+        var migration = assembly.CreateMigration(entry.Value, db.Database.ProviderName!);
+        var generator = db.GetService<IMigrationsSqlGenerator>();
+        var down = generator.Generate(migration.DownOperations);
+        foreach (var command in down) await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in generator.Generate(migration.UpOperations)) await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        Assert.Equal(sessionId, (await db.TableSessions.SingleAsync()).Id);
+        var restaurant = await db.Restaurants.SingleAsync();
+        restaurant.ServiceFeePercent = 5m;
+        var firstWaiter = await db.UserRestaurants.SingleAsync(user => user.UserId == 1001);
+        firstWaiter.ServiceFeePercent = null;
+        var secondWaiter = await db.UserRestaurants.SingleAsync(user => user.UserId == 1005);
+        secondWaiter.ServiceFeePercent = 0m;
+        await db.SaveChangesAsync();
+        var first = await ServeCommissionFixtureOrderAsync(db, sessionId, 1001, 40m);
+        Assert.Equal(5m, (await db.Orders.SingleAsync(order => order.Id == first)).CommissionRatePercent);
+
+        firstWaiter.ServiceFeePercent = 7m;
+        await db.SaveChangesAsync();
+        var second = await ServeCommissionFixtureOrderAsync(db, sessionId, 1001, 60m);
+        await WalkInOrderService(db).MarkServedAsync(1001, sessionId, first);
+        var session = await db.TableSessions.SingleAsync();
+        session.WaiterUserId = 1005;
+        await db.SaveChangesAsync();
+        var zero = await ServeCommissionFixtureOrderAsync(db, sessionId, 1005, 10m);
+        secondWaiter.ServiceFeePercent = 7m;
+        await db.SaveChangesAsync();
+        var third = await ServeCommissionFixtureOrderAsync(db, sessionId, 1005, 40m);
+
+        var notPaid = await Assert.ThrowsAsync<BusinessRuleException>(
+            () => WalkInService(db, actor: 1003).CompleteAsync(1001, sessionId));
+        Assert.Equal(ErrorCode.SessionBillUnpaid, notPaid.Code);
+        Assert.False(await db.Orders.AnyAsync(order => order.CommissionAccruedAt != null));
+
+        var billingSession = await new TableSessionRepository(db, new WalkInClock()).GetForBillingAsync(sessionId, true, default);
+        var bill = ECafe.Domain.Policies.TableSessionBillingPolicy.Calculate(billingSession!);
+        db.Payments.Add(new()
+        {
+            RestaurantId = 1001, TableSessionId = sessionId, IsManual = true, ManualRequestId = Guid.NewGuid(),
+            PaymentMethodId = 4002, PaymentStatusId = 3002, Amount = 100m, BillFingerprint = bill.Fingerprint,
+            PaidAt = WalkInNow, CreatedByUserId = 1003
+        });
+        db.Payments.Add(new()
+        {
+            RestaurantId = 1001, TableSessionId = sessionId, PaymentMethodId = 4003, PaymentStatusId = 3002,
+            Amount = 50m, BillFingerprint = bill.Fingerprint, PaidAt = WalkInNow, CreatedByUserId = 1003,
+            ProviderName = "fixture", ProviderRef = Guid.NewGuid().ToString()
+        });
+        await db.SaveChangesAsync();
+
+        var closeTime = WalkInNow.AddDays(1);
+        var manager = WalkInService(db, actor: 1003, clock: new WalkInClock(closeTime));
+        await manager.CompleteAsync(1001, sessionId);
+        await manager.CompleteAsync(1001, sessionId);
+        db.ChangeTracker.Clear();
+        var orders = await db.Orders.Where(order => order.TableSessionId == sessionId)
+            .Include(order => order.OrderItems).ToDictionaryAsync(order => order.Id);
+        Assert.Equal(0m, orders[zero].CommissionRatePercent);
+        Assert.Equal(1001, orders[first].CommissionWaiterId);
+        Assert.Equal(1001, orders[second].CommissionWaiterId);
+        Assert.Equal(1005, orders[third].CommissionWaiterId);
+        Assert.All(orders.Values, order => Assert.Equal(closeTime, order.CommissionAccruedAt));
+        Assert.False(await db.Orders.AnyAsync(order => order.TableSessionId != sessionId && order.CommissionAccruedAt != null));
+        var fees = orders.Values.GroupBy(order => order.CommissionWaiterId!.Value)
+            .ToDictionary(group => group.Key, group => group.Sum(order =>
+                order.OrderItems.Sum(line => line.CommissionBasisAtServing!.Value) * order.CommissionRatePercent!.Value / 100m));
+        Assert.Equal(6.20m, fees[1001]);
+        Assert.Equal(2.80m, fees[1005]);
+
+        var payment = await db.Payments.SingleAsync(row => !row.IsManual);
+        payment.RefundedAt = closeTime.AddDays(1);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        Assert.Equal(closeTime, (await db.Orders.SingleAsync(order => order.Id == first)).CommissionAccruedAt);
+
+        var repo = new DashboardRepository(db);
+        var scope = new DashboardScope(1004, RoleCode.Owner, 1001, false);
+        var options = await repo.GetWaiterCommissionFilterOptionsAsync(scope, default);
+        Assert.Equal(new[] { 1001, 1005 }, options.SalesWaiters.Select(waiter => waiter.Id).Order().ToArray());
+        Assert.Empty(options.PaymentMethodIds);
+        Assert.Empty(options.PaymentRecorders);
+        var report = new DashboardReportRequest { Kind = "waiter-commission", Period = "today" };
+        var day = SettlementReportPeriodPolicy.Resolve(report.Period, null, null, "Asia/Baku", closeTime, 0);
+        var data = await repo.GetFinanceReportAsync(scope, day, DashboardReportKind.WaiterCommission, report, false, default);
+        Assert.Equal(4, data.Detail!.Rows.Count);
+        Assert.Equal(9m, data.OperationalMetrics!.Single(metric => metric.Key == "knownCommissionAmount").Value);
+        report.SalesWaiterId = 1005;
+        var waiterData = await repo.GetFinanceReportAsync(scope, day, DashboardReportKind.WaiterCommission, report, true, default);
+        Assert.Equal(2.80m, waiterData.OperationalMetrics!.Single(metric => metric.Key == "knownCommissionAmount").Value);
+        var soldDay = SettlementReportPeriodPolicy.Resolve(report.Period, null, null, "Asia/Baku", WalkInNow, 0);
+        Assert.Empty((await repo.GetFinanceReportAsync(scope, soldDay, DashboardReportKind.WaiterCommission, report, false, default)).Detail!.Rows);
+        Assert.Empty((await repo.GetFinanceReportAsync(scope with { RestaurantId = 1002 }, day, DashboardReportKind.WaiterCommission, report, false, default)).Detail!.Rows);
+        await Assert.ThrowsAsync<ECafe.Application.Common.Exceptions.ForbiddenException>(
+            () => repo.GetFinanceReportAsync(scope with { Role = RoleCode.Manager, UserId = 1003 }, day,
+                DashboardReportKind.WaiterCommission, report, false, default));
+        report.Period = "year";
+        var year = SettlementReportPeriodPolicy.Resolve(report.Period, null, null, "Asia/Baku", closeTime, 0);
+        var yearly = await repo.GetFinanceReportAsync(scope, year, DashboardReportKind.WaiterCommission, report, false, default);
+        Assert.Equal(12, yearly.Months!.Count);
+
+        var blocked = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync(down[0].CommandText));
+        Assert.Equal("P0001", blocked.SqlState);
+        Assert.False(db.Database.HasPendingModelChanges());
+    }
+
+    /// <summary>Qiyməti və hazır vəziyyəti fixture-də qurur; təqdimatı və tarixi nüsxəni faktiki xidmətə həvalə edir.</summary>
+    private static async Task<int> ServeCommissionFixtureOrderAsync(ECafeDbContext db, int sessionId, int actor, decimal amount)
+    {
+        (await db.Items.SingleAsync()).BasePrice = amount;
+        await db.SaveChangesAsync();
+        var service = WalkInOrderService(db, actor);
+        var id = (await service.CreateForWaiterAsync(1001, sessionId, Guid.NewGuid(),
+            new() { Items = [new() { ItemId = 1001, Quantity = 1 }] })).Order.Id;
+        var order = await db.Orders.SingleAsync(row => row.Id == id);
+        order.StatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.Order, (int)OrderStatus.Ready);
+        order.SentToKitchenAt = WalkInNow;
+        order.ReadyAt = WalkInNow;
+        await db.SaveChangesAsync();
+        await service.MarkServedAsync(1001, sessionId, id);
+        return id;
     }
 
     [StockPostgresFact]
@@ -476,12 +611,12 @@ public sealed partial class OrderStockPostgresTests
             StatusId = StatusIds.Reservation(ReservationStatus.Confirmed) };
 
     /// <summary>Rezervasiyasız sessiyada mövcud qiymət nüsxəsi, idempotent sifariş və ofisiant xidmət qaydalarını real repository-lərlə işlədir.</summary>
-    private static OrderManager WalkInOrderService(ECafeDbContext db)
+    private static OrderManager WalkInOrderService(ECafeDbContext db, int actor = 1001)
     {
         var limits = Options.Create(new OrderCreationOptions());
         var sessions = new TableSessionRepository(db, new WalkInClock());
-        var access = new TableSessionManager(WalkInAccessor(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), sessions, new UserRestaurantRepository(db));
-        return new(WalkInAccessor(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new OrderRepository(db), new ItemRepository(db), sessions,
+        var access = new TableSessionManager(WalkInAccessor(actor), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), sessions, new UserRestaurantRepository(db));
+        return new(WalkInAccessor(actor), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new OrderRepository(db), new ItemRepository(db), sessions,
             access, new TableRepository(db), new Transactions(db), Mock.Of<IAuditLogService>(), new CreateWaiterOrderValidator(limits), limits, new WalkInClock());
     }
 
