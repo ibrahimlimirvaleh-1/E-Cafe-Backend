@@ -9,7 +9,7 @@ public static class DashboardReportCatalog
     [
         new(DashboardReportKind.Orders, "orders", false, true),
         new(DashboardReportKind.Reservations, "reservations", false, true),
-        new(DashboardReportKind.Payments, "payments", true, false),
+        new(DashboardReportKind.Payments, "payments", true, false, DashboardReportProfile.PaymentReceipts),
         new(DashboardReportKind.Products, "products", false, true),
         new(DashboardReportKind.Kitchen, "kitchen", false, true),
         new(DashboardReportKind.Cancellations, "cancellations", false, true),
@@ -18,10 +18,15 @@ public static class DashboardReportCatalog
         new(DashboardReportKind.Settlements, "settlements", true, false),
         new(DashboardReportKind.Branches, "branches", true, false),
         new(DashboardReportKind.Stock, "stock", false, true),
-        new(DashboardReportKind.Sales, "sales", false, false),
-        new(DashboardReportKind.Purchases, "purchases", false, false),
-        new(DashboardReportKind.Production, "production", false, false),
-        new(DashboardReportKind.ProductSales, "product-sales", false, false)
+        new(DashboardReportKind.Sales, "sales", false, false, DashboardReportProfile.Sales),
+        new(DashboardReportKind.Purchases, "purchases", false, false, DashboardReportProfile.OtherFinance),
+        new(DashboardReportKind.Production, "production", false, false, DashboardReportProfile.OtherFinance),
+        new(DashboardReportKind.ProductSales, "product-sales", false, false, DashboardReportProfile.OtherFinance),
+        new(DashboardReportKind.AccountSales, "account-sales", false, false, DashboardReportProfile.Sales),
+        new(DashboardReportKind.ProductProfit, "product-profit", false, false, DashboardReportProfile.Sales),
+        new(DashboardReportKind.WaiterSales, "waiter-sales", false, false, DashboardReportProfile.Sales),
+        new(DashboardReportKind.WaiterCommission, "waiter-commission", false, false, DashboardReportProfile.WaiterCommission),
+        new(DashboardReportKind.SalesCorrections, "sales-corrections", false, false, DashboardReportProfile.SalesCorrections)
     ]);
 
     private static readonly IReadOnlyDictionary<string, DashboardReportDefinition> ByCode = All.ToDictionary(row => row.Code, StringComparer.Ordinal);

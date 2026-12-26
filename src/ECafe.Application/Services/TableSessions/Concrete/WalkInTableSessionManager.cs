@@ -102,8 +102,9 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
             throw new BusinessRuleException(ErrorCode.WalkInRequestConflict);
         var bill = await sessions.GetForBillingAsync(session.Id, true, cancellationToken)
             ?? throw new NotFoundException(ErrorCode.TableSessionNotFound);
-        TableSessionBillingPolicy.EnsureCanClose(bill);
-        session.ClosedAt = Now();
+        var closedAt = Now();
+        ServiceCommissionPolicy.AccrueAtClose(bill, closedAt);
+        session.ClosedAt = closedAt;
         session.StatusId = StatusIds.TableSession(TableSessionStatus.Closed);
         await sessions.SaveChangesAsync();
         await audit.RecordRestaurantActionAsync(restaurantId, AuditActions.WalkInTableCompleted,

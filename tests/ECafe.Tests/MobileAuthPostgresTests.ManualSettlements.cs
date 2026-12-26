@@ -226,8 +226,8 @@ public sealed partial class MobileAuthPostgresTests
         await using var fixture = await ManualSettlementPgDatabaseAsync();
         await using var db = fixture.Context();
         var migrations = db.Database.GetMigrations().ToArray();
-        var current = migrations[^1];
-        var previous = migrations[^2];
+        var current = migrations.Single(name => name.EndsWith("_AddManualSessionPayments", StringComparison.Ordinal));
+        var previous = migrations[Array.IndexOf(migrations, current) - 1];
         Assert.EndsWith("_AddManualSessionPayments", current);
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (

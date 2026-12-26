@@ -36,8 +36,8 @@ public sealed partial class DashboardRepository
             for (var month = 1; month <= 12; month++)
             {
                 var day = new DateOnly(period.From.Year, month, 1);
-                var start = SettlementReportPeriodPolicy.Boundary(day, request.DayStartHour, period.TimeZone);
-                var end = SettlementReportPeriodPolicy.Boundary(day.AddMonths(1), request.DayStartHour, period.TimeZone);
+                var start = SettlementReportPeriodPolicy.Boundary(day, request.DayStartHour ?? 0, period.TimeZone);
+                var end = SettlementReportPeriodPolicy.Boundary(day.AddMonths(1), request.DayStartHour ?? 0, period.TimeZone);
                 var sum = await query.Where(row => row.CreatedAt >= start && row.CreatedAt < end).GroupBy(_ => 1)
                     .Select(group => new { Amount = group.Sum(row => row.CostAmount >= 0 ? row.CostAmount ?? 0 : 0), Missing = group.Count(row => row.CostAmount == null || row.CostAmount < 0) }).SingleOrDefaultAsync(token);
                 months.Add(new(month, null, sum is { Missing: > 0 } ? null : sum?.Amount ?? 0, sum is { Missing: > 0 }));

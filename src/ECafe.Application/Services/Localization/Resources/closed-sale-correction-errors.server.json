@@ -1,0 +1,22 @@
+{
+  "api.error.ClosedSaleCorrectionInvalid": {
+    "az": "Düzəlişin səbəbini, növünü və miqdarını yoxlayın.",
+    "en": "Check the correction reason, type, and quantity.",
+    "ru": "Проверьте причину, тип и количество для исправления."
+  },
+  "api.error.ClosedSaleCorrectionChanged": {
+    "az": "Bu satış düzəliş üçün uyğun deyil və ya qalan miqdar dəyişib.",
+    "en": "This sale is not eligible for correction, or the remaining quantity has changed.",
+    "ru": "Эту продажу нельзя исправить или оставшееся количество изменилось."
+  },
+  "api.error.ClosedSaleCorrectionRequestConflict": {
+    "az": "Bu sorğu açarı başqa düzəliş üçün istifadə edilib.",
+    "en": "This request key was used for a different correction.",
+    "ru": "Этот ключ запроса уже использован для другого исправления."
+  },
+  "api.error.ClosedSaleCorrectionRequestNotFound": {
+    "az": "Bu düzəlişin saxlanmış nəticəsi tapılmadı.",
+    "en": "No saved result was found for this correction.",
+    "ru": "Сохранённый результат этого исправления не найден."
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "ui.paymentsReports.sales-corrections": {
+    "az": "Satış düzəlişləri",
+    "en": "Sales corrections",
+    "ru": "Корректировки продаж"
+  },
+  "ui.reports160.viewCorrections": {
+    "az": "Düzəlişlərə bax",
+    "en": "View corrections",
+    "ru": "Смотреть корректировки"
+  },
+  "ui.reports160.originalAccount": {
+    "az": "İlkin hesab",
+    "en": "Original account",
+    "ru": "Исходный счёт"
+  },
+  "ui.reports160.originalOrder": {
+    "az": "İlkin sifariş",
+    "en": "Original order",
+    "ru": "Исходный заказ"
+  },
+  "ui.reports160.allTimeAccountTotals": {
+    "az": "Hesabın bütün dövrlər üzrə yekunu",
+    "en": "Account totals across all periods",
+    "ru": "Итоги счёта за все периоды"
+  },
+  "ui.paymentsReports.metric.saleCorrectionCount": {
+    "az": "Düzəliş sayı",
+    "en": "Corrections",
+    "ru": "Корректировки"
+  },
+  "ui.paymentsReports.metric.salesAdjustment": {
+    "az": "Satış fərqi",
+    "en": "Sales adjustment",
+    "ru": "Корректировка продаж"
+  },
+  "ui.paymentsReports.metric.commissionAdjustment": {
+    "az": "Xidmət faizi fərqi",
+    "en": "Commission adjustment",
+    "ru": "Корректировка комиссии"
+  },
+  "ui.paymentsReports.metric.netSalesAmount": {
+    "az": "Düzəlişdən sonra satış",
+    "en": "Net sales after corrections",
+    "ru": "Продажи после корректировок"
+  },
+  "ui.paymentsReports.metric.netCommissionAmount": {
+    "az": "Düzəlişdən sonra xidmət faizi",
+    "en": "Net commission after corrections",
+    "ru": "Комиссия после корректировок"
+  },
+  "ui.paymentsReports.metric.accountOriginalSales": {
+    "az": "Hesabın ilkin satışı",
+    "en": "Original account sales",
+    "ru": "Исходная сумма продаж по счёту"
+  },
+  "ui.paymentsReports.metric.accountNetSales": {
+    "az": "Hesabın düzəlişdən sonrakı satışı",
+    "en": "Corrected account sales",
+    "ru": "Продажи по счёту после корректировок"
+  },
+  "ui.paymentsReports.metric.accountOriginalCommission": {
+    "az": "Hesabın ilkin xidmət faizi",
+    "en": "Original account commission",
+    "ru": "Исходная комиссия по счёту"
+  },
+  "ui.paymentsReports.metric.accountNetCommission": {
+    "az": "Hesabın düzəlişdən sonrakı faizi",
+    "en": "Corrected account commission",
+    "ru": "Комиссия по счёту после корректировок"
+  },
+  "ui.paymentsReports.column.orderItemId": {
+    "az": "Sifariş sətri",
+    "en": "Order line",
+    "ru": "Позиция заказа"
+  },
+  "ui.paymentsReports.column.recordedAt": {
+    "az": "Düzəliş vaxtı",
+    "en": "Correction recorded at",
+    "ru": "Время корректировки"
+  },
+  "ui.paymentsReports.column.adjustmentKind": {
+    "az": "Düzəlişin növü",
+    "en": "Correction type",
+    "ru": "Тип корректировки"
+  },
+  "ui.paymentsReports.column.correctedQuantity": {
+    "az": "Düzəldilən miqdar",
+    "en": "Corrected quantity",
+    "ru": "Исправленное количество"
+  },
+  "ui.paymentsReports.column.salesAdjustment": {
+    "az": "Satış fərqi",
+    "en": "Sales adjustment",
+    "ru": "Корректировка продаж"
+  },
+  "ui.paymentsReports.column.commissionAdjustment": {
+    "az": "Xidmət faizi fərqi",
+    "en": "Commission adjustment",
+    "ru": "Корректировка комиссии"
+  },
+  "ui.operationalReports.value.wrong-sale": {
+    "az": "Səhv satış",
+    "en": "Incorrect sale",
+    "ru": "Ошибочная продажа"
+  },
+  "ui.operationalReports.value.duplicate-sale": {
+    "az": "Təkrar satış",
+    "en": "Duplicate sale",
+    "ru": "Дублированная продажа"
+  },
+  "ui.saleCorrection.title": {
+    "az": "Bağlanmış satışın düzəlişi",
+    "en": "Closed-sale correction",
+    "ru": "Корректировка закрытой продажи"
+  },
+  "ui.saleCorrection.product": {
+    "az": "Məhsul",
+    "en": "Product",
+    "ru": "Товар"
+  },
+  "ui.saleCorrection.quantity": {
+    "az": "Miqdar",
+    "en": "Quantity",
+    "ru": "Количество"
+  },
+  "ui.saleCorrection.remaining": {
+    "az": "Düzəldilə bilən qalıq",
+    "en": "Remaining correctable quantity",
+    "ru": "Остаток для корректировки"
+  },
+  "ui.saleCorrection.reason": {
+    "az": "Düzəlişin səbəbi",
+    "en": "Correction reason",
+    "ru": "Причина корректировки"
+  },
+  "ui.saleCorrection.review": {
+    "az": "Düzəlişi yoxla",
+    "en": "Review correction",
+    "ru": "Проверить корректировку"
+  },
+  "ui.saleCorrection.confirm": {
+    "az": "Düzəlişi qeydə al",
+    "en": "Record correction",
+    "ru": "Записать корректировку"
+  },
+  "ui.saleCorrection.back": {
+    "az": "Redaktəyə qayıt",
+    "en": "Back to edit",
+    "ru": "К редактированию"
+  },
+  "ui.saleCorrection.accountingOnly": {
+    "az": "Düzəliş ayrıca uçot qeydi yaradır. Ödəniş qaytarılmır və ilkin sifariş dəyişmir.",
+    "en": "This creates a separate accounting entry. It does not refund the payment or change the original order.",
+    "ru": "Будет создана отдельная учётная запись. Платёж не возвращается, исходный заказ не меняется."
+  },
+  "ui.saleCorrection.recorded": {
+    "az": "Düzəliş qeydə alındı",
+    "en": "Correction recorded",
+    "ru": "Корректировка записана"
+  },
+  "ui.saleCorrection.checkResult": {
+    "az": "Nəticəni yoxla",
+    "en": "Check result",
+    "ru": "Проверить результат"
+  },
+  "ui.saleCorrection.retrySame": {
+    "az": "Eyni düzəlişi təkrar göndər",
+    "en": "Retry the same correction",
+    "ru": "Повторить ту же корректировку"
+  },
+  "ui.saleCorrection.checkUncertain": {
+    "az": "Nəticə təsdiqlənməyib. Bu düzəlişin nəticəsini yoxla.",
+    "en": "The result is unconfirmed. Check this correction before proceeding.",
+    "ru": "Результат не подтверждён. Сначала проверьте эту корректировку."
+  },
+  "ui.saleCorrection.notRecorded": {
+    "az": "Düzəliş hələ qeydə alınmayıb. Eyni sorğunu təkrar göndərə bilərsən.",
+    "en": "The correction is not recorded. You can retry the same request.",
+    "ru": "Корректировка не записана. Можно повторить тот же запрос."
+  },
+  "ui.saleCorrection.stale": {
+    "az": "Düzəldilə bilən miqdar dəyişib. Cari qalığı yoxla.",
+    "en": "The correctable quantity changed. Check the current quantity.",
+    "ru": "Доступное количество изменилось. Проверьте текущий остаток."
+  },
+  "ui.saleCorrection.recoveryUnavailable": {
+    "az": "Düzəlişin bərpası mümkün deyil. Yeni düzəliş göndərilmədi.",
+    "en": "Correction recovery is unavailable. No new correction was sent.",
+    "ru": "Восстановление недоступно. Новая корректировка не отправлена."
+  },
+  "ui.saleCorrection.loadFailed": {
+    "az": "Düzəliş məlumatı yüklənmədi.",
+    "en": "Could not load correction details.",
+    "ru": "Не удалось загрузить данные корректировки."
+  }
+}

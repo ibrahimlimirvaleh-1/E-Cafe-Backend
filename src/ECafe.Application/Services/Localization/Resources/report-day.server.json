@@ -1,0 +1,7 @@
+{
+  "api.error.ReportDayChanged": {
+    "az": "Hesabat gününün ayarı dəyişib. Cari məlumatı yeniləyin.",
+    "en": "The report day setting changed. Refresh the current details.",
+    "ru": "Настройка отчётного дня изменилась. Обновите данные."
+  }
+}

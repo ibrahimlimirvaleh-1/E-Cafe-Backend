@@ -687,9 +687,8 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
 
         session = await _tableSessionRepository.GetForBillingAsync(session.Id, true, cancellationToken)
             ?? throw new NotFoundException(ErrorCode.TableSessionNotFound);
-        TableSessionBillingPolicy.EnsureCanClose(session);
-
         nowUtc = DateTime.UtcNow;
+        ServiceCommissionPolicy.AccrueAtClose(session, nowUtc);
         session.StatusId = StatusIds.TableSession(TableSessionStatus.Closed);
         session.ClosedAt = nowUtc;
         reservation.StatusId = completedStatusId;

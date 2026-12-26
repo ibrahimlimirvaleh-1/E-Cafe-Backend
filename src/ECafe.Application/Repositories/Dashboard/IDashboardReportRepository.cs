@@ -11,4 +11,5 @@ public interface IDashboardReportRepository
     Task<DashboardReportData> GetFinanceReportAsync(DashboardScope scope, DashboardPeriod period, DashboardReportKind kind,
         DashboardReportRequest request, bool export, CancellationToken cancellationToken);
     Task<DashboardFinanceFilterOptions> GetFinanceFilterOptionsAsync(DashboardScope scope, CancellationToken cancellationToken);
+    Task<DashboardFinanceFilterOptions> GetWaiterCommissionFilterOptionsAsync(DashboardScope scope, CancellationToken cancellationToken);
 }

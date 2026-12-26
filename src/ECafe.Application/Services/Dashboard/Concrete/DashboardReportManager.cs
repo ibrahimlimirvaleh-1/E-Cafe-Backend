@@ -31,33 +31,68 @@ public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMappe
     {
         DashboardScopePolicy.Validate(role, IsCurrentUserSuperAdmin(), request.RestaurantId, request.PageIndex, request.PaymentMode);
         var kind = DashboardReportPolicy.Resolve(role, request.Kind, request.StatusId, request.PaymentEvent);
-        if (role == RoleCode.SuperAdmin && !request.RestaurantId.HasValue &&
-            kind is DashboardReportKind.Sales or DashboardReportKind.Purchases or DashboardReportKind.Production or DashboardReportKind.ProductSales)
+        var definition = DashboardReportCatalog.Get(kind);
+        if (role == RoleCode.SuperAdmin && !request.RestaurantId.HasValue && definition.RequiresFinanceQuery)
             throw new BadRequestException(ErrorCode.RestaurantContextRequired);
-        var hasFilters = request.PaymentMethodId.HasValue || request.SalesWaiterId.HasValue || request.PaymentRecorderId.HasValue;
-        if (request.PaymentMethodId is not (null or 4001 or 4002 or 4003 or 4004) ||
-            request.SalesWaiterId is <= 0 || request.PaymentRecorderId is <= 0 ||
-            hasFilters && kind is not (DashboardReportKind.Sales or DashboardReportKind.Payments) ||
-            request.ProductView is not (DashboardFilterCodes.ProductView.Sales or DashboardFilterCodes.ProductView.NeverSold) ||
-            kind != DashboardReportKind.ProductSales && request.ProductView != DashboardFilterCodes.ProductView.Sales)
-            throw new BadRequestException(ErrorCode.DashboardFilterInvalid);
+        var hasFilters = ValidateFinanceFilters(request, definition);
+        ValidateDetailFilters(request, definition);
         var scope = new DashboardScope(GetCurrentUserId(), role, request.RestaurantId, request.PaymentMode == DashboardFilterCodes.PaymentMode.Test);
         var access = await accessRepository.ResolveAccessAsync(scope, cancellationToken)
             ?? throw new ForbiddenException(ErrorCode.AccessDenied);
         var now = clock.GetUtcNow();
-        var extended = kind is DashboardReportKind.Sales or DashboardReportKind.Purchases or DashboardReportKind.Production or DashboardReportKind.ProductSales;
-        var period = extended || kind == DashboardReportKind.Payments
-            ? SettlementReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, request.DayStartHour)
-            : DashboardReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, request.DayStartHour);
-        var data = extended || hasFilters
+        var effectiveHour = request.DayStartHour ?? access.ReportDayStartHour;
+        var period = SettlementReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, effectiveHour);
+        // Repository və mapper eyni effektiv saatı alır; client sorğusunun obyektinə mutasiya edilmir.
+        request = CopyWithHour(request, effectiveHour);
+        var data = definition.RequiresFinanceQuery || hasFilters
             ? await reports.GetFinanceReportAsync(scope, period, kind, request, export, cancellationToken)
             : await reports.GetReportAsync(scope, period, kind, request.StatusId, request.PaymentEvent, request.PageIndex, export, cancellationToken);
-        if ((extended || hasFilters) && await accessRepository.ResolveAccessAsync(scope, cancellationToken) == null)
+        if (await accessRepository.ResolveAccessAsync(scope, cancellationToken) == null)
             throw new ForbiddenException(ErrorCode.AccessDenied);
-        var options = kind is DashboardReportKind.Sales or DashboardReportKind.Payments
-            ? await reports.GetFinanceFilterOptionsAsync(scope, cancellationToken) : null;
+        var options = await ReadFilterOptionsAsync(scope, definition, cancellationToken);
         if (options != null && await accessRepository.ResolveAccessAsync(scope, cancellationToken) == null)
             throw new ForbiddenException(ErrorCode.AccessDenied);
         return DashboardReportResponseMapper.Map(role, request, period, now.UtcDateTime, kind, data, export) with { FilterOptions = options };
     }
+
+    /// <summary>Maliyyə filtrlərini yoxlayır və verilmiş filtrlərin sorğunu maliyyə repository-sinə yönləndirməsini bildirir.</summary>
+    private static bool ValidateFinanceFilters(DashboardReportRequest request, DashboardReportDefinition definition)
+    {
+        var hasReceiptFilters = request.PaymentMethodId.HasValue || request.PaymentRecorderId.HasValue;
+        var hasWaiterFilter = request.SalesWaiterId.HasValue;
+        if (!DashboardReceiptFilterPolicy.AllowsPaymentMethod(request.PaymentMethodId) ||
+            request.SalesWaiterId is <= 0 || request.PaymentRecorderId is <= 0 ||
+            hasReceiptFilters && !definition.SupportsReceiptFilters ||
+            hasWaiterFilter && !definition.SupportsWaiterFilter ||
+            definition.RequiresRealPayments && request.PaymentMode != DashboardFilterCodes.PaymentMode.Real)
+            throw new BadRequestException(ErrorCode.DashboardFilterInvalid);
+        return hasReceiptFilters || hasWaiterFilter;
+    }
+
+    /// <summary>Detalın hansı hesabat növündə istifadə edilə bildiyini və məhsul seçimini ayrıca yoxlayır.</summary>
+    private static void ValidateDetailFilters(DashboardReportRequest request, DashboardReportDefinition definition)
+    {
+        var hasSource = request.DataRestaurantId.HasValue || request.TableSessionId.HasValue || request.OrderId.HasValue;
+        if (request.DataRestaurantId is <= 0 || request.TableSessionId is <= 0 || request.OrderId is <= 0 || request.ItemId is <= 0 ||
+            hasSource && !definition.SupportsSourceDrilldown || request.ItemId.HasValue && !definition.SupportsItemDrilldown ||
+            request.ProductView is not (DashboardFilterCodes.ProductView.Sales or DashboardFilterCodes.ProductView.NeverSold) ||
+            definition.Kind != DashboardReportKind.ProductSales && request.ProductView != DashboardFilterCodes.ProductView.Sales)
+            throw new BadRequestException(ErrorCode.DashboardFilterInvalid);
+    }
+
+    /// <summary>Hesabatın dəstəklədiyi canlı filtr seçimlərini qaytarır; faiz hesabatında yalnız ofisiant seçimi qalır.</summary>
+    private async Task<DashboardFinanceFilterOptions?> ReadFilterOptionsAsync(DashboardScope scope, DashboardReportDefinition definition,
+        CancellationToken token)
+    {
+        if (definition.SupportsReceiptFilters) return await reports.GetFinanceFilterOptionsAsync(scope, token);
+        return definition.SupportsWaiterFilter ? await reports.GetWaiterCommissionFilterOptionsAsync(scope, token) : null;
+    }
+
+    /// <summary>İstifadəçinin tarix filtrini dəyişmədən saxlanmış restoran saatını bu oxuma üçün sabitləşdirir.</summary>
+    private static DashboardReportRequest CopyWithHour(DashboardReportRequest request, int hour)
+        => new() { RestaurantId = request.RestaurantId, Period = request.Period, From = request.From, To = request.To,
+            PageIndex = request.PageIndex, PaymentMode = request.PaymentMode, DayStartHour = hour, Kind = request.Kind,
+            StatusId = request.StatusId, PaymentEvent = request.PaymentEvent, PaymentMethodId = request.PaymentMethodId,
+            SalesWaiterId = request.SalesWaiterId, PaymentRecorderId = request.PaymentRecorderId, ProductView = request.ProductView,
+            TableSessionId = request.TableSessionId, DataRestaurantId = request.DataRestaurantId, OrderId = request.OrderId, ItemId = request.ItemId };
 }

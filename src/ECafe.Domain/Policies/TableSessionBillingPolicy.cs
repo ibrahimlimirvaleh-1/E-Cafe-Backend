@@ -66,13 +66,14 @@ public static class TableSessionBillingPolicy
     }
 
     /// <summary>Həm menecer, həm ofisiant bağlanışında xidmətin tamamlandığını və hesabın borcsuz olduğunu məcburi yoxlayır.</summary>
-    public static void EnsureCanClose(TableSession session)
+    public static TableSessionBill EnsureCanClose(TableSession session)
     {
         var bill = Calculate(session);
         if (bill.RequiresReview) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         if (bill.HasUnservedOrders) throw new BusinessRuleException(ErrorCode.SessionBillOrdersUnserved);
         if (bill.HasPendingPayment) throw new BusinessRuleException(ErrorCode.SessionBillPaymentPending);
         if (bill.RemainingAmount > 0) throw new BusinessRuleException(ErrorCode.SessionBillUnpaid);
+        return bill;
     }
 
     /// <summary>Ödənişin təsdiqini bir dəfə tətbiq edir; dəyişmiş hesaba aid uğuru borcdan çıxmaq əvəzinə yoxlama üçün işarələyir.</summary>

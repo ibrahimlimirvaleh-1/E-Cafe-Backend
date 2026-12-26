@@ -13,6 +13,6 @@ public static class DashboardReportResponseMapper
         => new(request.Kind, nowUtc, period.TimeZone, period.From, period.To, request.PaymentMode,
             data.OperationalMetrics ?? DashboardReportMetricMapper.Map(kind, role, data.Totals), data.Orders, data.Reservations, data.Payments,
             export ? 1 : request.PageIndex, export ? DashboardReportPolicy.ExportLimit : DashboardReportPolicy.PageSize, data.Totals.RowCount,
-            data.Detail, request.DayStartHour) { Months = data.Months, ProductRanks = data.ProductRanks,
+            data.Detail, request.DayStartHour ?? 0) { Months = data.Months, ProductRanks = data.ProductRanks,
                 ProductView = kind == DashboardReportKind.ProductSales ? request.ProductView : null };
 }

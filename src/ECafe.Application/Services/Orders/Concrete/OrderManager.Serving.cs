@@ -11,7 +11,7 @@ namespace ECafe.Application.Services.Orders.Concrete;
 
 public sealed partial class OrderManager
 {
-    /// <summary>Cari aktiv ofisiantın açıq sessiyasındakı hazır sifarişi masa kilidi altında bir dəfə təqdim edir; ilk vaxt və audit saxlanılır, maliyyə dəyişmir.</summary>
+    /// <summary>Hazır sifarişi masa kilidində bir dəfə təqdim edir; satış faizinin nüsxəsi və audit eyni əməliyyatdadır, ödəniş dəyişmir.</summary>
     public async Task<SessionOrderResponse> MarkServedAsync(int restaurantId, int tableSessionId, int orderId,
         CancellationToken cancellationToken = default)
     {
@@ -30,6 +30,9 @@ public sealed partial class OrderManager
         var fromStatusId = order.StatusId;
         if (OrderServingPolicy.Apply(order, _clock.GetUtcNow().UtcDateTime))
         {
+            if (order.WaiterUserId is > 0)
+                ServiceCommissionPolicy.CaptureServedSale(order,
+                    await _orders.GetServingCommissionRateAsync(restaurantId, order.WaiterUserId.Value, cancellationToken));
             await _orders.SaveChangesAsync();
             await _audit.RecordRestaurantActionAsync(restaurantId, AuditActions.OrderServed,
                 new { orderId, tableSessionId, tableId = order.TableId, servedByUserId = GetCurrentUserId(),

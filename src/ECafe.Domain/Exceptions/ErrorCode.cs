@@ -313,5 +313,10 @@ public enum ErrorCode
     ManualPaymentInvalid = 5189,
     ManualPaymentChanged = 5190,
     ManualPaymentRequestConflict = 5191,
-    ManualPaymentRequestNotFound = 5192
+    ManualPaymentRequestNotFound = 5192,
+    ReportDayChanged = 5193,
+    ClosedSaleCorrectionInvalid = 5194,
+    ClosedSaleCorrectionChanged = 5195,
+    ClosedSaleCorrectionRequestConflict = 5196,
+    ClosedSaleCorrectionRequestNotFound = 5197
 }

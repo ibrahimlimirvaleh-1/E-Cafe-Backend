@@ -1,0 +1,107 @@
+{
+  "ui.paymentsReports.account-sales": {
+    "az": "Hesab üzrə satış və qazanc",
+    "en": "Account sales and profit",
+    "ru": "Продажи и прибыль по счетам"
+  },
+  "ui.paymentsReports.product-profit": {
+    "az": "Məhsul üzrə qazanc",
+    "en": "Product profit",
+    "ru": "Прибыль по продуктам"
+  },
+  "ui.paymentsReports.waiter-sales": {
+    "az": "Ofisiant satışları",
+    "en": "Waiter sales",
+    "ru": "Продажи официантов"
+  },
+  "ui.paymentsReports.metric.salesGroups": {
+    "az": "Qruplar",
+    "en": "Groups",
+    "ru": "Группы"
+  },
+  "ui.paymentsReports.column.restaurantId": {
+    "az": "Restoran nömrəsi",
+    "en": "Restaurant ID",
+    "ru": "Номер ресторана"
+  },
+  "ui.paymentsReports.column.sessionId": {
+    "az": "Hesab",
+    "en": "Account",
+    "ru": "Счёт"
+  },
+  "ui.paymentsReports.column.orderCount": {
+    "az": "Sifariş sayı",
+    "en": "Order count",
+    "ru": "Количество заказов"
+  },
+  "ui.paymentsReports.column.accountCount": {
+    "az": "Hesab sayı",
+    "en": "Account count",
+    "ru": "Количество счетов"
+  },
+  "ui.paymentsReports.column.salesWaiter": {
+    "az": "Satış ofisiantı",
+    "en": "Sales waiter",
+    "ru": "Официант продажи"
+  },
+  "ui.paymentsReports.column.feeAmount": {
+    "az": "Hesablanmış faiz məbləği",
+    "en": "Calculated fee amount",
+    "ru": "Начисленная сумма процента"
+  },
+  "ui.paymentsReports.column.paymentMethodIds": {
+    "az": "Ödəniş üsulları",
+    "en": "Payment methods",
+    "ru": "Способы оплаты"
+  },
+  "ui.paymentsReports.column.paymentRecorderIds": {
+    "az": "Ödənişi qeydə alanlar",
+    "en": "Payment recorders",
+    "ru": "Кто записал платежи"
+  },
+  "ui.reports160.details": {
+    "az": "Detala bax",
+    "en": "View details",
+    "ru": "Подробнее"
+  },
+  "ui.reports160.saleDetails": {
+    "az": "Satış detalları",
+    "en": "Sales details",
+    "ru": "Детали продаж"
+  },
+  "ui.reports160.globalDayStart": {
+    "az": "Ümumi hesabat gününün başlanğıcı",
+    "en": "Global reporting day starts at",
+    "ru": "Начало общего отчётного дня"
+  },
+  "ui.reports160.savedDayStart": {
+    "az": "Restoranın hesabat günü",
+    "en": "Restaurant reporting day",
+    "ru": "Отчётный день ресторана"
+  },
+  "ui.reports160.editDay": {
+    "az": "Ayarı redaktə et",
+    "en": "Edit setting",
+    "ru": "Изменить настройку"
+  },
+  "ui.reports160.checkSettingFirst": {
+    "az": "Nəticə dəqiqləşməyib. Yenidən saxlamadan əvvəl cari ayarı yoxlayın.",
+    "en": "The result is not confirmed. Check the current setting before saving again.",
+    "ru": "Результат не подтверждён. Проверьте текущую настройку перед повторным сохранением."
+  },
+  "ui.reports160.checkSetting": {
+    "az": "Cari ayarı yoxla",
+    "en": "Check current setting",
+    "ru": "Проверить текущую настройку"
+  },
+  "ui.reports160.currentSetting": {
+    "az": "Hazırda saxlanan saat",
+    "en": "Currently saved hour",
+    "ru": "Сохранённое время"
+  },
+  "ui.reports160.acceptSetting": {
+    "az": "Qaralamanı saxla və cari versiyadan davam et",
+    "en": "Keep draft and continue from current version",
+    "ru": "Сохранить черновик и продолжить с текущей версией"
+  }
+}
