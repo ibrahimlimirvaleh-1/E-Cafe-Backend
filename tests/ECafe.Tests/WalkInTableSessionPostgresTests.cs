@@ -422,18 +422,35 @@ public sealed partial class OrderStockPostgresTests
         await using var f = await WalkInDatabaseAsync();
         var request = await WalkInRequestAsync(f);
         int id;
-        await using (var db = f.Context()) id = (await WalkInService(db).OpenAsync(1001, request)).Id;
+        int paymentId;
+        await using (var db = f.Context())
+        {
+            id = (await WalkInService(db).OpenAsync(1001, request)).Id;
+            var legacy = LegacyTestBillPaymentFixture.Create(1001, id, 7);
+            db.Payments.Add(legacy);
+            await db.SaveChangesAsync();
+            paymentId = legacy.Id;
+        }
         await using (var db = f.Context())
             await Assert.ThrowsAsync<ECafe.Application.Common.Exceptions.NotFoundException>(() => WalkInService(db, actor: 1005).CompleteAsync(1001, id));
         await using (var db = f.Context())
             await Assert.ThrowsAsync<InvalidOperationException>(() => WalkInService(db, audit: FailingAudit()).CompleteAsync(1001, id));
-        await using (var db = f.Context()) Assert.Null((await db.TableSessions.SingleAsync()).ClosedAt);
+        await using (var db = f.Context())
+        {
+            Assert.Null((await db.TableSessions.SingleAsync()).ClosedAt);
+            Assert.Equal(ProviderOperationStatus.Pending, (await db.Payments.SingleAsync()).ProviderStatus);
+        }
         await using var a = f.Context();
         await using var b = f.Context();
         var audit = new Mock<IAuditLogService>();
         await Task.WhenAll(WalkInService(a, audit: audit).CompleteAsync(1001, id), WalkInService(b, actor: 1003, audit: audit).CompleteAsync(1001, id))
             .WaitAsync(TimeSpan.FromSeconds(20));
         Assert.Single(audit.Invocations, call => Equals(call.Arguments[1], AuditActions.WalkInTableCompleted));
+        await using var verify = f.Context();
+        var late = await WalkInBilling(verify).SimulateAsync(id, paymentId, ProviderOperationStatus.Succeeded, default);
+        Assert.Equal("Cancelled", late.Status);
+        Assert.Null(late.PaidAt);
+        Assert.NotNull((await verify.TableSessions.SingleAsync()).ClosedAt);
     }
 
     [StockPostgresFact]
@@ -471,7 +488,7 @@ public sealed partial class OrderStockPostgresTests
     }
 
     [StockPostgresFact]
-    public async Task WalkInPendingAndReviewPaymentsCannotBeBypassedByCompletion()
+    public async Task WalkInRealPendingAndReviewPaymentsCannotBeBypassedByCompletion()
     {
         foreach (var review in new[] { false, true })
         {
@@ -481,11 +498,15 @@ public sealed partial class OrderStockPostgresTests
             await using (var db = f.Context()) sessionId = (await WalkInService(db).OpenAsync(1001, request)).Id;
             await using (var db = f.Context())
             {
-                db.Payments.Add(new Payment { RestaurantId = 1001, TableSessionId = sessionId, CreatedByUserId = 1001,
-                    Amount = 3, CurrencyCode = "AZN", ProviderName = "simulation", ProviderRef = "walkin-pending", IsTest = true,
-                    BillFingerprint = new string('A', 64),
-                    PaymentMethodId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentMethod, (int)PaymentMethod.Online),
-                    PaymentStatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Pending), RequiresRefund = review });
+                var payment = LegacyTestBillPaymentFixture.Create(1001, sessionId, 3);
+                payment.CreatedByUserId = 1001;
+                payment.RequiresRefund = review;
+                if (!review)
+                {
+                    payment.IsTest = false;
+                    payment.ProviderName = "fixture-real-provider";
+                }
+                db.Payments.Add(payment);
                 await db.SaveChangesAsync();
             }
             await using (var db = f.Context())
@@ -495,6 +516,10 @@ public sealed partial class OrderStockPostgresTests
             }
             await using var read = f.Context();
             Assert.Null((await read.TableSessions.SingleAsync()).ClosedAt);
+            var unchanged = await read.Payments.SingleAsync();
+            Assert.Equal(StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Pending),
+                unchanged.PaymentStatusId);
+            Assert.Equal(ProviderOperationStatus.Pending, unchanged.ProviderStatus);
         }
     }
 

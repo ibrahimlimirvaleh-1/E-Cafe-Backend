@@ -52,7 +52,7 @@ public sealed class OrderRefundTests
     {
         var session = new TableSession { Orders = [new Order { Id = 1, StatusId = 2006, OrderItems =
             [new OrderItem { Id = 2, Quantity = 3, CancelledQuantity = 1, NameSnapshot = "Discounted", UnitPrice = 23, UnitPriceSnapshot = 20, LineTotal = 40 }] }] };
-        var bill = new TableSessionBill(40, 0, 0, 40, false, false, false, true, "test");
+        var bill = new TableSessionBill(40, 0, 0, 40, false, false, false, false, true, "test");
         var payment = Payment();
         payment.OrderLineSnapshotJson = OrderPaymentSnapshotPolicy.Capture(session, bill);
         var line = Assert.Single(OrderPaymentSnapshotPolicy.Read(payment)!);

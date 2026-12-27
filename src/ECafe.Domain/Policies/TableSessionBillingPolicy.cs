@@ -9,9 +9,6 @@ using StatusType = ECafe.Domain.Enums.StatusType;
 
 namespace ECafe.Domain.Policies;
 
-public sealed record TableSessionBill(decimal TotalAmount, decimal DepositCreditAmount, decimal PaidAmount,
-    decimal RemainingAmount, bool HasUnservedOrders, bool HasPendingPayment, bool RequiresReview, bool IsOpen, string Fingerprint);
-
 public static class TableSessionBillingPolicy
 {
     public const string Currency = CurrencyCodes.Azn;
@@ -46,21 +43,20 @@ public static class TableSessionBillingPolicy
         if (total > MaximumAmount) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         var deposit = GetDepositCredit(session, total);
         signature.Append("deposit:").Append(deposit.ToString("G29", CultureInfo.InvariantCulture));
-        var payments = session.Payments.Where(payment => !payment.IsDeleted &&
-            payment.TableSessionId == session.Id && payment.RestaurantId == session.RestaurantId &&
-            payment.ReservationId == null && payment.OrderId == null).ToList();
+        var payments = session.Payments.Where(payment => IsBillPayment(session, payment)).ToList();
         var paid = payments.Where(payment => payment.PaymentStatusId == PaymentStatusId(PaymentStatus.Paid) &&
             payment.PaidAt.HasValue && payment.RefundedAt == null && !payment.RequiresRefund && payment.Amount > 0 &&
             payment.CurrencyCode == Currency && (ManualPaymentPolicy.IsRecorded(payment) ||
             !payment.IsManual && !string.IsNullOrWhiteSpace(payment.ProviderName) &&
             !string.IsNullOrWhiteSpace(payment.ProviderRef))).Sum(payment => payment.Amount);
-        var pending = payments.Any(payment => payment.PaymentStatusId == PaymentStatusId(PaymentStatus.Pending));
+        var pending = payments.Where(IsPending).ToArray();
         if (payments.Any(ManualPaymentPolicy.IsRecorded) && ManualPaymentPolicy.HasTestFunds(session, deposit))
             throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         var review = payments.Any(payment => payment.RequiresRefund);
         var unserved = orders.Any(order => order.StatusId != OrderStatusId(OrderStatus.Served) &&
             order.StatusId != OrderStatusId(OrderStatus.Closed) || order.ServedAt == null);
-        return new(total, deposit, paid, Math.Max(0, total - deposit - paid), unserved, pending, review,
+        return new(total, deposit, paid, Math.Max(0, total - deposit - paid), unserved, pending.Length > 0,
+            pending.Any(payment => !CanCancelPendingSimulation(payment)), review,
             !session.IsDeleted && session.ClosedAt == null && session.StatusId == StatusIds.TableSession(TableSessionStatus.Open),
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(signature.ToString()))));
     }
@@ -71,10 +67,38 @@ public static class TableSessionBillingPolicy
         var bill = Calculate(session);
         if (bill.RequiresReview) throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         if (bill.HasUnservedOrders) throw new BusinessRuleException(ErrorCode.SessionBillOrdersUnserved);
-        if (bill.HasPendingPayment) throw new BusinessRuleException(ErrorCode.SessionBillPaymentPending);
+        if (bill.HasBlockingSettlementPayment) throw new BusinessRuleException(ErrorCode.SessionBillPaymentPending);
         if (bill.RemainingAmount > 0) throw new BusinessRuleException(ErrorCode.SessionBillUnpaid);
         return bill;
     }
+
+    /// <summary>Masa kilidi altında yalnız nəticəsiz simulyasiya qeydlərini ləğv edir; audit üçün onların ID-lərini qaytarır.</summary>
+    public static int[] CancelPendingSimulations(TableSession session)
+    {
+        var abandoned = session.Payments.Where(payment => IsBillPayment(session, payment) && IsPending(payment) &&
+            CanCancelPendingSimulation(payment)).ToArray();
+        foreach (var payment in abandoned)
+        {
+            payment.PaymentStatusId = PaymentStatusId(PaymentStatus.Cancelled);
+            payment.ProviderStatus = ProviderOperationStatus.Cancelled;
+        }
+        return abandoned.Select(payment => payment.Id).ToArray();
+    }
+
+    /// <summary>Rezervasiya depozitlərini və başqa restoran, sifariş və sessiya ödənişlərini masa hesabından ayırır.</summary>
+    private static bool IsBillPayment(TableSession session, Payment payment) => !payment.IsDeleted &&
+        payment.TableSessionId == session.Id && payment.RestaurantId == session.RestaurantId &&
+        payment.ReservationId == null && payment.OrderId == null;
+
+    /// <summary>Yerli yekun statusu hələ saxlanmamış ödənişi müəyyən edir.</summary>
+    private static bool IsPending(Payment payment) => payment.PaymentStatusId == PaymentStatusId(PaymentStatus.Pending);
+
+    /// <summary>Yalnız daxili provayderin pul alınmamış test cəhdini tanıyır; digər və qeyri-müəyyən qeydlər blokda qalır.</summary>
+    private static bool CanCancelPendingSimulation(Payment payment) => payment.IsTest && !payment.IsManual &&
+        payment.ProviderName == PaymentProviderNames.Simulation &&
+        payment.PaymentMethodId == StatusIds.Build(StatusType.PaymentMethod, (int)PaymentMethod.Online) &&
+        payment.ProviderStatus == ProviderOperationStatus.Pending && payment.PaidAt == null &&
+        payment.RefundedAt == null && !payment.RequiresRefund;
 
     /// <summary>Ödənişin təsdiqini bir dəfə tətbiq edir; dəyişmiş hesaba aid uğuru borcdan çıxmaq əvəzinə yoxlama üçün işarələyir.</summary>
     public static bool ApplyPayment(TableSession session, Payment payment, ProviderOperationStatus outcome, DateTime nowUtc)
