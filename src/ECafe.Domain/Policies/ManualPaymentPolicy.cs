@@ -23,7 +23,7 @@ public static partial class ManualPaymentPolicy
     {
         if (bill.Fingerprint != fingerprint || bill.RemainingAmount != expectedRemaining)
             throw new BusinessRuleException(ErrorCode.ManualPaymentChanged);
-        if (!bill.IsOpen || bill.RequiresReview || bill.HasUnservedOrders || bill.HasPendingPayment ||
+        if (!bill.IsOpen || bill.RequiresReview || bill.HasUnservedOrders || bill.HasBlockingSettlementPayment ||
             cash < 0 || card < 0 || cash + card <= 0 || cash + card > bill.RemainingAmount ||
             cash > 0 && (!cashConfirmed || !received.HasValue || received < cash) ||
             cash == 0 && (received.HasValue || cashConfirmed) || card > 0 && !cardConfirmed || card == 0 && cardConfirmed)

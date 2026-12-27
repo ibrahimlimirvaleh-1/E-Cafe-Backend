@@ -1,5 +1,6 @@
 using ECafe.Application.DTOs.Payment;
 using ECafe.Application.Services.Payments.Abstract;
+using ECafe.Domain.Constants;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 
@@ -7,7 +8,7 @@ namespace ECafe.Infrastructure.Services.Payments;
 
 public sealed class SimulationPaymentGateway : IPaymentGateway, IOrderRefundGateway
 {
-    public string Name => "simulation";
+    public string Name => PaymentProviderNames.Simulation;
     public bool IsTest => true;
 
     /// <summary>Mehsul refundunu yalniz simulyasiyada gozlemeye qoyur; real bank ve ilkin odenis deyismir.</summary>

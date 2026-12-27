@@ -104,11 +104,12 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
             ?? throw new NotFoundException(ErrorCode.TableSessionNotFound);
         var closedAt = Now();
         ServiceCommissionPolicy.AccrueAtClose(bill, closedAt);
+        var cancelledTestPaymentIds = TableSessionBillingPolicy.CancelPendingSimulations(bill);
         session.ClosedAt = closedAt;
         session.StatusId = StatusIds.TableSession(TableSessionStatus.Closed);
         await sessions.SaveChangesAsync();
         await audit.RecordRestaurantActionAsync(restaurantId, AuditActions.WalkInTableCompleted,
-            new { tableSessionId, session.TableId, session.ClosedAt }, AuditEntityTypes.TableSession, session.Id);
+            new { tableSessionId, session.TableId, session.ClosedAt, cancelledTestPaymentIds }, AuditEntityTypes.TableSession, session.Id);
         await transaction.CommitAsync(cancellationToken);
         return TableSessionViewMapper.Map(session, session.ClosedAt.Value);
     }

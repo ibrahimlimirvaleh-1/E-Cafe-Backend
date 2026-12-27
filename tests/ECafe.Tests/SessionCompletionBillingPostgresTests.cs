@@ -37,6 +37,27 @@ namespace ECafe.Tests;
 public sealed partial class OrderStockPostgresTests
 {
     [StockPostgresFact]
+    public async Task CoveredReservationClosesAndCancelsOnlyItsPendingTestBillPaymentInPostgres()
+    {
+        await using var database = await CompletionDatabaseAsync(7);
+        await using (var setup = database.Context())
+        {
+            setup.Payments.Add(LegacyTestBillPaymentFixture.Create(1001, 1001, 7));
+            await setup.SaveChangesAsync();
+        }
+        await using (var request = database.Context())
+            await CompletionManager(request).CompleteOwnReservationAsync(1001, 1001);
+        await using var read = database.Context();
+        Assert.NotNull((await read.TableSessions.SingleAsync()).ClosedAt);
+        var simulation = await read.Payments.SingleAsync(payment => payment.TableSessionId == 1001);
+        Assert.Equal(ProviderOperationStatus.Cancelled, simulation.ProviderStatus);
+        Assert.Null(simulation.PaidAt);
+        var deposit = await read.Payments.SingleAsync(payment => payment.ReservationId == 1001);
+        Assert.Equal(StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Paid), deposit.PaymentStatusId);
+        Assert.NotNull(deposit.PaidAt);
+    }
+
+    [StockPostgresFact]
     public async Task UnpaidSevenAznCannotCompleteInPostgres()
     {
         await using var database = await CompletionDatabaseAsync(0);

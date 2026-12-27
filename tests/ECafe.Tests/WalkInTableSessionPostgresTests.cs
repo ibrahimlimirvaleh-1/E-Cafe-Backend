@@ -422,18 +422,35 @@ public sealed partial class OrderStockPostgresTests
         await using var f = await WalkInDatabaseAsync();
         var request = await WalkInRequestAsync(f);
         int id;
-        await using (var db = f.Context()) id = (await WalkInService(db).OpenAsync(1001, request)).Id;
+        int paymentId;
+        await using (var db = f.Context())
+        {
+            id = (await WalkInService(db).OpenAsync(1001, request)).Id;
+            var legacy = LegacyTestBillPaymentFixture.Create(1001, id, 7);
+            db.Payments.Add(legacy);
+            await db.SaveChangesAsync();
+            paymentId = legacy.Id;
+        }
         await using (var db = f.Context())
             await Assert.ThrowsAsync<ECafe.Application.Common.Exceptions.NotFoundException>(() => WalkInService(db, actor: 1005).CompleteAsync(1001, id));
         await using (var db = f.Context())
             await Assert.ThrowsAsync<InvalidOperationException>(() => WalkInService(db, audit: FailingAudit()).CompleteAsync(1001, id));
-        await using (var db = f.Context()) Assert.Null((await db.TableSessions.SingleAsync()).ClosedAt);
+        await using (var db = f.Context())
+        {
+            Assert.Null((await db.TableSessions.SingleAsync()).ClosedAt);
+            Assert.Equal(ProviderOperationStatus.Pending, (await db.Payments.SingleAsync()).ProviderStatus);
+        }
         await using var a = f.Context();
         await using var b = f.Context();
         var audit = new Mock<IAuditLogService>();
         await Task.WhenAll(WalkInService(a, audit: audit).CompleteAsync(1001, id), WalkInService(b, actor: 1003, audit: audit).CompleteAsync(1001, id))
             .WaitAsync(TimeSpan.FromSeconds(20));
         Assert.Single(audit.Invocations, call => Equals(call.Arguments[1], AuditActions.WalkInTableCompleted));
+        await using var verify = f.Context();
+        var late = await WalkInBilling(verify).SimulateAsync(id, paymentId, ProviderOperationStatus.Succeeded, default);
+        Assert.Equal("Cancelled", late.Status);
+        Assert.Null(late.PaidAt);
+        Assert.NotNull((await verify.TableSessions.SingleAsync()).ClosedAt);
     }
 
     [StockPostgresFact]

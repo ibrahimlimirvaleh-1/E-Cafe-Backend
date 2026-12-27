@@ -689,6 +689,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
             ?? throw new NotFoundException(ErrorCode.TableSessionNotFound);
         nowUtc = DateTime.UtcNow;
         ServiceCommissionPolicy.AccrueAtClose(session, nowUtc);
+        var cancelledTestPaymentIds = TableSessionBillingPolicy.CancelPendingSimulations(session);
         session.StatusId = StatusIds.TableSession(TableSessionStatus.Closed);
         session.ClosedAt = nowUtc;
         reservation.StatusId = completedStatusId;
@@ -713,7 +714,7 @@ public sealed partial class ReservationManager : BaseManager, IReservationServic
         await _auditLogService.RecordRestaurantActionAsync(
             restaurantId,
             AuditActions.ReservationCompleted,
-            new { reservationId = reservation.Id, tableId = reservation.TableId },
+            new { reservationId = reservation.Id, tableId = reservation.TableId, cancelledTestPaymentIds },
             AuditEntityTypes.Reservation,
             reservation.Id);
 

@@ -104,18 +104,40 @@ public sealed partial class MobileAuthPostgresTests
     {
         await using var fixture = await ManualSettlementPgDatabaseAsync();
         RecordManualPaymentRequest request;
-        await using (var read = fixture.Context()) request = ManualSettlementPgCash(await ManualSettlementPgScope(read).ContextAsync(1001, default));
+        await using (var read = fixture.Context())
+        {
+            read.Payments.Add(LegacyTestBillPaymentFixture.Create(1001, 1001, 7));
+            await read.SaveChangesAsync();
+            var bill = await ManualSettlementPgScope(read).ContextAsync(1001, default);
+            Assert.True(bill.CanRecord);
+            Assert.Equal("7.00", bill.RemainingAmount);
+            request = ManualSettlementPgCash(bill);
+        }
         await using (var failing = fixture.Context(new PaymentPgSaveFailure(AuditActions.ManualPaymentRecorded)))
             await Assert.ThrowsAsync<DbUpdateException>(() => ManualSettlementPgScope(failing).RecordAsync(1001, request, default));
         await using (var verify = fixture.Context())
         {
-            Assert.Empty(await verify.Payments.ToListAsync());
+            var pending = Assert.Single(await verify.Payments.ToListAsync());
+            Assert.Equal(ProviderOperationStatus.Pending, pending.ProviderStatus);
+            Assert.Equal(StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Pending), pending.PaymentStatusId);
             Assert.Empty(await verify.ManualSettlementOperations.ToListAsync());
             Assert.Equal(0, await PaymentPgAuditCountAsync(verify, AuditActions.ManualPaymentRecorded));
         }
         await using var retry = fixture.Context();
-        await ManualSettlementPgScope(retry).RecordAsync(1001, request, default);
-        Assert.Single(await retry.Payments.ToListAsync());
+        var service = ManualSettlementPgScope(retry);
+        var cash = await service.RecordAsync(1001, request, default);
+        Assert.Equal(cash.PaymentIds, (await service.RecordAsync(1001, request, default)).PaymentIds);
+        var current = await service.ContextAsync(1001, default);
+        var pos = await service.RecordAsync(1001, new(Guid.NewGuid(), current.BillFingerprint, "4.00",
+            "0", "4", null, false, true), default);
+        Assert.Equal("0.00", pos.RemainingAmount);
+        await using var settled = fixture.Context();
+        var simulation = await settled.Payments.SingleAsync(row => row.IsTest);
+        Assert.Equal(ProviderOperationStatus.Cancelled, simulation.ProviderStatus);
+        Assert.Equal(StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Cancelled), simulation.PaymentStatusId);
+        Assert.Null(simulation.PaidAt);
+        Assert.Equal(2, await settled.Payments.CountAsync(row => row.IsManual));
+        Assert.Equal(2, await settled.ManualSettlementOperations.CountAsync());
     }
 
     [StockPostgresFact]

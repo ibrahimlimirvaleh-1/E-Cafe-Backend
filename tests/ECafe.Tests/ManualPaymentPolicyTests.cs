@@ -32,7 +32,7 @@ public sealed class ManualPaymentPolicyTests
     [Fact]
     public void PartialCashKeepsDebtAndExcessNotesAreNotReceipt()
     {
-        var bill = new TableSessionBill(100, 0, 0, 100, false, false, false, true, "bill");
+        var bill = new TableSessionBill(100, 0, 0, 100, false, false, false, false, true, "bill");
         ManualPaymentPolicy.Validate(bill, "bill", 100, 30, 0, 50, true, false);
         Assert.Equal(70, bill.RemainingAmount - 30);
         Assert.Equal(20, 50 - 30);
@@ -42,10 +42,10 @@ public sealed class ManualPaymentPolicyTests
     [Fact]
     public void OldBalanceAndPendingOrUnservedBillCannotRecord()
     {
-        var bill = new TableSessionBill(100, 0, 30, 70, false, false, false, true, "bill");
+        var bill = new TableSessionBill(100, 0, 30, 70, false, false, false, false, true, "bill");
         Assert.Equal(ErrorCode.ManualPaymentChanged, Assert.Throws<BusinessRuleException>(() =>
             ManualPaymentPolicy.Validate(bill, "bill", 100, 30, 0, 30, true, false)).Code);
-        foreach (var blocked in new[] { bill with { HasUnservedOrders = true }, bill with { HasPendingPayment = true },
+        foreach (var blocked in new[] { bill with { HasUnservedOrders = true }, bill with { HasBlockingSettlementPayment = true },
             bill with { IsOpen = false }, bill with { RequiresReview = true } })
             Assert.Throws<BusinessRuleException>(() => ManualPaymentPolicy.Validate(blocked, "bill", 70, 30, 0, 30, true, false));
     }

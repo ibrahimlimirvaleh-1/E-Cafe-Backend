@@ -48,7 +48,7 @@ public sealed partial class ManualSettlementManager(IHttpContextAccessor http, I
         return new(session.RestaurantId, session.Id, TableSessionBillingPolicy.Currency, bill.Fingerprint,
             ManualPaymentPolicy.Format(bill.TotalAmount), ManualPaymentPolicy.Format(bill.DepositCreditAmount),
             ManualPaymentPolicy.Format(bill.PaidAmount), ManualPaymentPolicy.Format(bill.RemainingAmount),
-            bill.IsOpen && !bill.HasUnservedOrders && !bill.HasPendingPayment && !bill.RequiresReview && bill.RemainingAmount > 0 &&
+            bill.IsOpen && !bill.HasUnservedOrders && !bill.HasBlockingSettlementPayment && !bill.RequiresReview && bill.RemainingAmount > 0 &&
                 !ManualPaymentPolicy.HasTestFunds(session, bill.DepositCreditAmount), rows);
     }
 
@@ -85,6 +85,7 @@ public sealed partial class ManualSettlementManager(IHttpContextAccessor http, I
         if (ManualPaymentPolicy.HasTestFunds(session, bill.DepositCreditAmount))
             throw new BusinessRuleException(ErrorCode.SessionBillInvalid);
         ManualPaymentPolicy.Validate(bill, request.BillFingerprint, remaining, cash, card, received, request.CashConfirmed, request.CardConfirmed);
+        var cancelledTestPaymentIds = TableSessionBillingPolicy.CancelPendingSimulations(session);
         var now = Now();
         var recorded = new List<Payment>();
         if (cash > 0) recorded.Add(NewPayment(session, request.RequestId, ManualPaymentPolicy.CashMethodId, cash, received, bill.Fingerprint, now));
@@ -99,7 +100,7 @@ public sealed partial class ManualSettlementManager(IHttpContextAccessor http, I
             Result = JsonSerializer.Serialize(receipt, Json), RecordedAtUtc = now });
         await audit.RecordRestaurantActionAsync(session.RestaurantId, Common.Audit.AuditActions.ManualPaymentRecorded,
             new { tableSessionId, request.RequestId, cashAmount = cash, cardAmount = card, cashReceivedAmount = received,
-                paymentIds = receipt.PaymentIds }, Common.Audit.AuditEntityTypes.TableSession, session.Id);
+                paymentIds = receipt.PaymentIds, cancelledTestPaymentIds }, Common.Audit.AuditEntityTypes.TableSession, session.Id);
         await operations.SaveChangesAsync();
         await RequireAccessAsync(session, token);
         await transaction.CommitAsync(token);
