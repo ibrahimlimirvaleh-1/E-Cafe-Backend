@@ -39,7 +39,7 @@ public sealed class WaiterWorkspaceLocalizationTests(TranslationBootstrap bootst
     [InlineData("ui.workspace.summary", "Masa xülasəsi", "Table summary", "Сводка стола")]
     [InlineData("ui.workspace.opened", "Başlanğıc", "Opened", "Открыт")]
     [InlineData("ui.workspace.total", "Hesabın cəmi", "Bill total", "Итого по счёту")]
-    [InlineData("ui.workspace.remaining", "Qalıq məbləğ", "Remaining balance", "Остаток к оплате")]
+    [InlineData("ui.workspace.remaining", "Hesabın qalığı", "Remaining balance", "Остаток к оплате")]
     [InlineData("ui.workspace.addOrder", "Əlavə sifariş", "Add order", "Добавить заказ")]
     [InlineData("ui.workspace.viewBill", "Hesaba bax", "View bill", "Посмотреть счёт")]
     public void WorkspaceUiTextsMatchPublishedFallbacksInAllLanguages(string key, string az, string en, string ru)
