@@ -488,7 +488,7 @@ public sealed partial class OrderStockPostgresTests
     }
 
     [StockPostgresFact]
-    public async Task WalkInPendingAndReviewPaymentsCannotBeBypassedByCompletion()
+    public async Task WalkInRealPendingAndReviewPaymentsCannotBeBypassedByCompletion()
     {
         foreach (var review in new[] { false, true })
         {
@@ -498,11 +498,15 @@ public sealed partial class OrderStockPostgresTests
             await using (var db = f.Context()) sessionId = (await WalkInService(db).OpenAsync(1001, request)).Id;
             await using (var db = f.Context())
             {
-                db.Payments.Add(new Payment { RestaurantId = 1001, TableSessionId = sessionId, CreatedByUserId = 1001,
-                    Amount = 3, CurrencyCode = "AZN", ProviderName = "simulation", ProviderRef = "walkin-pending", IsTest = true,
-                    BillFingerprint = new string('A', 64),
-                    PaymentMethodId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentMethod, (int)PaymentMethod.Online),
-                    PaymentStatusId = StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Pending), RequiresRefund = review });
+                var payment = LegacyTestBillPaymentFixture.Create(1001, sessionId, 3);
+                payment.CreatedByUserId = 1001;
+                payment.RequiresRefund = review;
+                if (!review)
+                {
+                    payment.IsTest = false;
+                    payment.ProviderName = "fixture-real-provider";
+                }
+                db.Payments.Add(payment);
                 await db.SaveChangesAsync();
             }
             await using (var db = f.Context())
@@ -512,6 +516,10 @@ public sealed partial class OrderStockPostgresTests
             }
             await using var read = f.Context();
             Assert.Null((await read.TableSessions.SingleAsync()).ClosedAt);
+            var unchanged = await read.Payments.SingleAsync();
+            Assert.Equal(StatusIds.Build(ECafe.Domain.Enums.StatusType.PaymentStatus, (int)PaymentStatus.Pending),
+                unchanged.PaymentStatusId);
+            Assert.Equal(ProviderOperationStatus.Pending, unchanged.ProviderStatus);
         }
     }
 
