@@ -3,7 +3,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using AutoMapper;
+using ECafe.Api.Middlewares;
+using ECafe.Application.Common.Errors;
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.Mappings;
@@ -179,6 +182,37 @@ public sealed partial class MobileAuthPostgresTests
     }
 
     [StockPostgresFact]
+    public async Task RefreshReuseThroughMiddlewareReportsOneCriticalEventAndRevokesOnlyItsSession()
+    {
+        await using var fixture = await Database.CreateAsync();
+        await using (var rotation = fixture.Context())
+            await Service(rotation).RefreshAsync(new() { RefreshToken = OriginalToken });
+
+        var reporter = new Mock<ICriticalEventReporter>();
+        var http = new DefaultHttpContext { TraceIdentifier = "refresh-reuse-test" };
+        http.Response.Body = new MemoryStream();
+        await using var replay = fixture.Context();
+        var service = Service(replay, httpContext: http, reporter: reporter.Object);
+        var middleware = new ExceptionHandlingMiddleware(async _ =>
+        {
+            await service.RefreshAsync(new() { RefreshToken = OriginalToken });
+        }, NullLogger<ExceptionHandlingMiddleware>.Instance, new ErrorMessageProvider(), reporter.Object);
+
+        await middleware.Invoke(http);
+
+        Assert.Equal(StatusCodes.Status403Forbidden, http.Response.StatusCode);
+        http.Response.Body.Position = 0;
+        using var response = await JsonDocument.ParseAsync(http.Response.Body);
+        Assert.Equal(nameof(ErrorCode.RefreshTokenReuseDetected), response.RootElement.GetProperty("code").GetString());
+        var submission = Assert.Single(reporter.Invocations);
+        var critical = Assert.IsType<CriticalEvent>(submission.Arguments[0]);
+        Assert.Equal("auth", critical.Category);
+        Assert.Equal("refresh_token_reuse", critical.Name);
+        Assert.Equal(CriticalEventSeverity.Critical, critical.Severity);
+        await AssertOnlyOtherDeviceActiveAsync(fixture);
+    }
+
+    [StockPostgresFact]
     public async Task ParallelRefreshRotatesOnceAndCommitsReuseRevocationWithoutAffectingOtherDevices()
     {
         await using var fixture = await Database.CreateAsync();
@@ -296,7 +330,8 @@ public sealed partial class MobileAuthPostgresTests
     }
 
     /// <summary>İstehsaldakı AuthManager, mapper, token repository və transaction sərhədini saxlayır; yalnız xarici xidmətləri saxtalaşdırır.</summary>
-    private static AuthManager Service(ECafeDbContext db, IUserSessionStateCache? cache = null, DefaultHttpContext? httpContext = null)
+    private static AuthManager Service(ECafeDbContext db, IUserSessionStateCache? cache = null,
+        DefaultHttpContext? httpContext = null, ICriticalEventReporter? reporter = null)
     {
         var mapper = new MapperConfiguration(c => c.AddProfile<AuthProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -310,7 +345,7 @@ public sealed partial class MobileAuthPostgresTests
         var jwt = new JwtManager(accessor, mapper, configuration);
         return new(accessor, mapper, configuration, new UserRepository(db), new UserRefreshTokenRepository(db), jwt,
             Mock.Of<IMinioService>(), Mock.Of<IFileRepository>(), Mock.Of<ILoginAttemptService>(),
-            Mock.Of<IEmailOutboxService>(), Mock.Of<ICriticalEventReporter>(), new Transactions(db),
+            Mock.Of<IEmailOutboxService>(), reporter ?? Mock.Of<ICriticalEventReporter>(), new Transactions(db),
             cache ?? Mock.Of<IUserSessionStateCache>(), Mock.Of<IMfaService>());
     }
 

@@ -217,6 +217,53 @@ public sealed class LoggingPrivacyTests
     }
 
     [Fact]
+    public async Task ConfirmedHttpAbortDoesNotWriteAResponseOrLogAnError()
+    {
+        using var client = new CancellationTokenSource();
+        var logger = new CollectingLogger<ExceptionHandlingMiddleware>();
+        var middleware = new ExceptionHandlingMiddleware(http =>
+        {
+            client.Cancel();
+            http.RequestAborted.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
+        }, logger, new ErrorMessageProvider(), Mock.Of<ICriticalEventReporter>());
+        var context = new DefaultHttpContext { RequestAborted = client.Token, TraceIdentifier = "abort-test" };
+        context.Response.Body = new MemoryStream();
+
+        await middleware.Invoke(context);
+
+        Assert.False(context.Response.HasStarted);
+        Assert.Null(context.Response.ContentType);
+        Assert.Equal(0L, context.Response.Body.Length);
+        Assert.Equal(LogLevel.Debug, Assert.Single(logger.Levels));
+    }
+
+    [Theory]
+    [InlineData("other-token")]
+    [InlineData("uncancelled-request")]
+    [InlineData("inner-timeout")]
+    public async Task UnknownCancellationAndTimeoutRemainErrors(string kind)
+    {
+        using var client = new CancellationTokenSource();
+        using var other = new CancellationTokenSource();
+        if (kind != "uncancelled-request") client.Cancel();
+        other.Cancel();
+        var token = kind == "other-token" ? other.Token : client.Token;
+        var error = new OperationCanceledException(Secret, kind == "inner-timeout" ? new TimeoutException(Secret) : null, token);
+        var logger = new CollectingLogger<ExceptionHandlingMiddleware>();
+        var middleware = new ExceptionHandlingMiddleware(_ => throw error, logger,
+            new ErrorMessageProvider(), Mock.Of<ICriticalEventReporter>());
+        var context = new DefaultHttpContext { RequestAborted = client.Token, TraceIdentifier = "separate-cancel-test" };
+        context.Response.Body = new MemoryStream();
+
+        await middleware.Invoke(context);
+
+        Assert.Equal(500, context.Response.StatusCode);
+        Assert.Equal(LogLevel.Error, Assert.Single(logger.Levels));
+        Assert.DoesNotContain(Secret, Assert.Single(logger.Messages));
+    }
+
+    [Fact]
     public async Task FailedEmailStoresOnlyErrorTypeAndAdminDoesNotReceiveHistoricalRawErrors()
     {
         await using var db = new ECafeDbContext(new DbContextOptionsBuilder<ECafeDbContext>()
@@ -283,9 +330,13 @@ public sealed class LoggingPrivacyTests
     private sealed class CollectingLogger<T> : ILogger<T>
     {
         public List<string> Messages { get; } = [];
+        public List<LogLevel> Levels { get; } = [];
         /// <summary>Test mesajını exception serializasiyası ilə birlikdə tutur; real sink-ə göndərmir.</summary>
         public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> formatter)
-            => Messages.Add(formatter(state, error) + error);
+        {
+            Levels.Add(level);
+            Messages.Add(formatter(state, error) + error);
+        }
         /// <summary>Test logger-i bütün səviyyələri müşahidə edir.</summary>
         public bool IsEnabled(LogLevel level) => true;
         /// <summary>Bu sadə sink heç bir scope və ya xarici resurs yaratmır.</summary>

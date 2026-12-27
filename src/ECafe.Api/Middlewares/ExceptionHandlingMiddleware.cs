@@ -37,6 +37,10 @@ public sealed class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (OperationCanceledException ex) when (IsRequestAborted(context, ex))
+        {
+            _logger.LogDebug("Request was aborted. TraceId: {TraceId}", context.TraceIdentifier);
+        }
         catch (Exception ex)
         {
             LogException(context, ex);
@@ -46,6 +50,11 @@ public sealed class ExceptionHandlingMiddleware
             await WriteErrorResponseAsync(context, ex);
         }
     }
+
+    /// <summary>Yalnız HTTP sorğusunun öz ləğv siqnalı ilə kəsilən əməliyyatı ayırır; müstəqil vaxt həddini gizlətmir.</summary>
+    private static bool IsRequestAborted(HttpContext context, OperationCanceledException exception)
+        => context.RequestAborted.IsCancellationRequested && exception.CancellationToken == context.RequestAborted &&
+            exception.InnerException is not TimeoutException;
 
     /// <summary>Xəta səviyyəsini və trace ID-ni saxlayır; logger-ə mətn/Data/inner exception olmayan diaqnostik nüsxə ötürür.</summary>
     private void LogException(HttpContext context, Exception exception)
@@ -81,19 +90,19 @@ public sealed class ExceptionHandlingMiddleware
             }));
     }
 
+    /// <summary>Auth xidməti tokenin təkrar istifadəsini özü bildirir; middleware yalnız qalan tətbiq hadisələrini göndərir.</summary>
     private static bool IsCriticalApplicationError(ErrorCode code)
-        => code is ErrorCode.RefreshTokenReuseDetected
-            or ErrorCode.AccountTemporarilyLocked
+        => code is ErrorCode.AccountTemporarilyLocked
             or ErrorCode.SessionInvalid
             or ErrorCode.UserDeactivated
             or ErrorCode.NotificationProviderUnavailable
             or ErrorCode.FileStorageUnavailable;
 
+    /// <summary>Middleware-in bildirdiyi xətaları aid olduqları monitorinq kateqoriyasına ayırır.</summary>
     private static string ResolveCriticalCategory(ErrorCode code)
         => code switch
         {
-            ErrorCode.RefreshTokenReuseDetected
-                or ErrorCode.AccountTemporarilyLocked
+            ErrorCode.AccountTemporarilyLocked
                 or ErrorCode.SessionInvalid
                 or ErrorCode.UserDeactivated => "auth",
             ErrorCode.NotificationProviderUnavailable => "notification",
@@ -101,10 +110,10 @@ public sealed class ExceptionHandlingMiddleware
             _ => "application"
         };
 
+    /// <summary>Provayder və yaddaş nasazlıqlarını xəta, digər gözlənilən halları xəbərdarlıq kimi bildirir.</summary>
     private static CriticalEventSeverity ResolveCriticalSeverity(ErrorCode code)
         => code switch
         {
-            ErrorCode.RefreshTokenReuseDetected => CriticalEventSeverity.Critical,
             ErrorCode.NotificationProviderUnavailable
                 or ErrorCode.FileStorageUnavailable => CriticalEventSeverity.Error,
             _ => CriticalEventSeverity.Warning
