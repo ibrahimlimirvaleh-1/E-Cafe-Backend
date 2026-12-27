@@ -32,7 +32,7 @@ public sealed class RealtimeConnectionLimitFilter(IRealtimeConnectionLeaseStore 
             logger.LogWarning("Realtime admission unavailable ({ErrorType}).", error.GetType().Name);
             throw new HubException(messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable), SafeDiagnosticException.ForLogging(error));
         }
-        if (!acquired) throw new HubException(messages.GetMessage(ErrorCode.RealtimeConnectionLimitExceeded));
+        if (!acquired) throw new ExpectedRealtimeConnectionLimitException(messages.GetMessage(ErrorCode.RealtimeConnectionLimitExceeded));
 
         var lease = new RealtimeConnectionLease(store, userId, leaseId, context.Context.Abort,
             context.Context.ConnectionAborted, options.Value, clock, logger, acquiredAt);

@@ -51,8 +51,31 @@ public sealed class RealtimeSessionDiagnosticsTests
     }
 
     [Theory]
+    [InlineData(SentryLevel.Error)]
+    [InlineData(SentryLevel.Fatal)]
+    public async Task ConnectionLimitRejectionIsGroupedSeparatelyAsWarning(SentryLevel originalLevel)
+    {
+        var store = new Mock<IRealtimeConnectionLeaseStore>(MockBehavior.Strict);
+        store.Setup(value => value.TryAcquireAsync(10, It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        var filter = new RealtimeConnectionLimitFilter(store.Object, Options.Create(new RealtimeConnectionOptions()),
+            TimeProvider.System, Messages, NullLogger<RealtimeConnectionLimitFilter>.Instance);
+        using var closed = new CancellationTokenSource();
+        var error = await Assert.ThrowsAsync<ExpectedRealtimeConnectionLimitException>(() => filter.OnConnectedAsync(
+            new HubLifetimeContext(Context(closed).Object, Mock.Of<IServiceProvider>(), new UserEventsHub()),
+            _ => throw new Xunit.Sdk.XunitException("Hub must not run")));
+        using var captured = await CapturedAsync(error, originalLevel);
+        var root = captured.RootElement;
+        Assert.Equal("warning", root.GetProperty("level").GetString());
+        Assert.Equal(nameof(ErrorCode.RealtimeConnectionLimitExceeded), root.GetProperty("tags").GetProperty("event").GetString());
+        Assert.Equal("ecafe-expected-connection-limit-v1", root.GetProperty("fingerprint")[0].GetString());
+        store.Verify(value => value.ReleaseAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Theory]
     [InlineData("plain-hub")]
+    [InlineData("plain-capacity")]
     [InlineData("wrapped-rejection")]
+    [InlineData("wrapped-capacity")]
     [InlineData("mixed-aggregate")]
     [InlineData("db")]
     [InlineData("redis")]
@@ -62,7 +85,9 @@ public sealed class RealtimeSessionDiagnosticsTests
         Exception error = kind switch
         {
             "plain-hub" => new HubException(Messages.GetMessage(ErrorCode.SessionInvalid)),
+            "plain-capacity" => new HubException(Messages.GetMessage(ErrorCode.RealtimeConnectionLimitExceeded)),
             "wrapped-rejection" => new InvalidOperationException(Secret, new ExpectedSessionInvalidException("rejected")),
+            "wrapped-capacity" => new InvalidOperationException(Secret, new ExpectedRealtimeConnectionLimitException("rejected")),
             "mixed-aggregate" => new AggregateException(new ExpectedSessionInvalidException("rejected"), new TimeoutException(Secret)),
             _ => new HubException(Messages.GetMessage(ErrorCode.RealtimeTemporarilyUnavailable),
                 new RealtimeSessionValidationException(Failure(kind)))

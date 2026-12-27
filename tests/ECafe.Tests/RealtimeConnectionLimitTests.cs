@@ -75,7 +75,8 @@ public sealed class RealtimeConnectionLimitTests
         await filter.OnConnectedAsync(first, _ => Task.CompletedTask);
         try
         {
-            await Assert.ThrowsAsync<HubException>(() => filter.OnConnectedAsync(second, _ => throw new InvalidOperationException("must not enter")));
+            await Assert.ThrowsAsync<ExpectedRealtimeConnectionLimitException>(() => filter.OnConnectedAsync(second,
+                _ => throw new InvalidOperationException("must not enter")));
             Assert.True(await store.TryAcquireAsync(20, "another-user"));
         }
         finally { await filter.OnDisconnectedAsync(first, null, (_, _) => Task.CompletedTask); }

@@ -6,7 +6,9 @@ using Sentry;
 using Sentry.Extensions.Logging;
 using ECafe.Api.Middlewares;
 using ECafe.Shared.Diagnostics;
+using ECafe.Api.Realtime.Connections;
 using ECafe.Api.Realtime.Sessions;
+using ECafe.Domain.Exceptions;
 
 namespace ECafe.Api.Monitoring;
 
@@ -62,7 +64,7 @@ public static class SentryPrivacy
                 }
                 output["exception"] = new JsonObject { ["values"] = values };
             }
-            ClassifyExpectedSessionRejection(source, output);
+            ClassifyExpectedRealtimeRejection(source, output);
             return SentryEvent.FromJson(JsonSerializer.SerializeToElement(output));
         }
         catch { return null; }
@@ -79,17 +81,23 @@ public static class SentryPrivacy
         target["fingerprint"] = new JsonArray("ecafe-critical-v1", digest);
     }
 
-    /// <summary>Yalniz serverin typed sessiya reddini Warning qrupuna ayirir; metn, basqa HubException ve inner xetalarla qerar vermir.</summary>
-    private static void ClassifyExpectedSessionRejection(SentryEvent source, JsonObject target)
+    /// <summary>Yalnız serverin konkret sessiya və limit rəddlərini ayrı Warning qruplarına ayırır; mətn və daxili xətaya əsaslanmır.</summary>
+    private static void ClassifyExpectedRealtimeRejection(SentryEvent source, JsonObject target)
     {
-        if (source.Exception is not ExpectedSessionInvalidException) return;
+        var (eventName, group) = source.Exception switch
+        {
+            ExpectedSessionInvalidException => (nameof(ErrorCode.SessionInvalid), "ecafe-expected-session-v1"),
+            ExpectedRealtimeConnectionLimitException => (nameof(ErrorCode.RealtimeConnectionLimitExceeded), "ecafe-expected-connection-limit-v1"),
+            _ => (null, null)
+        };
+        if (eventName is null) return;
         target["level"] = "warning";
         var tags = target["tags"] as JsonObject ?? new JsonObject();
         if (target["tags"] is null) target["tags"] = tags;
         tags["category"] = "realtime";
-        tags["event"] = "SessionInvalid";
+        tags["event"] = eventName;
         tags["severity"] = "warning";
-        target["fingerprint"] = new JsonArray("ecafe-expected-session-v1", "SessionInvalid");
+        target["fingerprint"] = new JsonArray(group, eventName);
     }
 
     /// <summary>Trace vaxtlarını və span ID-lərini qoruyur; SQL/HTTP təsviri, request payload-u və sərbəst span datası göndərilmir.</summary>
