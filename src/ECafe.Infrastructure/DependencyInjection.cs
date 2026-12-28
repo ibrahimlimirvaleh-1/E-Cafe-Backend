@@ -120,6 +120,7 @@ namespace ECafe.Infrastructure
             services.AddScoped<IPaymentGateway, SimulationPaymentGateway>();
             services.AddScoped<IOrderRefundGateway, SimulationPaymentGateway>();
             services.AddScoped<IApplicationDbTransactionFactory, EfApplicationDbTransactionFactory>();
+            services.AddScoped<ECafe.Application.Services.VisitReviews.IVisitFeedbackWriteLock, ECafe.Infrastructure.Repositories.VisitFeedbackWriteLock>();
             services.AddScoped<INotificationChangeDispatcher, NotificationChangeDispatcher>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ICustomerAccountClosureRepository, Repositories.User.CustomerAccountClosureRepository>();
