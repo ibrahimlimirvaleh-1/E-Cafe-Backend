@@ -148,7 +148,8 @@ public sealed class RestaurantReviewHttpTests
     }
 
     /// <summary>İstehsal controller/auth/MFA/error middleware-lərini real scoped servis və sintetik yaddaş DB-si ilə birləşdirir.</summary>
-    internal static async Task<WebApplication> HostAsync(RestaurantReviewFixture f, bool verified = true)
+    internal static async Task<WebApplication> HostAsync(RestaurantReviewFixture f, bool verified = true,
+        Action<IServiceCollection>? configure = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing", ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseTestServer(); builder.Logging.ClearProviders(); builder.Services.AddHttpContextAccessor();
@@ -178,6 +179,7 @@ public sealed class RestaurantReviewHttpTests
         var mfa = new Mock<IMfaService>(); mfa.Setup(row => row.IsSessionVerifiedAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(verified);
         builder.Services.AddSingleton(mfa.Object); builder.Services.AddSingleton<IOptions<MfaOptions>>(Options.Create(new MfaOptions { RequireForSuperAdmins = true }));
         builder.Services.AddScoped<IRestaurantReviewService>(sp => CreateService(sp.GetRequiredService<ECafeDbContext>(), sp.GetRequiredService<IHttpContextAccessor>()));
+        configure?.Invoke(builder.Services);
         builder.Services.AddEcafeRateLimiting(builder.Configuration);
         var app = builder.Build(); app.UseMiddleware<ExceptionHandlingMiddleware>(); app.UseRouting(); app.UseAuthentication(); app.UseRateLimiter();
         app.UseMiddleware<AdminMfaMiddleware>(); app.UseAuthorization(); app.MapControllers(); await app.StartAsync(); return app;

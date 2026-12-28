@@ -111,6 +111,7 @@ namespace ECafe.Application
             services.AddScoped<Services.RestaurantReviews.RestaurantReviewAccess>();
             services.AddScoped<Services.RestaurantReviews.IRestaurantReviewService, Services.RestaurantReviews.RestaurantReviewManager>();
             services.AddScoped<Services.RestaurantReviews.IRestaurantReviewSummary, Services.RestaurantReviews.RestaurantReviewSummary>();
+            services.AddScoped<Services.VisitReviews.VisitFeedbackManager>();
             services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.CustomerFeedbackAudiencePolicy>();
             services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.ManagerFeedbackAudiencePolicy>();
             services.AddScoped<Services.Feedback.IFeedbackAudienceAccessPolicy, Services.Feedback.PlatformFeedbackAudiencePolicy>();

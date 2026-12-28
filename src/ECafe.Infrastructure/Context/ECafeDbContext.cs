@@ -124,6 +124,7 @@ public partial class ECafeDbContext : DbContext
 
         // Automatically discovers all IEntityTypeConfiguration<T> configurations.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ECafeDbContext).Assembly);
+        ConfigureVisitFeedback(modelBuilder);
 
         LanguageSeeder.Seed(modelBuilder);
         TranslationCatalogSeeder.Seed(modelBuilder);
