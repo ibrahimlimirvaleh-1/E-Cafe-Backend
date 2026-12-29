@@ -7,13 +7,24 @@ using Microsoft.AspNetCore.Http;
 
 namespace ECafe.Application.Services.ImageProcessing.Concrete;
 
-public sealed partial class ImageProcessingManager : IPanoramaImageService
+public sealed partial class ImageProcessingManager : IPanoramaImageService, IFloorPlanImageService
 {
     public int MaxDimension => _options.MaxInputDimension;
     public long MaxPixels => _options.MaxInputPixels;
 
     /// <summary>Ortaq semafor altında tək-kadr 2:1 rasteri ölçünü dəyişmədən təmizləyir; adi optimizasiya off olsa da təhlükəsizlik yoxlanır.</summary>
-    public async Task<PanoramaImageResult> PrepareAsync(IFormFile file, FileUploadPolicy policy, CancellationToken token)
+    public Task<PanoramaImageResult> PrepareAsync(IFormFile file, FileUploadPolicy policy, CancellationToken token)
+        => PrepareSingleRasterAsync(file, policy, panorama: true, token);
+
+    /// <summary>Zal planının orientasiyasını düzəldir və metadatanı silir, oxunaqlıq üçün ölçünü azaltmır.</summary>
+    public async Task<FloorPlanRaster> PrepareFloorPlanAsync(IFormFile file, CancellationToken token)
+    {
+        var result = await PrepareSingleRasterAsync(file, Services.FloorPlans.FloorPlanMediaPolicy.Create(), panorama: false, token);
+        return new(result.Image.Bytes!, result.Image.ContentType, result.Width, result.Height);
+    }
+
+    /// <summary>Hər iki media növünün eyni resurs və dekoder sərhədindən keçməsini təmin edir.</summary>
+    private async Task<PanoramaImageResult> PrepareSingleRasterAsync(IFormFile file, FileUploadPolicy policy, bool panorama, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         FileUploadValidation.EnsureSizeIsAllowed(file.Length, policy);
@@ -30,15 +41,15 @@ public sealed partial class ImageProcessingManager : IPanoramaImageService
             {
                 await using var stream = file.OpenReadStream();
                 await headers.PingAsync(stream, settings, token);
-                EnsurePanoramaSafe(headers);
+                EnsureSingleRasterSafe(headers, panorama);
             }
             await using var input = file.OpenReadStream();
             using var images = new MagickImageCollection();
             await images.ReadAsync(input, settings, token);
-            EnsurePanoramaSafe(images);
+            EnsureSingleRasterSafe(images, panorama);
             var image = images[0];
             image.AutoOrient();
-            EnsurePanoramaSafe(images);
+            EnsureSingleRasterSafe(images, panorama);
             image.Strip();
             image.Format = InputFormat(mime);
             await using var output = new MemoryStream();
@@ -52,11 +63,13 @@ public sealed partial class ImageProcessingManager : IPanoramaImageService
         finally { _operations.Release(); }
     }
 
-    /// <summary>Tək-kadr 2:1 proyeksiyanı və raster büdcəsini yoxlayır; ölçünü kiçiltmir, kadrları səssiz atmır.</summary>
-    private void EnsurePanoramaSafe(MagickImageCollection images)
+    /// <summary>Tək kadr və piksel büdcəsini yoxlayır; 2:1 proyeksiyanı yalnız panorama üçün tələb edir.</summary>
+    private void EnsureSingleRasterSafe(MagickImageCollection images, bool panorama)
     {
         EnsureImagesAreSafe(images);
-        if (images.Count != 1 || images[0].Width != 2L * images[0].Height)
+        if (panorama && (images.Count != 1 || images[0].Width != 2L * images[0].Height))
             throw new BusinessRuleException(ErrorCode.TablePanoramaProjectionInvalid);
+        if (images.Count != 1)
+            throw new BusinessRuleException(ErrorCode.ImageLimitsExceeded);
     }
 }
