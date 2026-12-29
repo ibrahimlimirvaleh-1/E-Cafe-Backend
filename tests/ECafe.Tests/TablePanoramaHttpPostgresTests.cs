@@ -158,7 +158,8 @@ public sealed partial class MobileAuthPostgresTests
     }
 
     /// <summary>Həqiqi HTTP/MVC/MFA/rol qatını yalnız loopback GUID DB-yə bağlayır; auth və storage sintetikdir.</summary>
-    private static async Task<WebApplication> PanoramaHostAsync(Database fixture, ImageProcessingManager images, Func<bool>? verified = null)
+    private static async Task<WebApplication> PanoramaHostAsync(Database fixture, ImageProcessingManager images, Func<bool>? verified = null,
+        Action<IServiceCollection>? configure = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing", ContentRootPath = AppContext.BaseDirectory });
         builder.WebHost.UseKestrel(options => options.Listen(IPAddress.Loopback, 0));
@@ -195,6 +196,7 @@ public sealed partial class MobileAuthPostgresTests
         builder.Services.AddSingleton<IOptions<MfaOptions>>(Options.Create(new MfaOptions { RequireForSuperAdmins = true }));
         builder.Services.AddScoped<ITablePanoramaService>(provider => PanoramaService(provider.GetRequiredService<ECafeDbContext>(), images,
             http: provider.GetRequiredService<IHttpContextAccessor>()));
+        configure?.Invoke(builder.Services);
         builder.Services.AddEcafeRateLimiting(builder.Configuration);
         var app = builder.Build();
         app.UseMiddleware<ExceptionHandlingMiddleware>();

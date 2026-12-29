@@ -318,5 +318,11 @@ public enum ErrorCode
     ClosedSaleCorrectionInvalid = 5194,
     ClosedSaleCorrectionChanged = 5195,
     ClosedSaleCorrectionRequestConflict = 5196,
-    ClosedSaleCorrectionRequestNotFound = 5197
+    ClosedSaleCorrectionRequestNotFound = 5197,
+    FloorPlanInvalid = 5198,
+    FloorPlanChanged = 5199,
+    FloorPlanNotFound = 5204,
+    FloorPlanDisabled = 5205,
+    FloorPlanRequestConflict = 5206,
+    FloorPlanRequestNotFound = 5207
 }

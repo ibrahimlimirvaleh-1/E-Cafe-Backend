@@ -1031,6 +1031,120 @@ namespace ECafe.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.FloorPlanImage", b =>
+                {
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("content_type");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<byte[]>("Raster")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("raster");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("RestaurantId");
+
+                    b.ToTable("floor_plan_images", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_floor_plan_image_dimensions", "width > 0 AND height > 0");
+
+                            t.HasCheckConstraint("ck_floor_plan_image_mime", "content_type IN ('image/jpeg', 'image/png', 'image/webp')");
+
+                            t.HasCheckConstraint("ck_floor_plan_image_raster", "octet_length(raster) > 0 AND octet_length(raster) <= 10485760");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FloorPlanMarker", b =>
+                {
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<int>("TableId")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_id");
+
+                    b.Property<decimal>("X")
+                        .HasPrecision(7, 6)
+                        .HasColumnType("numeric(7,6)")
+                        .HasColumnName("x");
+
+                    b.Property<decimal>("Y")
+                        .HasPrecision(7, 6)
+                        .HasColumnType("numeric(7,6)")
+                        .HasColumnName("y");
+
+                    b.HasKey("RestaurantId", "TableId");
+
+                    b.HasIndex("TableId");
+
+                    b.ToTable("floor_plan_markers", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_floor_plan_marker_coordinates", "x BETWEEN 0 AND 1 AND y BETWEEN 0 AND 1");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FloorPlanOperation", b =>
+                {
+                    b.Property<int>("ActorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("actor_user_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<bool>("HasPlan")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_plan");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ActorUserId", "RequestId");
+
+                    b.ToTable("floor_plan_operations", "ops");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.InventoryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -5355,6 +5469,29 @@ namespace ECafe.Infrastructure.Migrations
                     b.ToTable("restaurant_discoveries", "notification", t =>
                         {
                             t.HasCheckConstraint("discovery_cursor_valid", "\"CursorUserId\" >= 0 AND \"AudienceMaxUserId\" >= \"CursorUserId\"");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantFloorPlan", b =>
+                {
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("restaurant_id");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("RestaurantId");
+
+                    b.ToTable("restaurant_floor_plans", "ops", t =>
+                        {
+                            t.HasCheckConstraint("ck_floor_plan_version", "version > 0");
                         });
                 });
 
@@ -9709,6 +9846,30 @@ namespace ECafe.Infrastructure.Migrations
                     b.Navigation("Restaurant");
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.FloorPlanImage", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.RestaurantFloorPlan", null)
+                        .WithOne("Image")
+                        .HasForeignKey("ECafe.Domain.Entities.FloorPlanImage", "RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.FloorPlanMarker", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.RestaurantFloorPlan", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ECafe.Domain.Entities.Table", null)
+                        .WithMany()
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.InventoryItem", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
@@ -10969,6 +11130,17 @@ namespace ECafe.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantFloorPlan", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
+                        .WithOne()
+                        .HasForeignKey("ECafe.Domain.Entities.RestaurantFloorPlan", "RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Restaurant");
+                });
+
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>
                 {
                     b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
@@ -11779,6 +11951,11 @@ namespace ECafe.Infrastructure.Migrations
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantCampaign", b =>
                 {
                     b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantFloorPlan", b =>
+                {
+                    b.Navigation("Image");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantGroup", b =>

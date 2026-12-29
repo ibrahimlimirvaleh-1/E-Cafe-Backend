@@ -1,0 +1,32 @@
+{
+  "api.error.FloorPlanInvalid": {
+    "az": "Zal planının məlumatlarını və seçilmiş masaları yoxlayın.",
+    "en": "Check the floor plan data and selected tables.",
+    "ru": "Проверьте данные плана зала и выбранные столы."
+  },
+  "api.error.FloorPlanChanged": {
+    "az": "Zal planı dəyişib. Son vəziyyəti yenidən açın.",
+    "en": "The floor plan has changed. Open the latest version.",
+    "ru": "План зала изменился. Откройте последнюю версию."
+  },
+  "api.error.FloorPlanNotFound": {
+    "az": "Zal planı tapılmadı.",
+    "en": "The floor plan was not found.",
+    "ru": "План зала не найден."
+  },
+  "api.error.FloorPlanDisabled": {
+    "az": "Bu restoran üçün zal planı bağlıdır.",
+    "en": "The floor plan is disabled for this restaurant.",
+    "ru": "Для этого ресторана план зала отключён."
+  },
+  "api.error.FloorPlanRequestConflict": {
+    "az": "Bu sorğu açarı başqa zal planı əməliyyatı üçün istifadə olunub.",
+    "en": "This request key was used for a different floor plan operation.",
+    "ru": "Этот ключ запроса использован для другой операции с планом зала."
+  },
+  "api.error.FloorPlanRequestNotFound": {
+    "az": "Bu zal planı əməliyyatının saxlanmış nəticəsi tapılmadı.",
+    "en": "No saved result was found for this floor plan operation.",
+    "ru": "Сохранённый результат этой операции с планом зала не найден."
+  }
+}
