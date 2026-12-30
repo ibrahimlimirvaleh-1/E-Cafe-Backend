@@ -22,6 +22,8 @@ public partial class Order : AuditableSoftDeletableEntity<int>
 
     public DateTime? ScheduledKitchenTime { get; set; }
 
+    public bool UsesWaiterPreparation { get; set; }
+
     public DateTime? SentToKitchenAt { get; set; }
     public DateTime? StockReservedAt { get; set; }
 

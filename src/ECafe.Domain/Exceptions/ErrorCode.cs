@@ -324,5 +324,14 @@ public enum ErrorCode
     FloorPlanNotFound = 5204,
     FloorPlanDisabled = 5205,
     FloorPlanRequestConflict = 5206,
-    FloorPlanRequestNotFound = 5207
+    FloorPlanRequestNotFound = 5207,
+    PackageNotFound = 5208,
+    PackageInvalidMetadata = 5209,
+    PackageInvalidModules = 5210,
+    PackageChanged = 5211,
+    PackageVersionUnavailable = 5212,
+    PackageModuleUnavailable = 5213,
+    PackageReportPeriodsSeparated = 5214,
+    RestaurantContractChanged = 5215,
+    WaiterOrderCannotMarkReady = 5216
 }

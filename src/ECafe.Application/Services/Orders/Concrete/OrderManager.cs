@@ -15,6 +15,7 @@ using ECafe.Application.Repositories.Table;
 using ECafe.Application.Repositories.TableSession;
 using ECafe.Application.Repository;
 using ECafe.Application.Services.AuditLog.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.TableSessions.Abstract;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
@@ -41,12 +42,13 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
     private readonly IValidator<CreateWaiterOrderRequest> _validator;
     private readonly OrderCreationOptions _limits;
     private readonly TimeProvider _clock;
+    private readonly RestaurantPackageAccess _packageAccess;
 
     public OrderManager(IHttpContextAccessor accessor, IMapper mapper, IConfiguration configuration,
         IOrderRepository orders, IItemRepository items, ITableSessionRepository sessions,
         ITableSessionService sessionAccess, ITableRepository tables, IApplicationDbTransactionFactory transactions,
         IAuditLogService audit, IValidator<CreateWaiterOrderRequest> validator,
-        IOptions<OrderCreationOptions> limits, TimeProvider clock) : base(accessor, mapper, configuration)
+        IOptions<OrderCreationOptions> limits, TimeProvider clock, RestaurantPackageAccess packageAccess) : base(accessor, mapper, configuration)
     {
         _orders = orders;
         _items = items;
@@ -58,6 +60,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
         _validator = validator;
         _limits = limits.Value;
         _clock = clock;
+        _packageAccess = packageAccess;
     }
 
     public async Task<CreateOrderResult> CreateForWaiterAsync(int restaurantId, int tableSessionId, Guid requestId,
@@ -83,6 +86,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
 
         var snapshot = await _sessionAccess.GetMyOpenSessionAsync(restaurantId, tableSessionId, cancellationToken);
         await using var transaction = await _transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+        await _packageAccess.LockRestaurantAsync(restaurantId, cancellationToken);
         await _tables.AcquireReservationLockAsync(restaurantId, snapshot.TableId, cancellationToken);
 
         // Kilidi gözləyərkən sessiya bağlana və ya ofisiantın rolu dəyişə bilər; giriş yenidən yoxlanılır.
@@ -100,6 +104,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
                 await CanCancelAsync(existing.Id, cancellationToken)), true);
         }
 
+        var usesWaiterPreparation = await _packageAccess.ResolveWaiterPreparationAsync(restaurantId, cancellationToken);
         var session = await _sessions.Query(session => session.Id == tableSessionId &&
             session.RestaurantId == restaurantId && session.WaiterUserId == waiterId &&
             session.StatusId == StatusIds.TableSession(TableSessionStatus.Open) && session.ClosedAt == null)
@@ -116,6 +121,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
             RestaurantId = restaurantId, TableSessionId = session.Id, TableId = session.TableId,
             ReservationId = session.ReservationId, CustomerUserId = session.CustomerUserId,
             WaiterUserId = waiterId, SourceId = OrderCreationCapabilities.Waiter.SourceId,
+            UsesWaiterPreparation = usesWaiterPreparation,
             StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.Created), OpenedAt = _clock.GetUtcNow().UtcDateTime,
             Note = normalized.Note, CreationRequestId = requestId, CreationRequestHash = hash, OrderItems = lines
         };
@@ -137,9 +143,9 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
         var query = QuerySessionOrders(restaurantId, tableSessionId);
         var count = await query.CountAsync(cancellationToken);
         var skip = (long)(pagination.PageNumber - 1) * pagination.PageSize;
-        var orders = skip >= count ? [] : await query.OrderByDescending(order => order.OpenedAt)
+        var orders = skip >= count ? [] : await IncludeSessionOrderReadData(query).OrderByDescending(order => order.OpenedAt)
             .ThenByDescending(order => order.Id).Skip((int)skip).Take(pagination.PageSize)
-            .Include(order => order.OrderItems).Include(order => order.CancellationRequest).ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
         var ids = orders.Select(order => order.Id).ToArray();
         var cancellableIds = await query.Where(OrderCancellationPolicy.Cancellable).Where(order => ids.Contains(order.Id))
             .Select(order => order.Id).ToListAsync(cancellationToken);
@@ -157,7 +163,7 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
         await _sessionAccess.GetMyOpenSessionAsync(restaurantId, tableSessionId, cancellationToken);
         if (orderId <= 0)
             throw new BadRequestException(ErrorCode.InvalidOrderId);
-        var order = await QuerySessionOrders(restaurantId, tableSessionId).Include(order => order.OrderItems).Include(order => order.CancellationRequest)
+        var order = await IncludeSessionOrderReadData(QuerySessionOrders(restaurantId, tableSessionId))
             .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken)
             ?? throw new NotFoundException(ErrorCode.OrderNotFound);
         var canCancel = await QuerySessionOrders(restaurantId, tableSessionId).Where(OrderCancellationPolicy.Cancellable)
@@ -167,6 +173,11 @@ public sealed partial class OrderManager : BaseManager, IOrderService, ICustomer
         return OrderResponseMapper.Map(order, canCancel, eligible && order.CancellationRequest == null,
             eligible && order.CancellationRequest?.StatusId == OrderCancellationRequestStatus.AwaitingWaiter);
     }
+
+    private static IQueryable<Domain.Entities.Order> IncludeSessionOrderReadData(IQueryable<Domain.Entities.Order> query)
+        => query.Include(order => order.OrderItems).Include(order => order.CancellationRequest)
+            .Include(order => order.Payments.Where(payment => !payment.IsDeleted && payment.Order != null &&
+                payment.Order.UsesWaiterPreparation && payment.Order.SourceId == (int)OrderSource.Customer));
 
     /// <summary>Sifariş oxunuşunu cari ofisiantın açıq sessiyasına bağlayır; ilkin girişdən sonrakı aidiyyət və bağlanma dəyişikliklərini də filtrdə qoruyur.</summary>
     private IQueryable<Domain.Entities.Order> QuerySessionOrders(int restaurantId, int sessionId)

@@ -447,7 +447,7 @@ public sealed class WaiterOrderCreationTests
             var limits = Options.Create(new OrderCreationOptions());
             Manager = new OrderManager(accessor, mapper, configuration, new OrderRepository(context), new ItemRepository(context),
                 sessions, access, tables.Object, transactions.Object, Audit.Object,
-                new CreateWaiterOrderValidator(limits), limits, TimeProvider.System);
+                new CreateWaiterOrderValidator(limits), limits, TimeProvider.System, PackageAccessFixture.For(context));
         }
 
         /// <summary>İki restoran, ofisiantlar və müxtəlif menyu/sessiya vəziyyətləri ilə ayrılmış yaddaş bazası yaradır.</summary>
@@ -460,6 +460,11 @@ public sealed class WaiterOrderCreationTests
                 context.Restaurants.AddRange(
                     new Restaurant { Id = 1, Name = "One", Phone = "1", Location = "Baku", TimeZone = "Asia/Baku", IsActive = true },
                     new Restaurant { Id = 2, Name = "Two", Phone = "2", Location = "Baku", TimeZone = "Asia/Baku", IsActive = true });
+                context.RestaurantContracts.Add(new RestaurantContract
+                {
+                    RestaurantId = 1, ContractNumber = "waiter-legacy", StartDate = DateTime.UnixEpoch,
+                    StatusId = StatusIds.Contract(ContractStatus.Active)
+                });
                 context.Tables.AddRange(new Table { Id = 1, RestaurantId = 1, TableNo = 1, Capacity = 4, IsActive = true },
                     new Table { Id = 2, RestaurantId = 2, TableNo = 1, Capacity = 4, IsActive = true });
                 for (var id = 1; id <= 3; id++)

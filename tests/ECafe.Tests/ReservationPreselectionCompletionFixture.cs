@@ -149,7 +149,7 @@ public sealed partial class OrderStockPostgresTests
         return new(accessor, Mock.Of<IMapper>(), configuration, new OrderRepository(db), new ItemRepository(db), sessions,
             new TableSessionManager(accessor, Mock.Of<IMapper>(), configuration, sessions, new UserRestaurantRepository(db)),
             new TableRepository(db), new Transactions(db), DAudit(db, accessor), Mock.Of<FluentValidation.IValidator<CreateWaiterOrderRequest>>(),
-            Options.Create(new OrderCreationOptions()), TimeProvider.System);
+            Options.Create(new OrderCreationOptions()), TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>Menyu ve restoran gorunusunu production projection/mapper ile hemin lokal DB-den oxuyur.</summary>

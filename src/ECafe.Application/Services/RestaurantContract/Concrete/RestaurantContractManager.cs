@@ -4,20 +4,25 @@ using ECafe.Application.Common.Dates;
 using ECafe.Application.Common.Pagination;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.DTOs.Notification;
+using ECafe.Application.DTOs.Packages;
 using ECafe.Application.DTOs.RestaurantContract;
 using ECafe.Application.DTOs.Workflow;
 using ECafe.Application.Repositories.Restaurant;
 using ECafe.Application.Repositories.RestaurantContract;
+using ECafe.Application.Repositories.Packages;
+using ECafe.Application.Repository;
 using ECafe.Application.Repositories.User;
 using ECafe.Application.Repositories.UserRestaurant;
 using ECafe.Application.Services.AuditLog.Abstract;
 using ECafe.Application.Services.FileAccess.Abstract;
 using ECafe.Application.Services.Notification.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Realtime.Abstract;
 using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Application.Services.Workflow.Abstract;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
 using ECafe.Domain.Workflow;
 using ECafe.Shared.DTOs;
 using Microsoft.AspNetCore.Http;
@@ -43,6 +48,10 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         private readonly IWorkflowActionService _workflowActionService;
         private readonly IFileAccessUrlService _fileAccessUrlService;
         private readonly IUserRealtimeNotifier _userRealtimeNotifier;
+        private readonly RestaurantPackageCatalog _packageCatalog;
+        private readonly IRestaurantPackageRepository _packages;
+        private readonly IApplicationDbTransactionFactory _transactions;
+        private readonly IBaseRepository<Domain.Entities.RestaurantFloorPlan> _floorPlans;
 
         public RestaurantContractManager(
             IHttpContextAccessor httpContextAccessor,
@@ -57,7 +66,11 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             INotificationService notificationService,
             IWorkflowActionService workflowActionService,
             IFileAccessUrlService fileAccessUrlService,
-            IUserRealtimeNotifier userRealtimeNotifier)
+            IUserRealtimeNotifier userRealtimeNotifier,
+            RestaurantPackageCatalog packageCatalog,
+            IRestaurantPackageRepository packages,
+            IApplicationDbTransactionFactory transactions,
+            IBaseRepository<Domain.Entities.RestaurantFloorPlan> floorPlans)
             : base(httpContextAccessor, mapper, configuration)
         {
             _contractRepository = contractRepository;
@@ -70,6 +83,10 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             _workflowActionService = workflowActionService;
             _fileAccessUrlService = fileAccessUrlService;
             _userRealtimeNotifier = userRealtimeNotifier;
+            _packageCatalog = packageCatalog;
+            _packages = packages;
+            _transactions = transactions;
+            _floorPlans = floorPlans;
         }
 
         public async Task<int> CreateAsync(int restaurantId, CreateRestaurantContractRequest request)
@@ -86,7 +103,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             ValidateContractAmount(request.Amount);
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
-            await EnsureRestaurantDoesNotHaveActiveContractAsync(restaurantId);
+            var version = await _packageCatalog.RequireCurrentVersionAsync(request.PackageVersionId, CancellationToken.None);
+            request.PackageSnapshot = ToPackageSnapshot(version, version.Package.Name);
 
             var restaurant = await _restaurantRepository.Query(x => x.Id == restaurantId)
                 .Include(x => x.RestaurantGroup)
@@ -104,6 +122,10 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
                 Amount = request.Amount,
+                PackageVersionId = version.Id,
+                PackageNameSnapshot = request.PackageSnapshot.Name,
+                FloorPlanIncluded = request.FloorPlanIncluded,
+                PanoramaAgreed = request.PanoramaAgreed,
                 CommissionPercent = request.CommissionPercent,
                 StaffSettlementPeriod = request.StaffSettlementPeriod,
                 ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore,
@@ -113,8 +135,16 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 File = generatedFile
             };
 
-            await _contractRepository.Add(contract);
-            await _contractRepository.SaveChangesAsync();
+            try
+            {
+                await PersistNewPackageContractAsync(contract, version.PackageId);
+            }
+            catch (BusinessRuleException error) when (error.Code is ErrorCode.PackageVersionUnavailable
+                or ErrorCode.PackageChanged or ErrorCode.ContractNumberGenerationFailed)
+            {
+                await _contractFileService.DiscardUnlinkedAsync(generatedFile);
+                throw;
+            }
 
             await _auditLogService.RecordRestaurantActionAsync(
                 restaurantId,
@@ -126,6 +156,9 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contract.StartDate,
                     contract.EndDate,
                     contract.Amount,
+                    contract.PackageVersionId,
+                    contract.FloorPlanIncluded,
+                    contract.PanoramaAgreed,
                     contract.CommissionPercent,
                     contract.StaffSettlementPeriod,
                     contract.ExpiryReminderDaysBefore,
@@ -157,17 +190,9 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
 
-            var contract = await GetTrackedContractAsync(restaurantId, contractId);
-            var previousStatusId = contract.StatusId;
-            var previousStartDate = contract.StartDate;
-            var previousEndDate = contract.EndDate;
-            var previousAmount = contract.Amount;
-            var previousCommissionPercent = contract.CommissionPercent;
-            var previousStaffSettlementPeriod = contract.StaffSettlementPeriod;
-            var previousExpiryReminderDaysBefore = contract.ExpiryReminderDaysBefore;
-            var previousExpiryReminderAt = contract.ExpiryReminderAt;
-            var previousPaymentPolicyId = contract.PaymentPolicyId;
-            var previousFileId = contract.FileId;
+            var snapshot = await _contractRepository.Query(value => value.RestaurantId == restaurantId && value.Id == contractId)
+                .SingleOrDefaultAsync() ?? throw new BusinessRuleException(ErrorCode.ContractNotFound);
+            var previousStatusId = snapshot.StatusId;
             var draftStatusId = ContractStatusId(ContractStatus.Draft);
             var pendingSignatureStatusId = ContractStatusId(ContractStatus.PendingSignature);
 
@@ -184,26 +209,20 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             if (restaurant is null)
                 throw new BusinessRuleException(ErrorCode.RestaurantNotFound);
 
-            contract.StartDate = request.StartDate;
-            contract.EndDate = request.EndDate;
-            contract.Amount = request.Amount;
-            contract.CommissionPercent = request.CommissionPercent;
-            contract.StaffSettlementPeriod = request.StaffSettlementPeriod;
-            contract.ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore;
-            contract.ExpiryReminderAt = CalculateExpiryReminderAt(request.EndDate, request.ExpiryReminderDaysBefore);
-            contract.ExpiryReminderSentAt = null;
-            contract.PaymentPolicyId = request.PaymentPolicyId;
-            contract.File = await _contractFileService.GenerateAndUploadAsync(restaurant, contract.ContractNumber, request);
-
-            if (shouldResetSignatureFlow)
+            request.PackageSnapshot = await ReadPackageSnapshotAsync(snapshot);
+            request.FloorPlanIncluded = snapshot.FloorPlanIncluded;
+            request.PanoramaAgreed = snapshot.PanoramaAgreed;
+            var file = await _contractFileService.GenerateAndUploadAsync(restaurant, snapshot.ContractNumber, request);
+            Domain.Entities.RestaurantContract contract;
+            try
             {
-                contract.StatusId = draftStatusId;
-                contract.SignedAt = null;
-                contract.SignedByUserId = null;
+                contract = await PersistContractEditAsync(snapshot, request, file, shouldResetSignatureFlow);
             }
-
-            await _contractRepository.Update(contract);
-            await _contractRepository.SaveChangesAsync();
+            catch (BusinessRuleException error) when (error.Code is ErrorCode.RestaurantContractChanged or ErrorCode.ContractNotFound)
+            {
+                await _contractFileService.DiscardUnlinkedAsync(file);
+                throw;
+            }
 
             await _auditLogService.RecordRestaurantActionAsync(
                 restaurantId,
@@ -213,23 +232,23 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contractId = contract.Id,
                     contract.ContractNumber,
                     changedFields = BuildContractChangeDetails(
-                        previousStartDate,
+                        snapshot.StartDate,
                         contract.StartDate,
-                        previousEndDate,
+                        snapshot.EndDate,
                         contract.EndDate,
-                        previousAmount,
+                        snapshot.Amount,
                         contract.Amount,
-                        previousCommissionPercent,
+                        snapshot.CommissionPercent,
                         contract.CommissionPercent,
-                        previousStaffSettlementPeriod,
+                        snapshot.StaffSettlementPeriod,
                         contract.StaffSettlementPeriod,
-                        previousExpiryReminderDaysBefore,
+                        snapshot.ExpiryReminderDaysBefore,
                         contract.ExpiryReminderDaysBefore,
-                        previousExpiryReminderAt,
+                        snapshot.ExpiryReminderAt,
                         contract.ExpiryReminderAt,
-                        previousPaymentPolicyId,
+                        snapshot.PaymentPolicyId,
                         contract.PaymentPolicyId,
-                        previousFileId,
+                        snapshot.FileId,
                         contract.FileId,
                         previousStatusId,
                         contract.StatusId),
@@ -277,6 +296,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 .Include(x => x.Status)
                 .Include(x => x.File)
                 .Include(x => x.SignedByUser)
+                .Include(x => x.PackageVersion)
                 .AsQueryable();
 
             if (request.StatusId.HasValue && request.StatusId.Value > 0)
@@ -356,20 +376,11 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         public async Task ActivateAsync(int restaurantId, int contractId)
         {
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
-
-            var contract = await GetTrackedContractAsync(restaurantId, contractId);
-
-            ValidateContractCanEnterActivationFlow(contract.StartDate, contract.EndDate);
-            await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Activate);
-
-            var nowUtc = DateTime.UtcNow;
-            if (contract.StartDate > nowUtc)
+            var (contract, nowUtc, replacedContractId) = await ActivateContractAsync(restaurantId, contractId, scheduled: false);
+            if (contract is null)
+                return;
+            if (contract.StatusId == ContractStatusId(ContractStatus.Scheduled))
             {
-                contract.StatusId = ContractStatusId(ContractStatus.Scheduled);
-
-                await _contractRepository.Update(contract);
-                await _contractRepository.SaveChangesAsync();
-
                 await _auditLogService.RecordRestaurantActionAsync(
                     restaurantId,
                     AuditActions.ContractScheduled,
@@ -387,17 +398,10 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 return;
             }
 
-            await EnsureRestaurantDoesNotHaveAnotherActiveContractAsync(restaurantId, contractId, nowUtc);
-
-            contract.StatusId = ContractStatusId(ContractStatus.Active);
-            contract.SignedAt ??= DateTime.UtcNow;
-            contract.SignedByUserId ??= GetCurrentUserId();
-
-            await _contractRepository.Update(contract);
-            await _contractRepository.SaveChangesAsync();
-
             var owner = await GetRestaurantOwnerAsync(restaurantId);
             await NotifyOwnerContractActivatedAsync(contract, owner.UserId);
+            await NotifyRestaurantUsersContractAccessChangedAsync(restaurantId, "ContractActivated",
+                $"{contract.ContractNumber} nömrəli müqavilə aktivləşdirildi. Restoran üzrə icazələr yenilənir.");
 
             await _auditLogService.RecordRestaurantActionAsync(
                 restaurantId,
@@ -407,7 +411,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contractId = contract.Id,
                     contract.ContractNumber,
                     contract.SignedAt,
-                    contract.SignedByUserId
+                    contract.SignedByUserId,
+                    replacedContractId
                 },
                 AuditEntityTypes.Contract,
                 contract.Id,
@@ -416,18 +421,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         public async Task SendForSignatureAsync(int restaurantId, int contractId)
         {
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
-
-            var contract = await GetTrackedContractAsync(restaurantId, contractId);
-            ValidatePersistedContractDates(contract.StartDate, contract.EndDate);
-            EnsureContractHasNotExpired(contract.EndDate);
-            await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.SendForSignature);
-
-            var owner = await GetRestaurantOwnerAsync(restaurantId);
-
-            contract.StatusId = ContractStatusId(ContractStatus.PendingSignature);
-
-            await _contractRepository.Update(contract);
-            await _contractRepository.SaveChangesAsync();
+            var (contract, owner) = await ChangeSignatureStateAsync(restaurantId, contractId, approve: false);
 
             await NotifyOwnerContractPendingApprovalAsync(contract, owner.UserId);
 
@@ -453,23 +447,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         {
             EnsureOwnerAcceptedContractTerms(hasAcceptedContractTerms, acceptanceText);
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
-
-            var contract = await GetTrackedContractAsync(restaurantId, contractId);
-            ValidatePersistedContractDates(contract.StartDate, contract.EndDate);
-            EnsureContractHasNotExpired(contract.EndDate);
-            await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Approve);
-
-            var owner = await GetRestaurantOwnerAsync(restaurantId);
-            var currentUserId = GetCurrentUserId();
-            if (owner.UserId != currentUserId)
-                throw new BusinessRuleException(ErrorCode.OnlyRestaurantOwnerCanApproveContract);
-
-            contract.StatusId = ContractStatusId(ContractStatus.OwnerApproved);
-            contract.SignedAt = DateTime.UtcNow;
-            contract.SignedByUserId = currentUserId;
-
-            await _contractRepository.Update(contract);
-            await _contractRepository.SaveChangesAsync();
+            var (contract, owner) = await ChangeSignatureStateAsync(restaurantId, contractId, approve: true);
 
             await NotifyAdminsContractOwnerApprovedAsync(contract, owner.User, acceptanceText!);
 
@@ -489,18 +467,75 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 contract.ContractNumber);
         }
 
+        /// <summary>Sənəd hazırlığından sonra statusu və ilkin faylı restoran kilidində yoxlayıb yalnız redaktə sahələrini yazır.</summary>
+        private async Task<Domain.Entities.RestaurantContract> PersistContractEditAsync(
+            Domain.Entities.RestaurantContract snapshot, UpdateRestaurantContractRequest request, Domain.Entities.File file,
+            bool resetSignature)
+        {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(snapshot.RestaurantId);
+            var current = await _contractRepository.Query(value => value.RestaurantId == snapshot.RestaurantId && value.Id == snapshot.Id)
+                .Select(value => new { value.StatusId, value.FileId }).SingleOrDefaultAsync();
+            if (current is null || current.StatusId != snapshot.StatusId || current.FileId != snapshot.FileId)
+                throw new BusinessRuleException(ErrorCode.RestaurantContractChanged);
+
+            var contract = await GetTrackedContractAsync(snapshot.RestaurantId, snapshot.Id);
+            contract.StartDate = request.StartDate;
+            contract.EndDate = request.EndDate;
+            contract.Amount = request.Amount;
+            contract.CommissionPercent = request.CommissionPercent;
+            contract.StaffSettlementPeriod = request.StaffSettlementPeriod;
+            contract.ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore;
+            contract.ExpiryReminderAt = CalculateExpiryReminderAt(request.EndDate, request.ExpiryReminderDaysBefore);
+            contract.ExpiryReminderSentAt = null;
+            contract.PaymentPolicyId = request.PaymentPolicyId;
+            contract.File = file;
+            if (resetSignature)
+            {
+                contract.StatusId = ContractStatusId(ContractStatus.Draft);
+                contract.SignedAt = null;
+                contract.SignedByUserId = null;
+            }
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return contract;
+        }
+
+        /// <summary>İmzaya göndərişi və sahibkar təsdiqini redaktə və aktivləşmə ilə eyni restoran kilidində saxlayır.</summary>
+        private async Task<(Domain.Entities.RestaurantContract Contract, Domain.Entities.UserRestaurant Owner)> ChangeSignatureStateAsync(
+            int restaurantId, int contractId, bool approve)
+        {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
+            var contract = await GetTrackedContractAsync(restaurantId, contractId);
+            ValidatePersistedContractDates(contract.StartDate, contract.EndDate);
+            EnsureContractHasNotExpired(contract.EndDate);
+            await EnsureWorkflowActionAllowedAsync(contract, approve ? ContractActionCode.Approve : ContractActionCode.SendForSignature);
+            var owner = await GetRestaurantOwnerAsync(restaurantId);
+            if (approve)
+            {
+                var actor = GetCurrentUserId();
+                if (owner.UserId != actor)
+                    throw new BusinessRuleException(ErrorCode.OnlyRestaurantOwnerCanApproveContract);
+                contract.StatusId = ContractStatusId(ContractStatus.OwnerApproved);
+                contract.SignedAt = DateTime.UtcNow;
+                contract.SignedByUserId = actor;
+            }
+            else
+            {
+                contract.StatusId = ContractStatusId(ContractStatus.PendingSignature);
+            }
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return (contract, owner);
+        }
+
         public async Task TerminateAsync(int restaurantId, int contractId)
         {
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
 
-            var contract = await GetTrackedContractAsync(restaurantId, contractId);
-            await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Terminate);
             var owner = await GetRestaurantOwnerAsync(restaurantId);
-
-            contract.StatusId = ContractStatusId(ContractStatus.Terminated);
-
-            await _contractRepository.Update(contract);
-            await _contractRepository.SaveChangesAsync();
+            var contract = await TerminateContractAsync(restaurantId, contractId);
 
             await NotifyOwnerContractTerminatedAsync(contract, owner.UserId);
             await NotifyRestaurantUsersContractAccessChangedAsync(
@@ -534,21 +569,14 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 batchSize = 100;
 
             var nowUtc = DateTime.UtcNow;
-            var expiredContracts = await _contractRepository.GetExpiredActiveContractsAsync(nowUtc, batchSize);
-
-            foreach (var contract in expiredContracts)
+            var candidates = await _contractRepository.GetExpiredActiveContractsAsync(nowUtc, batchSize);
+            var expiredCount = 0;
+            foreach (var candidate in candidates)
             {
-                contract.StatusId = ContractStatusId(ContractStatus.Expired);
-                await _contractRepository.Update(contract);
-            }
-
-            if (expiredContracts.Count == 0)
-                return 0;
-
-            await _contractRepository.SaveChangesAsync();
-
-            foreach (var contract in expiredContracts)
-            {
+                var contract = await ExpireContractAsync(candidate.RestaurantId, candidate.Id, nowUtc);
+                if (contract is null)
+                    continue;
+                expiredCount++;
                 await NotifyOwnerContractExpiredAsync(contract);
                 await NotifyRestaurantUsersContractAccessChangedAsync(
                     contract.RestaurantId,
@@ -570,7 +598,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contract.ContractNumber);
             }
 
-            return expiredContracts.Count;
+            return expiredCount;
         }
 
         public async Task<int> ActivateDueScheduledContractsAsync(int batchSize)
@@ -580,25 +608,13 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
 
             var nowUtc = DateTime.UtcNow;
             var scheduledContracts = await _contractRepository.GetScheduledContractsDueForActivationAsync(nowUtc, batchSize);
-            var activatedContracts = new List<Domain.Entities.RestaurantContract>();
-
-            foreach (var contract in scheduledContracts)
+            var activatedCount = 0;
+            foreach (var candidate in scheduledContracts)
             {
-                if (await HasAnotherActiveContractAsync(contract.RestaurantId, contract.Id, nowUtc))
+                var (contract, activatedAt, _) = await ActivateContractAsync(candidate.RestaurantId, candidate.Id, scheduled: true);
+                if (contract is null)
                     continue;
-
-                contract.StatusId = ContractStatusId(ContractStatus.Active);
-                activatedContracts.Add(contract);
-                await _contractRepository.Update(contract);
-            }
-
-            if (activatedContracts.Count == 0)
-                return 0;
-
-            await _contractRepository.SaveChangesAsync();
-
-            foreach (var contract in activatedContracts)
-            {
+                activatedCount++;
                 var owner = await GetRestaurantOwnerAsync(contract.RestaurantId);
                 await NotifyOwnerContractActivatedAsync(contract, owner.UserId);
                 await NotifyRestaurantUsersContractAccessChangedAsync(
@@ -613,7 +629,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     {
                         contractId = contract.Id,
                         contract.ContractNumber,
-                        activatedAt = nowUtc,
+                        activatedAt,
                         activatedBy = "system"
                     },
                     AuditEntityTypes.Contract,
@@ -621,7 +637,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contract.ContractNumber);
             }
 
-            return activatedContracts.Count;
+            return activatedCount;
         }
 
         public async Task<int> SendExpiryRemindersAsync(int batchSize)
@@ -691,6 +707,13 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             {
                 Id = contract.Id,
                 RestaurantId = contract.RestaurantId,
+                Package = contract.PackageVersion is { } version && contract.PackageNameSnapshot is { } packageName
+                    ? ToPackageSnapshot(version, packageName)
+                    : null,
+                FloorPlanIncluded = contract.FloorPlanIncluded,
+                PanoramaAgreed = contract.PanoramaAgreed,
+                PackageActivatedAt = contract.PackageActivatedAt,
+                SupersededAt = contract.SupersededAt,
                 ContractNumber = contract.ContractNumber,
                 StartDate = contract.StartDate,
                 EndDate = contract.EndDate,
@@ -742,24 +765,147 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 contract.RestaurantId,
                 contract.Id);
 
-        private async Task EnsureRestaurantDoesNotHaveActiveContractAsync(int restaurantId)
+        /// <summary>Müqavilə və cari paket seçimini eyni DB tranzaksiyasında saxlayır.</summary>
+        private async Task PersistNewPackageContractAsync(Domain.Entities.RestaurantContract contract, int packageId)
         {
-            if (await _contractRepository.HasActiveContractAsync(restaurantId))
-                throw new BusinessRuleException(ErrorCode.RestaurantAlreadyHasActiveContract);
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(contract.RestaurantId);
+            await _packages.AcquireWriteLockAsync(packageId, CancellationToken.None);
+            var fresh = await _packageCatalog.RequireCurrentVersionAsync(contract.PackageVersionId!.Value, CancellationToken.None);
+            if (fresh.Package.Name != contract.PackageNameSnapshot)
+                throw new BusinessRuleException(ErrorCode.PackageChanged);
+            if (await _contractRepository.CheckExistAsync(value => value.ContractNumber == contract.ContractNumber))
+                throw new BusinessRuleException(ErrorCode.ContractNumberGenerationFailed);
+            var nowUtc = DateTime.UtcNow;
+            contract.ReplacesContractId = await _contractRepository.Query(value => value.RestaurantId == contract.RestaurantId &&
+                    value.StatusId == ContractStatusId(ContractStatus.Active) && (!value.EndDate.HasValue || value.EndDate >= nowUtc))
+                .Select(value => (int?)value.Id).SingleOrDefaultAsync();
+            await _contractRepository.Add(contract);
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
 
-        private async Task EnsureRestaurantDoesNotHaveAnotherActiveContractAsync(int restaurantId, int contractId, DateTime nowUtc)
+        /// <summary>Müqavilə üçün dəyişməz versiya tərkibini və müqaviləyə yazılmış adı göstərir.</summary>
+        private static ContractPackageResponse ToPackageSnapshot(Domain.Entities.RestaurantPackageVersion version, string name)
+            => new(version.PackageId, version.Id, version.Version, name, PackageModulePolicy.Codes(version.Modules));
+
+        /// <summary>Mövcud müqavilənin sənədini yeniləyəndə ilkin paket şərtlərini saxlayır.</summary>
+        private async Task<ContractPackageResponse?> ReadPackageSnapshotAsync(Domain.Entities.RestaurantContract contract)
         {
-            if (await HasAnotherActiveContractAsync(restaurantId, contractId, nowUtc))
-                throw new BusinessRuleException(ErrorCode.RestaurantAlreadyHasActiveContract);
+            if (contract.PackageVersionId is null || contract.PackageNameSnapshot is null)
+                return null;
+            var original = await _contractRepository.Query(value => value.Id == contract.Id)
+                .Select(value => value.PackageVersion).SingleAsync();
+            return ToPackageSnapshot(original!, contract.PackageNameSnapshot);
         }
 
-        private Task<bool> HasAnotherActiveContractAsync(int restaurantId, int contractId, DateTime nowUtc)
-            => _contractRepository.CheckExistAsync(x =>
-                x.RestaurantId == restaurantId &&
-                x.Id != contractId &&
-                x.StatusId == ContractStatusId(ContractStatus.Active) &&
-                (!x.EndDate.HasValue || x.EndDate >= nowUtc));
+        /// <summary>Aktivləşmə və əvvəlki müqavilənin tarixçəyə keçidini restoran kilidində atomik saxlayır.</summary>
+        private async Task<(Domain.Entities.RestaurantContract? Contract, DateTime Now, int? ReplacedId)> ActivateContractAsync(
+            int restaurantId, int contractId, bool scheduled)
+        {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
+            var now = DateTime.UtcNow;
+            var contract = await GetTrackedContractAsync(restaurantId, contractId);
+            if (!scheduled)
+            {
+                ValidateContractCanEnterActivationFlow(contract.StartDate, contract.EndDate);
+                await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Activate);
+                if (contract.StartDate > now)
+                {
+                    contract.StatusId = ContractStatusId(ContractStatus.Scheduled);
+                    await _contractRepository.SaveChangesAsync();
+                    await transaction.CommitAsync();
+                    return (contract, now, null);
+                }
+            }
+            else if (contract.StatusId != ContractStatusId(ContractStatus.Scheduled) || contract.StartDate > now || contract.EndDate <= now)
+            {
+                return (null, now, null);
+            }
+
+            var previous = await _contractRepository.QueryTracked(value => value.RestaurantId == restaurantId &&
+                    value.Id != contractId && value.StatusId == ContractStatusId(ContractStatus.Active)).SingleOrDefaultAsync();
+            int? replaced = null;
+            if (previous is not null)
+            {
+                var expired = previous.EndDate < now;
+                if (!expired)
+                {
+                    if (scheduled)
+                        return (null, now, null);
+                    if (contract.PackageVersionId is null || contract.ReplacesContractId != previous.Id)
+                        throw new BusinessRuleException(ErrorCode.RestaurantAlreadyHasActiveContract);
+                    previous.SupersededAt = now;
+                    replaced = previous.Id;
+                }
+                previous.StatusId = ContractStatusId(expired ? ContractStatus.Expired : ContractStatus.Terminated);
+                // Unikal aktiv müqavilə indeksinə görə əvvəlcə köhnə sətri tranzaksiya daxilində bağlayırıq.
+                await _contractRepository.SaveChangesAsync();
+            }
+
+            contract.StatusId = ContractStatusId(ContractStatus.Active);
+            if (!scheduled)
+            {
+                contract.SignedAt ??= now;
+                contract.SignedByUserId ??= GetCurrentUserId();
+            }
+            if (contract.PackageVersionId.HasValue)
+            {
+                contract.PackageActivatedAt = now;
+                if (contract.FloorPlanIncluded && previous?.FloorPlanIncluded != true)
+                    await EnableContractFloorPlanAsync(restaurantId);
+            }
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return (contract, now, replaced);
+        }
+
+        /// <summary>Müqavilə hüququ açıldıqda saxlanmış planı və mövcud media versiya qaydasını qoruyur.</summary>
+        private async Task EnableContractFloorPlanAsync(int restaurantId)
+        {
+            var plan = await _floorPlans.QueryTracked(value => value.RestaurantId == restaurantId).SingleOrDefaultAsync();
+            if (plan is null)
+            {
+                await _floorPlans.Add(new Domain.Entities.RestaurantFloorPlan { RestaurantId = restaurantId, Enabled = true, Version = 1 });
+                return;
+            }
+            if (plan.Enabled)
+                return;
+            if (plan.Version == int.MaxValue)
+                throw new BusinessRuleException(ErrorCode.FloorPlanChanged);
+            plan.Enabled = true;
+            plan.Version++;
+        }
+
+        /// <summary>Ləğv və aktivləşmə yarışını önləyir, paket hüququnun faktiki son anını yazır.</summary>
+        private async Task<Domain.Entities.RestaurantContract> TerminateContractAsync(int restaurantId, int contractId)
+        {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
+            var contract = await GetTrackedContractAsync(restaurantId, contractId);
+            await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Terminate);
+            contract.StatusId = ContractStatusId(ContractStatus.Terminated);
+            if (contract.PackageActivatedAt.HasValue)
+                contract.PackageTerminatedAt = DateTime.UtcNow;
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return contract;
+        }
+
+        /// <summary>Müddət bitəndə paralel aktivləşmədən sonra köhnə statusu yenidən yazmır.</summary>
+        private async Task<Domain.Entities.RestaurantContract?> ExpireContractAsync(int restaurantId, int contractId, DateTime now)
+        {
+            await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
+            await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
+            var contract = await _contractRepository.GetTrackedByRestaurantAsync(restaurantId, contractId);
+            if (contract is null || contract.StatusId != ContractStatusId(ContractStatus.Active) || !(contract.EndDate < now))
+                return null;
+            contract.StatusId = ContractStatusId(ContractStatus.Expired);
+            await _contractRepository.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return contract;
+        }
 
         private static int ContractStatusId(ContractStatus status)
             => StatusIds.Contract(status);

@@ -10,6 +10,7 @@ using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
 using File = ECafe.Domain.Entities.File;
 using ECafe.Application.Services.FileValidation;
+using Microsoft.Extensions.Logging;
 
 namespace ECafe.Application.Services.RestaurantContract.Concrete
 {
@@ -20,19 +21,22 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         private readonly IFileTypeRepository _fileTypeRepository;
         private readonly IFileAccessUrlService _fileAccessUrlService;
         private readonly IMapper _mapper;
+        private readonly ILogger<ContractFileService> _logger;
 
         public ContractFileService(
             IContractDocumentGenerator contractDocumentGenerator,
             IMinioService minioService,
             IFileTypeRepository fileTypeRepository,
             IFileAccessUrlService fileAccessUrlService,
-            IMapper mapper)
+            IMapper mapper,
+            ILogger<ContractFileService> logger)
         {
             _contractDocumentGenerator = contractDocumentGenerator;
             _minioService = minioService;
             _fileTypeRepository = fileTypeRepository;
             _fileAccessUrlService = fileAccessUrlService;
             _mapper = mapper;
+            _logger = logger;
         }
 
         public async Task<File> GenerateAndUploadAsync(
@@ -72,6 +76,19 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             return await _fileAccessUrlService.BuildPrimaryUrlAsync(file);
         }
 
+        /// <summary>Yalnız DB yazısından əvvəl rədd olunmuş müqavilənin ayrılmış faylını təmizləyir.</summary>
+        public async Task DiscardUnlinkedAsync(File file)
+        {
+            try
+            {
+                await _minioService.DeleteFileAsync(file.Token);
+            }
+            catch (Exception error)
+            {
+                _logger.LogWarning("Unlinked contract PDF cleanup failed: {FailureType}", error.GetType().Name);
+            }
+        }
+
         private async Task<Domain.Entities.FileType> GetContractDocumentFileTypeAsync()
         {
             var fileType = await _fileTypeRepository.GetByTypeAsync(FileTypeCode.ContractDocument);
@@ -106,6 +123,9 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
                 Amount = request.Amount,
+                Package = request.PackageSnapshot,
+                FloorPlanIncluded = request.FloorPlanIncluded,
+                PanoramaAgreed = request.PanoramaAgreed,
                 CommissionPercent = request.CommissionPercent,
                 StaffSettlementPeriod = request.StaffSettlementPeriod,
                 PaymentPolicyId = request.PaymentPolicyId

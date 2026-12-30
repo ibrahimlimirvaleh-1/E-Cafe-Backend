@@ -10,6 +10,7 @@ using ECafe.Application.Repositories.TableSession;
 using ECafe.Application.Repositories.UserRestaurant;
 using ECafe.Application.Repository;
 using ECafe.Application.Services.AuditLog.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.TableSessions.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -24,7 +25,8 @@ namespace ECafe.Application.Services.TableSessions.Concrete;
 
 public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMapper mapper, IConfiguration configuration,
     IRestaurantRepository restaurants, ITableRepository tables, ITableSessionRepository sessions,
-    IUserRestaurantRepository assignments, IApplicationDbTransactionFactory transactions, IAuditLogService audit, TimeProvider clock)
+    IUserRestaurantRepository assignments, IApplicationDbTransactionFactory transactions, IAuditLogService audit, TimeProvider clock,
+    RestaurantPackageAccess packageAccess)
     : BaseManager(accessor, mapper, configuration), IWalkInTableSessionService
 {
     public async Task<PaginatedList<WalkInTableOptionResponse>> GetTablesAsync(int restaurantId, int peopleCount,
@@ -33,6 +35,7 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
         await RequireStaffAsync(restaurantId, true);
         ValidatePeopleCount(peopleCount);
         await RequireRestaurantAsync(restaurantId, cancellationToken);
+        await packageAccess.RequireOrdersAsync(restaurantId, cancellationToken);
         return await tables.GetWalkInTablesAsync(restaurantId, peopleCount, Now(),
             PaginationFilterNormalizer.Normalize(pagination), cancellationToken: cancellationToken);
     }
@@ -62,6 +65,7 @@ public sealed class WalkInTableSessionManager(IHttpContextAccessor accessor, IMa
             return TableSessionViewMapper.Map(existing, Now());
         }
         await RequireRestaurantAsync(restaurantId, cancellationToken);
+        await packageAccess.RequireOrdersAsync(restaurantId, cancellationToken);
         var now = Now();
         var options = await tables.GetWalkInTablesAsync(restaurantId, request.PeopleCount, now,
             new PaginationFilter { PageNumber = 1, PageSize = 1 }, request.TableId, cancellationToken);

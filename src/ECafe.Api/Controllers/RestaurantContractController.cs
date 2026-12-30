@@ -1,5 +1,6 @@
 using ECafe.Application.Features.Commands.RestaurantContract;
 using ECafe.Application.Features.Queries.RestaurantContract;
+using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ApiRoutes = ECafe.Application.Routes.Routes;
@@ -9,6 +10,7 @@ namespace ECafe.Api.Controllers
     public class RestaurantContractController : BaseController
     {
         [HasPermission(Domain.Enums.PermissionCode.ManageRestaurantContracts)]
+        [RequireRole(RoleCode.SuperAdmin)]
         [HttpPost(ApiRoutes.RestaurantContract.Create)]
         public async Task<IActionResult> Create(int restaurantId, [FromBody] CreateRestaurantContractCommand command)
         {
@@ -17,6 +19,7 @@ namespace ECafe.Api.Controllers
         }
 
         [HasPermission(Domain.Enums.PermissionCode.ManageRestaurantContracts)]
+        [RequireRole(RoleCode.SuperAdmin)]
         [HttpPut(ApiRoutes.RestaurantContract.Update)]
         public async Task<IActionResult> Update(int restaurantId, int contractId, [FromBody] UpdateRestaurantContractCommand command)
         {

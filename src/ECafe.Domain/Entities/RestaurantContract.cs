@@ -34,6 +34,24 @@ public partial class RestaurantContract : AuditableSoftDeletableEntity<int>
 
     public int? SignedByUserId { get; set; }
 
+    public int? PackageVersionId { get; set; }
+
+    public string? PackageNameSnapshot { get; set; }
+
+    public bool FloorPlanIncluded { get; set; }
+
+    public bool PanoramaAgreed { get; set; }
+
+    public DateTime? PackageActivatedAt { get; set; }
+
+    public DateTime? SupersededAt { get; set; }
+
+    public DateTime? PackageTerminatedAt { get; set; }
+
+    public int? ReplacesContractId { get; set; }
+
+    public virtual RestaurantPackageVersion? PackageVersion { get; set; }
+
     public virtual Restaurant Restaurant { get; set; } = null!;
 
     public virtual Status Status { get; set; } = null!;

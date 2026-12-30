@@ -196,10 +196,6 @@ public sealed class CustomerOrderSubmissionTests
     private static async Task<WaiterOrderCreationTests.Fixture> CustomerAsync()
     {
         var f = await WaiterOrderCreationTests.Fixture.CreateAsync();
-        f.Context.RestaurantContracts.Add(new RestaurantContract { RestaurantId = 1, ContractNumber = "customer-test",
-            StartDate = DateTime.UtcNow.AddDays(-1), EndDate = DateTime.UtcNow.AddDays(1),
-            StatusId = StatusIds.Contract(ContractStatus.Active) });
-        await f.Context.SaveChangesAsync();
         f.Context.ChangeTracker.Clear();
         SetActor(f, 3, RoleCode.Customer);
         return f;

@@ -149,7 +149,7 @@ public sealed partial class OrderStockPostgresTests
         var limits = Options.Create(new OrderCreationOptions());
         return new OrderManager(accessor, Mock.Of<IMapper>(), config, new OrderRepository(db), new ItemRepository(db),
             sessions, access, new TableRepository(db), new Transactions(db), audit ?? Mock.Of<IAuditLogService>(),
-            new CreateWaiterOrderValidator(limits), limits, TimeProvider.System);
+            new CreateWaiterOrderValidator(limits), limits, TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>İki ayrı bağlantının eyni sifariş təsdiqində real masa kilidini paylaşmasını yoxlayan ofisiant xidmətini qurur.</summary>

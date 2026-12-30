@@ -1,4 +1,5 @@
 using ECafe.Application.DTOs.Workflow;
+using ECafe.Application.DTOs.Packages;
 
 namespace ECafe.Application.DTOs.RestaurantContract
 {
@@ -7,6 +8,16 @@ namespace ECafe.Application.DTOs.RestaurantContract
         public int Id { get; set; }
 
         public int RestaurantId { get; set; }
+
+        public ContractPackageResponse? Package { get; set; }
+
+        public bool FloorPlanIncluded { get; set; }
+
+        public bool PanoramaAgreed { get; set; }
+
+        public DateTime? PackageActivatedAt { get; set; }
+
+        public DateTime? SupersededAt { get; set; }
 
         public string ContractNumber { get; set; } = null!;
 

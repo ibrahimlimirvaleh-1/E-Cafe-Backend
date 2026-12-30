@@ -284,7 +284,8 @@ public sealed partial class MobileAuthPostgresTests
             new BaseRepository<RolePermission>(db), http ?? PanoramaHttp(actor, role, restaurant), TimeProvider.System);
         return new(new RestaurantRepository(db), new TableRepository(db), new BaseRepository<Panorama>(db),
             new BaseRepository<TablePanoramaOperation>(db), new BaseRepository<AuditLog>(db), new Transactions(db), sessions,
-            access, new TablePanoramaMedia(new FileRepository(db), new FileTypeRepository(db), storage ?? PanoramaStorage().Object, images), TimeProvider.System);
+            access, new TablePanoramaMedia(new FileRepository(db), new FileTypeRepository(db), storage ?? PanoramaStorage().Object, images),
+            TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>İstehsal storage-a çıxmadan yalnız sintetik eyni ölçülü rasteri qaytarır.</summary>

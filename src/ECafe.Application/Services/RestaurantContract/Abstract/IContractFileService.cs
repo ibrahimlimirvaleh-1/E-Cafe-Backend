@@ -11,5 +11,7 @@ namespace ECafe.Application.Services.RestaurantContract.Abstract
             CreateRestaurantContractRequest request);
 
         Task<string?> GenerateFileUrlAsync(File? file);
+
+        Task DiscardUnlinkedAsync(File file);
     }
 }

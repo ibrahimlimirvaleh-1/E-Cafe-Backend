@@ -39,6 +39,7 @@ public sealed partial class OrderManager
         })));
         var snapshot = await RequireCustomerOrderingSessionAsync(tableSessionId, customerId, cancellationToken);
         await using var transaction = await _transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+        await _packageAccess.LockRestaurantAsync(snapshot.RestaurantId, cancellationToken);
         await _tables.AcquireReservationLockAsync(snapshot.RestaurantId, snapshot.TableId, cancellationToken);
         var session = await RequireCustomerOrderingSessionAsync(tableSessionId, customerId, cancellationToken);
         if (session.TableId != snapshot.TableId || session.RestaurantId != snapshot.RestaurantId)
@@ -55,6 +56,7 @@ public sealed partial class OrderManager
                 { CanCancel = await CanCancelAsync(existing.Id, cancellationToken) }, true);
         }
 
+        var usesWaiterPreparation = await _packageAccess.ResolveWaiterPreparationAsync(session.RestaurantId, cancellationToken);
         var lines = await BuildLinesAsync(session.RestaurantId, normalized.Items, cancellationToken);
         var nowUtc = _clock.GetUtcNow().UtcDateTime;
         var order = new Domain.Entities.Order
@@ -62,6 +64,7 @@ public sealed partial class OrderManager
             RestaurantId = session.RestaurantId, TableSessionId = session.Id, TableId = session.TableId,
             ReservationId = session.ReservationId, CustomerUserId = customerId, WaiterUserId = session.WaiterUserId,
             SourceId = OrderCreationCapabilities.Customer.SourceId,
+            UsesWaiterPreparation = usesWaiterPreparation,
             StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.PendingWaiterConfirmation),
             OpenedAt = new DateTime(nowUtc.Ticks - nowUtc.Ticks % TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc), Note = normalized.Note,
             CreationRequestId = requestId, CreationRequestHash = hash, OrderItems = lines

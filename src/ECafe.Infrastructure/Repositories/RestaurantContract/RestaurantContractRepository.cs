@@ -17,6 +17,7 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
                 .Include(x => x.Status)
                 .Include(x => x.File)
                 .Include(x => x.SignedByUser)
+                .Include(x => x.PackageVersion)
                 .OrderByDescending(x => x.StartDate)
                 .ThenByDescending(x => x.Id)
                 .ToListAsync();
@@ -32,6 +33,7 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
                 .Include(x => x.Status)
                 .Include(x => x.File)
                 .Include(x => x.SignedByUser)
+                .Include(x => x.PackageVersion)
                 .FirstOrDefaultAsync();
         }
 
@@ -51,7 +53,7 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
         }
 
         public Task<List<Domain.Entities.RestaurantContract>> GetExpiredActiveContractsAsync(DateTime nowUtc, int batchSize)
-            => QueryTracked(x =>
+            => Query(x =>
                     x.StatusId == ActiveStatusId &&
                     x.EndDate.HasValue &&
                     x.EndDate < nowUtc)
@@ -60,7 +62,7 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
                 .ToListAsync();
 
         public Task<List<Domain.Entities.RestaurantContract>> GetScheduledContractsDueForActivationAsync(DateTime nowUtc, int batchSize)
-            => QueryTracked(x =>
+            => Query(x =>
                     x.StatusId == ScheduledStatusId &&
                     x.StartDate <= nowUtc &&
                     x.EndDate.HasValue &&

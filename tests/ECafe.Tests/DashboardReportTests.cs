@@ -160,7 +160,7 @@ public sealed class DashboardReportTests
         var accessor = Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http);
         var clock = new Mock<TimeProvider>();
         clock.Setup(provider => provider.GetUtcNow()).Returns(new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero));
-        return new(accessor, Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), access, reports, clock.Object);
+        return new(accessor, Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), access, reports, clock.Object, PackageAccessFixture.UnrestrictedReports());
     }
 
     /// <summary>CSV məzmunu və təhlükəsiz mətn kodlanması üçün sadə, şəxsi məlumatı olmayan hesabat yaradır.</summary>

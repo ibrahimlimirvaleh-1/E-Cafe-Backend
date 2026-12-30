@@ -173,7 +173,7 @@ public sealed partial class MobileAuthPostgresTests
                 new BaseRepository<ECafe.Domain.Entities.TablePanorama>(db), new BaseRepository<TablePanoramaOperation>(db),
                 failed.Object, new Transactions(db), sessions, access,
                 new TablePanoramaMedia(new FileRepository(db), new ECafe.Infrastructure.Repositories.FileType.FileTypeRepository(db), PanoramaStorage().Object, images),
-                TimeProvider.System);
+                TimeProvider.System, PackageAccessFixture.For(db));
             await Assert.ThrowsAsync<InvalidOperationException>(() => service.SaveAsync(1001, 4001, request, default));
         }
         await using var read = fixture.Context();

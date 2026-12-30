@@ -35,7 +35,7 @@ public static class KitchenOrderProgressPolicy
 
     /// <summary>Bağlanmış, ləğv edilmiş, təqdim edilmiş və ya hələ göndərilməmiş sifarişdə mətbəx keçidini dayandırır.</summary>
     private static bool IsActiveKitchenOrder(Order order)
-        => order.SentToKitchenAt != null && order.ClosedAt == null &&
+        => !order.UsesWaiterPreparation && order.SentToKitchenAt != null && order.ClosedAt == null &&
            (order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Created) ||
             order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Accepted) ||
             order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Preparing) ||

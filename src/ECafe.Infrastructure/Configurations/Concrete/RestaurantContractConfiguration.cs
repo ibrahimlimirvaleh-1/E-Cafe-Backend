@@ -40,6 +40,18 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.FileId).HasColumnName("file_id");
             builder.Property(e => e.SignedAt).HasColumnName("signed_at");
             builder.Property(e => e.SignedByUserId).HasColumnName("signed_by_user_id");
+            builder.Property(e => e.PackageVersionId).HasColumnName("package_version_id");
+            builder.Property(e => e.PackageNameSnapshot).HasColumnName("package_name_snapshot")
+                .HasMaxLength(Domain.Policies.PackageModulePolicy.NameMaxLength);
+            builder.Property(e => e.FloorPlanIncluded).HasColumnName("floor_plan_included");
+            builder.Property(e => e.PanoramaAgreed).HasColumnName("panorama_agreed");
+            builder.Property(e => e.PackageActivatedAt).HasColumnName("package_activated_at");
+            builder.Property(e => e.SupersededAt).HasColumnName("superseded_at");
+            builder.Property(e => e.PackageTerminatedAt).HasColumnName("package_terminated_at");
+            builder.Property(e => e.ReplacesContractId).HasColumnName("replaces_contract_id");
+
+            builder.HasOne(e => e.PackageVersion).WithMany().HasForeignKey(e => e.PackageVersionId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(e => e.ContractNumber)
                 .IsUnique()

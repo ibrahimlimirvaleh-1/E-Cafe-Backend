@@ -4,6 +4,7 @@ using ECafe.Application.DTOs.Dashboard;
 using ECafe.Application.Mappings;
 using ECafe.Application.Repositories.Dashboard;
 using ECafe.Application.Services.Dashboard.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Constants;
 using ECafe.Domain.Exceptions;
@@ -14,7 +15,7 @@ using Microsoft.Extensions.Configuration;
 namespace ECafe.Application.Services.Dashboard.Concrete;
 
 public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMapper mapper, IConfiguration configuration,
-    IDashboardRepository accessRepository, IDashboardReportRepository reports, TimeProvider clock)
+    IDashboardRepository accessRepository, IDashboardReportRepository reports, TimeProvider clock, IPackageReportPeriodAccess packagePeriods)
     : BaseManager(accessor, mapper, configuration), IDashboardReportService
 {
     /// <summary>Cari rolun canlı icazəsi ilə filtrli hesabat səhifəsini gətirir; bütün yekunları tam filtr üzrə saxlayır.</summary>
@@ -42,6 +43,7 @@ public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMappe
         var now = clock.GetUtcNow();
         var effectiveHour = request.DayStartHour ?? access.ReportDayStartHour;
         var period = SettlementReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, effectiveHour);
+        period = await packagePeriods.ConstrainAsync(scope, period, effectiveHour, cancellationToken);
         // Repository və mapper eyni effektiv saatı alır; client sorğusunun obyektinə mutasiya edilmir.
         request = CopyWithHour(request, effectiveHour);
         var data = definition.RequiresFinanceQuery || hasFilters

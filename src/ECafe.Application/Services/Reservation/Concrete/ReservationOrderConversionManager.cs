@@ -10,6 +10,7 @@ using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repository;
 using ECafe.Application.Services.AuditLog.Abstract;
 using ECafe.Application.Services.Orders;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -24,7 +25,7 @@ public sealed partial class ReservationOrderConversionManager(IReservationReposi
     IBaseRepository<ReservationOrderConversion> conversions, IBaseRepository<RolePermission> permissions,
     ReservationProductOfferAccess access, IReservationProductOfferService productOffers, IUserRefreshTokenRepository sessions,
     IRestaurantRepository restaurants, ITableRepository tables, IItemRepository menu, IApplicationDbTransactionFactory transactions,
-    IAuditLogService audit, IOptions<OrderCreationOptions> limits, TimeProvider clock) : IReservationOrderConversionService
+    IAuditLogService audit, IOptions<OrderCreationOptions> limits, TimeProvider clock, RestaurantPackageAccess packageAccess) : IReservationOrderConversionService
 {
     public async Task<ReservationOrderConversionContext> GetAsync(int reservationId, int? restaurantId, ReservationOfferAudience audience, CancellationToken token)
     {
@@ -106,13 +107,15 @@ public sealed partial class ReservationOrderConversionManager(IReservationReposi
             throw new BusinessRuleException(ErrorCode.ConversionResultUnavailable);
         EnsureBindingRead(reservation, actor, audience, binding, order.TableId);
         var session = reservation.TableSessions.SingleOrDefault(row => row.Id == binding.TableSessionId);
-        var canSend = audience == ReservationOfferAudience.AssignedWaiter && session is { IsDeleted: false, ClosedAt: null } &&
-            session.StatusId == StatusIds.TableSession(TableSessionStatus.Open) && session.WaiterUserId == actor && order.WaiterUserId == actor &&
+        var canAct = audience == ReservationOfferAudience.AssignedWaiter && session is { IsDeleted: false, ClosedAt: null } &&
+            session.StatusId == StatusIds.TableSession(TableSessionStatus.Open) && session.WaiterUserId == actor && order.WaiterUserId == actor;
+        var canSend = canAct && !order.UsesWaiterPreparation &&
             order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Created) && order.ClosedAt is null && order.SentToKitchenAt is null &&
             order.OrderItems.Any(row => !row.IsDeleted && row.Quantity > row.CancelledQuantity);
+        var mappedOrder = OrderResponseMapper.Map(order, false, false, false);
         var response = new ReservationOrderConversionResponse(binding.Id, reservation.Id, binding.RequestId, binding.CreatedAt,
             binding.ActorUserId, binding.TableSessionId, ReservationProductOfferMapper.Consent(binding.Consent),
-            OrderResponseMapper.Map(order, false, false, false) with { CanMarkServed = false });
+            mappedOrder with { CanMarkServed = false, CanMarkReadyByWaiter = canAct && mappedOrder.CanMarkReadyByWaiter });
         return new(reservation.Id, reservation.RestaurantId, binding.TableSessionId, false, ReservationOrderConversionPolicy.AlreadyExists, null, response, canSend);
     }
 

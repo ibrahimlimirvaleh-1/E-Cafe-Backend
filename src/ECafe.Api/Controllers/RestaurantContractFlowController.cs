@@ -11,6 +11,7 @@ namespace ECafe.Api.Controllers;
 public sealed class RestaurantContractFlowController : BaseController
 {
     [HasPermission(PermissionCode.ManageRestaurantContracts)]
+    [RequireRole(RoleCode.SuperAdmin)]
     [HttpPost(ApiRoutes.RestaurantContractFlow.SendForSignature)]
     public async Task<IActionResult> SendForSignature(int restaurantId, int contractId)
     {
@@ -39,6 +40,7 @@ public sealed class RestaurantContractFlowController : BaseController
     }
 
     [HasPermission(PermissionCode.ManageRestaurantContracts)]
+    [RequireRole(RoleCode.SuperAdmin)]
     [HttpPost(ApiRoutes.RestaurantContractFlow.Activate)]
     public async Task<IActionResult> Activate(int restaurantId, int contractId)
     {
@@ -52,6 +54,7 @@ public sealed class RestaurantContractFlowController : BaseController
     }
 
     [HasPermission(PermissionCode.ManageRestaurantContracts)]
+    [RequireRole(RoleCode.SuperAdmin)]
     [HttpPost(ApiRoutes.RestaurantContractFlow.Terminate)]
     public async Task<IActionResult> Terminate(int restaurantId, int contractId)
     {

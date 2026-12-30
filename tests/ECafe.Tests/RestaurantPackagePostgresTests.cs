@@ -1,0 +1,368 @@
+using AutoMapper;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using ECafe.Application.DTOs.Packages;
+using ECafe.Application.DTOs.RestaurantContract;
+using ECafe.Application.Repositories.Dashboard;
+using ECafe.Application.Services.AuditLog.Abstract;
+using ECafe.Application.Services.FileAccess.Abstract;
+using ECafe.Application.Services.ImageProcessing.Concrete;
+using ECafe.Application.Services.Notification.Abstract;
+using ECafe.Application.Services.Packages;
+using ECafe.Application.Services.Realtime.Abstract;
+using ECafe.Application.Services.RestaurantContract.Abstract;
+using ECafe.Application.Services.RestaurantContract.Concrete;
+using ECafe.Application.Services.Workflow.Abstract;
+using ECafe.Domain.Entities;
+using ECafe.Domain.Enums;
+using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
+using ECafe.Infrastructure.Context;
+using ECafe.Infrastructure.Migrations;
+using ECafe.Infrastructure.Repositories;
+using ECafe.Infrastructure.Repositories.Restaurant;
+using ECafe.Infrastructure.Repositories.RestaurantContract;
+using ECafe.Infrastructure.Repositories.User;
+using ECafe.Infrastructure.Repositories.UserRestaurant;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Xunit;
+
+namespace ECafe.Tests;
+
+public sealed partial class MobileAuthPostgresTests
+{
+    [StockPostgresFact]
+    public async Task RestaurantPackageMigrationIsAdditiveAndKeepsLegacyContractUnassigned()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var db = fixture.Context();
+        var migration = new AddRestaurantPackageCatalog { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" };
+        var generator = db.GetService<IMigrationsSqlGenerator>();
+        foreach (var command in generator.Generate(migration.DownOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in generator.Generate(migration.UpOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        Assert.False(db.Database.HasPendingModelChanges());
+        Assert.All(await db.RestaurantContracts.AsNoTracking().ToArrayAsync(), contract =>
+        {
+            Assert.Null(contract.PackageVersionId);
+            Assert.False(contract.FloorPlanIncluded);
+        });
+        await PackageCatalogFor(db).CreateAsync(new("Rollback guard", null, [], false), default);
+        var down = generator.Generate(migration.DownOperations, db.Model).First();
+        var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlRawAsync(down.CommandText));
+        Assert.Equal("P0001", error.SqlState);
+        Assert.Single(await db.Set<RestaurantPackage>().ToArrayAsync());
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackageHttpCatalogEnforcesAdminAccessAndPublicProjection()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using (var db = fixture.Context())
+        {
+            if (!await db.RolePermissions.AnyAsync(value => value.RoleId == (int)RoleCode.Owner &&
+                value.PermissionId == (int)PermissionCode.ManageRestaurantContracts))
+                db.RolePermissions.Add(new RolePermission { RoleId = (int)RoleCode.Owner,
+                    PermissionId = (int)PermissionCode.ManageRestaurantContracts });
+            await db.SaveChangesAsync();
+        }
+        using var processor = new ImageProcessingManager(new ConfigurationBuilder().Build());
+        await using var app = await PanoramaHostAsync(fixture, processor, configure: services =>
+            services.AddScoped(provider => PackageCatalogFor(provider.GetRequiredService<ECafeDbContext>())));
+        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        const string admin = "/api/v1/admin/packages";
+        const string website = "/api/v1/public/packages";
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync(admin)).StatusCode);
+        FeedbackHttpActor(client, 1006, 1001);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(admin)).StatusCode);
+        FeedbackHttpActor(client, 1005);
+        var created = await client.PostAsJsonAsync(admin, new CreatePackageRequest("Synthetic", "private note", ["orders"], false));
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var draft = (await created.Content.ReadFromJsonAsync<AdminPackageResponse>())!;
+        Assert.Empty((await client.GetFromJsonAsync<PublicPackageResponse[]>(website))!);
+        var published = await client.PostAsJsonAsync($"{admin}/{draft.Id}/publish", new ChangePackageStateRequest(draft.Revision));
+        Assert.Equal(HttpStatusCode.OK, published.StatusCode);
+        client.DefaultRequestHeaders.Clear();
+        var visible = await client.GetStringAsync(website);
+        using var json = JsonDocument.Parse(visible);
+        var row = Assert.Single(json.RootElement.EnumerateArray());
+        Assert.Equal("Synthetic", row.GetProperty("name").GetString());
+        Assert.False(row.TryGetProperty("internalDescription", out _));
+        Assert.False(row.TryGetProperty("draftModules", out _));
+        Assert.DoesNotContain("private note", visible, StringComparison.Ordinal);
+    }
+
+    [StockPostgresFact]
+    public async Task LateContractEditCannotUndoPackageActivation()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        int legacyId;
+        int newId;
+        int? initialFileId;
+        await using (var setup = fixture.Context())
+        {
+            legacyId = (await setup.RestaurantContracts.SingleAsync(value => value.RestaurantId == 1001)).Id;
+            var catalog = PackageCatalogFor(setup);
+            var draft = await catalog.CreateAsync(new("Package activation race", null, ["orders"], false), default);
+            var published = await catalog.PublishAsync(draft.Id, draft.Revision, default);
+            newId = await PackageContractsFor(setup).CreateAsync(1001, PackageContractRequest(published.CurrentVersion!.Id));
+            var replacement = await setup.RestaurantContracts.SingleAsync(value => value.Id == newId);
+            initialFileId = replacement.FileId;
+            replacement.StatusId = StatusIds.Contract(ContractStatus.PendingSignature);
+            await setup.SaveChangesAsync();
+        }
+
+        var documents = new Mock<IContractFileService>();
+        var unusedPdf = NewPackageTestPdf();
+        documents.Setup(value => value.GenerateAndUploadAsync(It.IsAny<Restaurant>(), It.IsAny<string>(), It.IsAny<CreateRestaurantContractRequest>()))
+            .Returns(async () =>
+            {
+                await using var other = fixture.Context();
+                var replacement = await other.RestaurantContracts.SingleAsync(value => value.Id == newId);
+                replacement.StatusId = StatusIds.Contract(ContractStatus.OwnerApproved);
+                await other.SaveChangesAsync();
+                await PackageContractsFor(other).ActivateAsync(1001, newId);
+                return unusedPdf;
+            });
+        await using (var editing = fixture.Context())
+        {
+            var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, documents)
+                .UpdateAsync(1001, newId, new() { Amount = 151m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(11) }));
+            Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
+        }
+        documents.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
+        await using var check = fixture.Context();
+        var legacy = await check.RestaurantContracts.SingleAsync(value => value.Id == legacyId);
+        var current = await PackageContractsFor(check).GetActiveAsync(1001);
+        Assert.Equal(StatusIds.Contract(ContractStatus.Terminated), legacy.StatusId);
+        Assert.NotNull(legacy.SupersededAt);
+        Assert.Equal(newId, current.Id);
+        Assert.NotNull(current.PackageActivatedAt);
+        Assert.Equal(initialFileId, current.FileId);
+        Assert.Equal(142m, current.Amount);
+        Assert.False(await check.Files.AnyAsync(value => value.Token == unusedPdf.Token));
+    }
+
+    [StockPostgresFact]
+    public async Task LateDraftEditWithSameStatusDoesNotOverwriteNewerDocument()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        int contractId;
+        await using (var setup = fixture.Context())
+        {
+            var catalog = PackageCatalogFor(setup);
+            var draft = await catalog.CreateAsync(new("Package draft race", null, ["orders"], false), default);
+            var published = await catalog.PublishAsync(draft.Id, draft.Revision, default);
+            contractId = await PackageContractsFor(setup).CreateAsync(1001, PackageContractRequest(published.CurrentVersion!.Id));
+        }
+
+        var files = new Mock<IContractFileService>();
+        var unusedPdf = NewPackageTestPdf();
+        files.Setup(value => value.GenerateAndUploadAsync(It.IsAny<Restaurant>(), It.IsAny<string>(), It.IsAny<CreateRestaurantContractRequest>()))
+            .Returns(async () =>
+            {
+                await using var other = fixture.Context();
+                await PackageContractsFor(other).UpdateAsync(1001, contractId, new()
+                    { Amount = 157m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) });
+                return unusedPdf;
+            });
+        await using (var editing = fixture.Context())
+        {
+            var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, files).UpdateAsync(1001,
+                contractId, new() { Amount = 155m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) }));
+            Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
+        }
+        files.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
+        await using var check = fixture.Context();
+        Assert.Equal(157m, (await check.RestaurantContracts.SingleAsync(value => value.Id == contractId)).Amount);
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackageVersionAndArchiveLeaveContractSnapshotUntouched()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var db = fixture.Context();
+        var catalog = PackageCatalogFor(db);
+        var manager = PackageContractsFor(db);
+        var draft = await catalog.CreateAsync(new("Restaurant", "Private explanation", ["orders", "kitchen"], false), default);
+        var upcoming = await catalog.CreateAsync(new("Management", "Private roadmap", [], true), default);
+        Assert.Empty(await catalog.PublicListAsync(default));
+        Assert.Equal(ErrorCode.PackageVersionUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => catalog.PublishAsync(upcoming.Id, upcoming.Revision, default))).Code);
+        var first = await catalog.PublishAsync(draft.Id, draft.Revision, default);
+        var originalVersion = first.CurrentVersion!.Id;
+        var pending = await manager.CreateAsync(1001, PackageContractRequest(originalVersion, true));
+        Assert.Null((await manager.GetActiveAsync(1001)).Package);
+        await PackageAccessFixture.For(db).RequireOrdersAsync(1001, default);
+
+        var revised = await catalog.UpdateDraftAsync(draft.Id, new(first.Revision, []), default);
+        var second = await catalog.PublishAsync(draft.Id, revised.Revision, default);
+        var renamed = await catalog.UpdateMetadataAsync(draft.Id, new(second.Revision, "Public rename", "Never public"), default);
+        Assert.Equal(ErrorCode.PackageVersionUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => manager.CreateAsync(1001, PackageContractRequest(originalVersion)))).Code);
+        Assert.Equal(second.CurrentVersion!.Id, Assert.Single(await catalog.PublicListAsync(default)).CurrentVersion.Id);
+        Assert.Equal(2, (await catalog.AdminDetailAsync(draft.Id, default)).Versions!.Count);
+
+        var ownerApproved = await db.RestaurantContracts.SingleAsync(value => value.Id == pending);
+        ownerApproved.StatusId = StatusIds.Contract(ContractStatus.OwnerApproved);
+        await db.SaveChangesAsync();
+        await manager.ActivateAsync(1001, pending);
+        var active = await manager.GetActiveAsync(1001);
+        Assert.Equal(originalVersion, active.Package!.VersionId);
+        Assert.Equal("Restaurant", active.Package.Name);
+        Assert.Equal(new[] { "orders", "kitchen" }, active.Package.Modules);
+        Assert.Equal(142m, active.Amount);
+        Assert.True(active.FloorPlanIncluded);
+        Assert.True(await db.Set<RestaurantFloorPlan>().AnyAsync(value => value.RestaurantId == 1001 && value.Enabled));
+        Assert.NotNull((await manager.GetByRestaurantAsync(1001)).Single(value => value.Package is null).SupersededAt);
+
+        var downgrade = await manager.CreateAsync(1001, PackageContractRequest(second.CurrentVersion.Id));
+        await PackageAccessFixture.For(db).RequireOrdersAsync(1001, default);
+        await catalog.ArchiveAsync(draft.Id, renamed.Revision, default);
+        Assert.Empty(await catalog.PublicListAsync(default));
+        Assert.Equal(originalVersion, (await manager.GetActiveAsync(1001)).Package!.VersionId);
+        Assert.Equal(ErrorCode.PackageVersionUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => manager.CreateAsync(1001, PackageContractRequest(second.CurrentVersion.Id)))).Code);
+        var downgradeApproved = await db.RestaurantContracts.SingleAsync(value => value.Id == downgrade);
+        downgradeApproved.StatusId = StatusIds.Contract(ContractStatus.OwnerApproved);
+        await db.SaveChangesAsync();
+        await manager.ActivateAsync(1001, downgrade);
+        Assert.Equal(second.CurrentVersion.Id, (await manager.GetActiveAsync(1001)).Package!.VersionId);
+        Assert.Equal(ErrorCode.PackageModuleUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => PackageAccessFixture.For(db).RequireOrdersAsync(1001, default))).Code);
+        Assert.False(await PackageAccessFixture.For(db).AllowsFloorPlanAsync(1001, default));
+        Assert.True(await db.Set<RestaurantFloorPlan>().AnyAsync(value => value.RestaurantId == 1001 && value.Enabled));
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackagePublicationDuringDocumentPreparationRejectsStaleContractAtomically()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var db = fixture.Context();
+        var catalog = PackageCatalogFor(db);
+        var draft = await catalog.CreateAsync(new("Concurrent", null, ["orders"], false), default);
+        var first = await catalog.PublishAsync(draft.Id, draft.Revision, default);
+        var files = new Mock<IContractFileService>();
+        var pdf = NewPackageTestPdf();
+        files.Setup(value => value.GenerateAndUploadAsync(It.IsAny<Restaurant>(), It.IsAny<string>(), It.IsAny<CreateRestaurantContractRequest>()))
+            .Returns(async () =>
+            {
+                await using var other = fixture.Context();
+                var author = PackageCatalogFor(other);
+                var edited = await author.UpdateDraftAsync(draft.Id, new(first.Revision, ["reports"]), default);
+                await author.PublishAsync(draft.Id, edited.Revision, default);
+                return pdf;
+            });
+        var manager = PackageContractsFor(db, files);
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => manager.CreateAsync(1001, PackageContractRequest(first.CurrentVersion!.Id)));
+        Assert.Equal(ErrorCode.PackageVersionUnavailable, error.Code);
+        files.Verify(value => value.DiscardUnlinkedAsync(pdf), Times.Once);
+        Assert.Empty(await db.RestaurantContracts.Where(value => value.PackageVersionId != null).ToListAsync());
+        Assert.Null((await manager.GetActiveAsync(1001)).Package);
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackageKeepsOwnerReportAndCsvPeriodWithinActualHistoricalAccess()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var db = fixture.Context();
+        var catalog = PackageCatalogFor(db);
+        var draft = await catalog.CreateAsync(new("Historical sales", null, ["reports"], false), default);
+        var released = await catalog.PublishAsync(draft.Id, draft.Revision, default);
+        var window = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc);
+        var legacy = await db.RestaurantContracts.SingleAsync(value => value.RestaurantId == 1001);
+        legacy.StartDate = window.AddDays(-5);
+        legacy.StatusId = StatusIds.Contract(ContractStatus.Terminated);
+        legacy.SupersededAt = window;
+        db.RestaurantContracts.Add(new RestaurantContract
+        {
+            RestaurantId = 1001,
+            ContractNumber = "packaged-history-fixture",
+            StatusId = StatusIds.Contract(ContractStatus.Expired),
+            PackageVersionId = released.CurrentVersion!.Id,
+            PackageNameSnapshot = "Historical sales",
+            StartDate = window,
+            PackageActivatedAt = window,
+            EndDate = window.AddDays(4)
+        });
+        await db.SaveChangesAsync();
+        var period = new DashboardPeriod(new(2026, 12, 1), new(2026, 12, 31), "Asia/Baku", window.AddDays(-9),
+            window.AddDays(22), window.AddDays(-40), window.AddDays(-9));
+        var access = new PackageReportPeriodAccess(new RestaurantContractRepository(db));
+        var actual = await access.ConstrainAsync(new(1006, RoleCode.Owner, 1001, false), period, 0, default);
+        Assert.Equal(window.AddDays(-5), actual.StartUtc);
+        Assert.Equal(window.AddDays(4), actual.EndUtc);
+        Assert.Equal(period, await access.ConstrainAsync(new(1006, RoleCode.Owner, 2002, false), period, 0, default));
+        Assert.Equal(ErrorCode.RestaurantContextRequired, (await Assert.ThrowsAsync<ECafe.Application.Common.Exceptions.BadRequestException>(
+            () => access.ConstrainAsync(new(1006, RoleCode.Owner, null, false), period, 0, default))).Code);
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackagePublishAndDraftFromSameRevisionHaveOneWinner()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var initial = fixture.Context();
+        var draft = await PackageCatalogFor(initial).CreateAsync(new("Race", null, ["orders"], false), default);
+        async Task<ErrorCode?> AttemptAsync(bool publish)
+        {
+            await using var db = fixture.Context();
+            var catalog = PackageCatalogFor(db);
+            try
+            {
+                if (publish)
+                    await catalog.PublishAsync(draft.Id, draft.Revision, default);
+                else
+                    await catalog.UpdateDraftAsync(draft.Id, new(draft.Revision, ["reports"]), default);
+                return null;
+            }
+            catch (BusinessRuleException error) { return error.Code; }
+        }
+        var results = await Task.WhenAll(AttemptAsync(true), AttemptAsync(false));
+        Assert.Single(results, result => result is null);
+        Assert.Equal(ErrorCode.PackageChanged, Assert.Single(results, result => result.HasValue));
+        await using var read = fixture.Context();
+        var actual = await PackageCatalogFor(read).AdminDetailAsync(draft.Id, default);
+        if (actual.CurrentVersion is { } published)
+            Assert.Equal(new[] { "orders" }, published.Modules);
+        else
+            Assert.Equal(new[] { "reports" }, actual.DraftModules);
+    }
+
+    /// <summary>İzolyasiya bazasında normal paket repository-si və tranzaksiyanı işlədir.</summary>
+    private static RestaurantPackageCatalog PackageCatalogFor(ECafeDbContext db)
+        => new(new RestaurantPackageRepository(db), new BaseRepository<RestaurantPackageVersion>(db), new Transactions(db), TimeProvider.System);
+
+    /// <summary>Həqiqi müqavilə persistence-i ilə xarici PDF və bildiriş sərhədlərini lokal əvəzləyir.</summary>
+    private static RestaurantContractManager PackageContractsFor(ECafeDbContext db, Mock<IContractFileService>? customFiles = null)
+    {
+        var files = customFiles ?? new Mock<IContractFileService>();
+        if (customFiles is null)
+            files.Setup(value => value.GenerateAndUploadAsync(It.IsAny<Restaurant>(), It.IsAny<string>(), It.IsAny<CreateRestaurantContractRequest>()))
+                .ReturnsAsync(NewPackageTestPdf);
+        var workflow = new Mock<IWorkflowActionService>();
+        workflow.Setup(value => value.GetAvailableActionsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>()))
+            .ReturnsAsync([]);
+        return new(PanoramaHttp(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantContractRepository(db),
+            new RestaurantRepository(db), files.Object, Mock.Of<IAuditLogService>(), new UserRestaurantRepository(db),
+            new UserRepository(db), Mock.Of<INotificationService>(), workflow.Object, Mock.Of<IFileAccessUrlService>(),
+            Mock.Of<IUserRealtimeNotifier>(), PackageCatalogFor(db), new RestaurantPackageRepository(db), new Transactions(db),
+            new BaseRepository<RestaurantFloorPlan>(db));
+    }
+
+    /// <summary>Canlı fayl provayderi olmadan müqavilə qeydinin bağlayacağı sintetik faylı qurur.</summary>
+    private static Domain.Entities.File NewPackageTestPdf()
+        => new() { Name = "synthetic-contract", Token = Guid.NewGuid().ToString("N"), Extension = ".pdf", Size = 1,
+            Url = string.Empty, FileTypeId = 9, CreatedBy = "1005" };
+
+    /// <summary>Sınaqda qüvvəyə minə bilən sintetik müqavilə şərtləri hazırlayır.</summary>
+    private static CreateRestaurantContractRequest PackageContractRequest(int version, bool floorPlan = false)
+        => new() { PackageVersionId = version, FloorPlanIncluded = floorPlan, Amount = 142m,
+            StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) };
+}

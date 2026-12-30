@@ -176,6 +176,9 @@ namespace ECafe.Application
             services.AddSingleton<IFloorPlanImageService>(sp => (ImageProcessingManager)sp.GetRequiredService<IImageProcessingService>());
             services.AddScoped<Services.FloorPlans.FloorPlanAccess>();
             services.AddScoped<Services.FloorPlans.FloorPlanManager>();
+            services.AddScoped<Services.Packages.RestaurantPackageCatalog>();
+            services.AddScoped<Services.Packages.RestaurantPackageAccess>();
+            services.AddScoped<Services.Packages.IPackageReportPeriodAccess, Services.Packages.PackageReportPeriodAccess>();
             services.AddSingleton<IPanoramaImageService>(provider => (IPanoramaImageService)provider.GetRequiredService<IImageProcessingService>());
             services.AddScoped<Services.TablePanoramas.ITablePanoramaAccess, Services.TablePanoramas.TablePanoramaAccess>();
             services.AddScoped<Services.TablePanoramas.TablePanoramaMedia>();

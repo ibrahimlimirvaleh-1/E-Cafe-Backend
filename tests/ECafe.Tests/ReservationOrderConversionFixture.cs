@@ -47,6 +47,9 @@ internal sealed class ReservationOrderConversionFixture : IAsyncDisposable
         row.StatusId = StatusIds.Reservation(ReservationStatus.Seated);
         Db.TableSessions.Add(new TableSession { Id = 77, RestaurantId = 1, TableId = 1, ReservationId = 100, CustomerUserId = 1,
             WaiterUserId = 10, OpenedAt = DateTime.UtcNow, StatusId = StatusIds.TableSession(TableSessionStatus.Open) });
+        if (!Db.RestaurantContracts.Any(value => value.RestaurantId == 1))
+            Db.RestaurantContracts.Add(new RestaurantContract { RestaurantId = 1, ContractNumber = "conversion-legacy",
+                StartDate = DateTime.UnixEpoch, StatusId = StatusIds.Contract(ContractStatus.Active) });
         Db.SaveChanges();
         Db.ChangeTracker.Clear();
         var restaurants = new Mock<IRestaurantRepository>();
@@ -74,7 +77,7 @@ internal sealed class ReservationOrderConversionFixture : IAsyncDisposable
         var access = new ReservationProductOfferAccess(selectionAccess, new UserRepository(Db), sessions.Object, permission, accessor, TimeProvider.System);
         Service = new(reservations.Object, new OrderRepository(Db), new BaseRepository<ReservationOrderConversion>(Db), permission,
             access, B.Service, sessions.Object, restaurants.Object, tables.Object, new ItemRepository(Db), transactions.Object,
-            Audit.Object, Options.Create(new OrderCreationOptions()), TimeProvider.System);
+            Audit.Object, Options.Create(new OrderCreationOptions()), TimeProvider.System, PackageAccessFixture.For(Db));
     }
 
     /// <summary>Raziliq customer principal ile yaradilirmis kimi real B service-den kecir; sonra C assigned waiter-a kecilir.</summary>

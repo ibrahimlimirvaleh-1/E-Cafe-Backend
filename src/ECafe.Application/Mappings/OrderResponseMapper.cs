@@ -21,7 +21,8 @@ public static class OrderResponseMapper
             canCancel, AsNullableUtc(order.CancelledAt), order.CancellationReason,
             canRequestCancellation ?? OrderCancellationRequestPolicy.CanRequest(order),
             canForwardCancellationRequest ?? OrderCancellationRequestPolicy.CanForward(order),
-            OrderCancellationRequestMapper.Map(order.CancellationRequest));
+            OrderCancellationRequestMapper.Map(order.CancellationRequest), order.UsesWaiterPreparation,
+            WaiterOrderPreparationPolicy.CanMarkReady(order));
     }
 
 }

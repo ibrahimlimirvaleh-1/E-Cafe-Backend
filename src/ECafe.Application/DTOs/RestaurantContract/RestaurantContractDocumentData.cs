@@ -1,3 +1,5 @@
+using ECafe.Application.DTOs.Packages;
+
 namespace ECafe.Application.DTOs.RestaurantContract
 {
     public class RestaurantContractDocumentData
@@ -21,6 +23,12 @@ namespace ECafe.Application.DTOs.RestaurantContract
         public DateTime? EndDate { get; set; }
 
         public decimal Amount { get; set; }
+
+        public ContractPackageResponse? Package { get; set; }
+
+        public bool FloorPlanIncluded { get; set; }
+
+        public bool PanoramaAgreed { get; set; }
 
         public decimal? CommissionPercent { get; set; }
 
