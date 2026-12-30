@@ -25,11 +25,10 @@ public sealed partial class FloorPlanManager(IRestaurantRepository restaurants, 
     public async Task<FloorPlanPublicResponse> PublicAsync(int restaurantId, CancellationToken token)
     {
         await RequireEligibleRestaurantAsync(restaurantId, token);
-        if (!await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
-            return new(restaurantId, null);
-        var (_, _, picture) = await ReadContextAsync(restaurantId, manager: false, token);
-        if (!await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
-            return new(restaurantId, null);
+        var picture = await PublicPackageMetadataReader.ReadAsync(
+            ct => packageAccess.AllowsFloorPlanAsync(restaurantId, ct),
+            async ct => (await ReadContextAsync(restaurantId, manager: false, ct)).Picture,
+            token);
         return new(restaurantId, picture);
     }
 

@@ -48,16 +48,22 @@ public sealed partial class TablePanoramaManager(IRestaurantRepository restauran
     public async Task<TablePanoramaPublicResponse> PublicAsync(int restaurantId, CancellationToken token)
     {
         await RequireReadAsync(restaurantId, "public", token);
-        if (!await packageAccess.AllowsPanoramaAsync(restaurantId, token))
-            return new(restaurantId, []);
+        var items = await PublicPackageMetadataReader.ReadAsync(
+            ct => packageAccess.AllowsPanoramaAsync(restaurantId, ct),
+            ct => ReadAvailablePublicItemsAsync(restaurantId, ct),
+            token,
+            validateAfterRead: ct => RequireReadAsync(restaurantId, "public", ct));
+        return new(restaurantId, items?.Select(row => row with
+            { ImageUrl = TablePanoramaRoutes.ImagePath("public", restaurantId, row.TableId, row.Version) }).ToArray() ?? []);
+    }
+
+    /// <summary>İctimai 360 məlumatını oxuyur və filial ayarı arada söndürülübsə seçilmiş məlumatı qaytarmır.</summary>
+    private async Task<List<TablePanoramaPublicItem>?> ReadAvailablePublicItemsAsync(int restaurantId, CancellationToken token)
+    {
         var items = await PublicRows(restaurantId).Select(row => new TablePanoramaPublicItem(row.TableId, row.Version,
             "", row.Width!.Value, row.Height!.Value)).ToListAsync(token);
-        // Son oxumada flag bağlanıbsa daha əvvəl seçilmiş metadata-nı qaytarmır.
-        if (!await restaurants.Query(row => row.Id == restaurantId && row.TablePanoramaEnabled).AnyAsync(token)) items.Clear();
-        if (!await packageAccess.AllowsPanoramaAsync(restaurantId, token)) items.Clear();
-        await RequireReadAsync(restaurantId, "public", token);
-        return new(restaurantId, items.Select(row => row with
-            { ImageUrl = TablePanoramaRoutes.ImagePath("public", restaurantId, row.TableId, row.Version) }).ToArray());
+        return items.Count > 0 && await restaurants.Query(row => row.Id == restaurantId && row.TablePanoramaEnabled).AnyAsync(token)
+            ? items : null;
     }
 
     public async Task<GetFileResponse> ImageAsync(int restaurantId, int tableId, int version, string audience, CancellationToken token)
