@@ -9,6 +9,7 @@ using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repository;
 using ECafe.Application.Routes;
 using ECafe.Application.Services.ImageProcessing.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
@@ -19,12 +20,16 @@ public sealed partial class FloorPlanManager(IRestaurantRepository restaurants, 
     IBaseRepository<RestaurantFloorPlan> plans, IBaseRepository<FloorPlanImage> images,
     IBaseRepository<FloorPlanMarker> markers, IBaseRepository<FloorPlanOperation> operations,
     IBaseRepository<Domain.Entities.AuditLog> audit, IApplicationDbTransactionFactory transactions, IUserRefreshTokenRepository sessions,
-    FloorPlanAccess access, IFloorPlanImageService imageProcessor, TimeProvider clock)
+    FloorPlanAccess access, IFloorPlanImageService imageProcessor, TimeProvider clock, RestaurantPackageAccess packageAccess)
 {
     public async Task<FloorPlanPublicResponse> PublicAsync(int restaurantId, CancellationToken token)
     {
         await RequireEligibleRestaurantAsync(restaurantId, token);
+        if (!await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            return new(restaurantId, null);
         var (_, _, picture) = await ReadContextAsync(restaurantId, manager: false, token);
+        if (!await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            return new(restaurantId, null);
         return new(restaurantId, picture);
     }
 
@@ -35,7 +40,7 @@ public sealed partial class FloorPlanManager(IRestaurantRepository restaurants, 
         var (enabled, version, picture) = await ReadContextAsync(restaurantId, manager: true, token);
         await access.RequireManagerAsync(restaurantId, writing: false, token);
         return new(restaurantId, enabled, version, picture is not null,
-            enabled && await access.CanEditAsync(token), picture);
+            enabled && await packageAccess.AllowsFloorPlanAsync(restaurantId, token) && await access.CanEditAsync(token), picture);
     }
 
     public async Task<FloorPlanContextResponse> AdminAsync(int restaurantId, CancellationToken token)
@@ -53,12 +58,16 @@ public sealed partial class FloorPlanManager(IRestaurantRepository restaurants, 
         if (version <= 0) throw new NotFoundException(ErrorCode.FloorPlanNotFound);
         if (manager) await access.RequireManagerAsync(restaurantId, writing: false, token);
         await RequireEligibleRestaurantAsync(restaurantId, token);
+        if (!manager && !await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            throw new NotFoundException(ErrorCode.FloorPlanNotFound);
         var query = plans.Query(row => row.RestaurantId == restaurantId && row.Version == version && row.Image != null &&
             (manager || row.Enabled));
         var image = await query.Select(row => new { row.Image!.Raster, row.Image.ContentType }).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(ErrorCode.FloorPlanNotFound);
         if (manager) await access.RequireManagerAsync(restaurantId, writing: false, token);
         await RequireEligibleRestaurantAsync(restaurantId, token);
+        if (!manager && !await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            throw new NotFoundException(ErrorCode.FloorPlanNotFound);
         if (!await query.AnyAsync(token)) throw new NotFoundException(ErrorCode.FloorPlanNotFound);
         return new(image.Raster, image.ContentType, null);
     }

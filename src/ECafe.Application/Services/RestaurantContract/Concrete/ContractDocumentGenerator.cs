@@ -80,6 +80,16 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         AddDetail(terms, "Başlama tarixi", FormatDate(data.StartDate));
         AddDetail(terms, "Bitmə tarixi", FormatDate(data.EndDate));
         AddDetail(terms, "Müqavilə məbləği", FormatAmount(data.Amount));
+        if (data.Package is { } package)
+        {
+            AddDetail(terms, "Paket", $"{package.Name} (v{package.Version})");
+            AddDetail(terms, "Baza imkanları", "Profil, rəqəmsal menyu, iş saatları, rezervasiya paneli");
+            AddDetail(terms, "Modullar", package.Modules.Length == 0 ? "-" : string.Join(", ", package.Modules.Select(PackageModuleLabel)));
+            if (data.FloorPlanIncluded)
+                AddDetail(terms, "Zal planı", "Müqaviləyə daxildir");
+            if (data.PanoramaAgreed)
+                AddDetail(terms, "360°", "Fərdi təklif razılaşdırılıb; ayrıca aktivləşdirilir");
+        }
         AddDetail(terms, "Komissiya", data.CommissionPercent.HasValue
             ? $"{data.CommissionPercent.Value.ToString("0.##", Azerbaijani)}%" : "—");
         AddDetail(terms, "Personal hesablaşması", data.StaffSettlementPeriod.HasValue
@@ -224,6 +234,15 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
 
     private static string FormatDate(DateTime? value)
         => value.HasValue ? value.Value.ToString("dd.MM.yyyy", Azerbaijani) : "—";
+
+    /// <summary>Müqavilə sənədində saxlanmış modul kodunun rəsmi Azərbaycan adını göstərir.</summary>
+    private static string PackageModuleLabel(string code) => code switch
+    {
+        "orders" => "Masa sifarişləri",
+        "kitchen" => "Mətbəx ekranı",
+        "reports" => "Satış hesabatları",
+        _ => code
+    };
 
     private static string FormatAmount(decimal value)
         => value.ToString("N2", Azerbaijani) + " AZN";

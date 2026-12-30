@@ -1,0 +1,47 @@
+{
+  "api.error.PackageNotFound": {
+    "az": "Paket tapılmadı.",
+    "en": "The package was not found.",
+    "ru": "Пакет не найден."
+  },
+  "api.error.PackageInvalidMetadata": {
+    "az": "Paketin adını və daxili izahını yoxlayın.",
+    "en": "Check the package name and internal description.",
+    "ru": "Проверьте название пакета и внутреннее описание."
+  },
+  "api.error.PackageInvalidModules": {
+    "az": "Paket modullarını yoxlayın. Mətbəx ekranı üçün masa sifarişləri tələb olunur.",
+    "en": "Check the package modules. The kitchen screen requires table orders.",
+    "ru": "Проверьте модули пакета. Для экрана кухни нужны заказы за столами."
+  },
+  "api.error.PackageChanged": {
+    "az": "Paket dəyişib. Məlumatı yeniləyib təkrar seçin.",
+    "en": "The package has changed. Refresh and select it again.",
+    "ru": "Пакет изменился. Обновите данные и выберите его заново."
+  },
+  "api.error.PackageVersionUnavailable": {
+    "az": "Seçilmiş paket versiyası yeni müqavilə üçün mövcud deyil. Cari versiyanı seçin.",
+    "en": "The selected version is no longer available for new contracts. Select the current version.",
+    "ru": "Выбранная версия недоступна для новых договоров. Выберите текущую версию."
+  },
+  "api.error.PackageModuleUnavailable": {
+    "az": "Bu imkan filialın qüvvədə olan müqaviləsinə daxil deyil.",
+    "en": "This feature is not included in the branch's applicable contract.",
+    "ru": "Эта возможность не входит в действующий для филиала договор."
+  },
+  "api.error.PackageReportPeriodsSeparated": {
+    "az": "Bu aralıqda hesabat hüququ fasiləlidir. Hüququn qüvvədə olduğu bir dövrü seçin.",
+    "en": "Report access has a gap in this range. Select one eligible period.",
+    "ru": "В этом диапазоне есть перерыв в доступе к отчётам. Выберите один доступный период."
+  },
+  "api.error.RestaurantContractChanged": {
+    "az": "Müqavilə dəyişib. Son vəziyyəti açıb yenidən yoxlayın.",
+    "en": "The contract has changed. Open the latest version and check again.",
+    "ru": "Договор изменился. Откройте актуальную версию и проверьте снова."
+  },
+  "api.error.WaiterOrderCannotMarkReady": {
+    "az": "Bu sifariş ofisiant panelindən hazır qeyd edilə bilməz.",
+    "en": "This order cannot be marked ready from the waiter workspace.",
+    "ru": "Этот заказ нельзя отметить готовым из панели официанта."
+  }
+}

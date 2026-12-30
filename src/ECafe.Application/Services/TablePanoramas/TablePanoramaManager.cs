@@ -7,6 +7,7 @@ using ECafe.Application.Repositories.Table;
 using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repository;
 using ECafe.Application.Routes;
+using ECafe.Application.Services.Packages;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,8 @@ namespace ECafe.Application.Services.TablePanoramas;
 public sealed partial class TablePanoramaManager(IRestaurantRepository restaurants, ITableRepository tables,
     IBaseRepository<TablePanorama> panoramas, IBaseRepository<TablePanoramaOperation> operations,
     IBaseRepository<Domain.Entities.AuditLog> audit, IApplicationDbTransactionFactory transactions,
-    IUserRefreshTokenRepository sessions, ITablePanoramaAccess access, TablePanoramaMedia media, TimeProvider clock) : ITablePanoramaService
+    IUserRefreshTokenRepository sessions, ITablePanoramaAccess access, TablePanoramaMedia media, TimeProvider clock,
+    RestaurantPackageAccess packageAccess) : ITablePanoramaService
 {
     public async Task<TablePanoramaContextResponse> ContextAsync(int restaurantId, bool manager, CancellationToken token)
     {
@@ -46,10 +48,13 @@ public sealed partial class TablePanoramaManager(IRestaurantRepository restauran
     public async Task<TablePanoramaPublicResponse> PublicAsync(int restaurantId, CancellationToken token)
     {
         await RequireReadAsync(restaurantId, "public", token);
+        if (!await packageAccess.AllowsPanoramaAsync(restaurantId, token))
+            return new(restaurantId, []);
         var items = await PublicRows(restaurantId).Select(row => new TablePanoramaPublicItem(row.TableId, row.Version,
             "", row.Width!.Value, row.Height!.Value)).ToListAsync(token);
         // Son oxumada flag bağlanıbsa daha əvvəl seçilmiş metadata-nı qaytarmır.
         if (!await restaurants.Query(row => row.Id == restaurantId && row.TablePanoramaEnabled).AnyAsync(token)) items.Clear();
+        if (!await packageAccess.AllowsPanoramaAsync(restaurantId, token)) items.Clear();
         await RequireReadAsync(restaurantId, "public", token);
         return new(restaurantId, items.Select(row => row with
             { ImageUrl = TablePanoramaRoutes.ImagePath("public", restaurantId, row.TableId, row.Version) }).ToArray());
@@ -76,6 +81,8 @@ public sealed partial class TablePanoramaManager(IRestaurantRepository restauran
     private async Task<int> ImageFileAsync(int restaurantId, int tableId, int version, string audience, CancellationToken token)
     {
         if (tableId <= 0 || version <= 0) throw new NotFoundException(ErrorCode.TablePanoramaNotFound);
+        if (audience == "public" && !await packageAccess.AllowsPanoramaAsync(restaurantId, token))
+            throw new NotFoundException(ErrorCode.TablePanoramaNotFound);
         var query = audience == "public" ? PublicRows(restaurantId) :
             panoramas.Query(row => row.Table.RestaurantId == restaurantId && row.FileId != null &&
                 row.File != null && !row.File.IsDeleted && row.File.FileTypeId == 9 && !row.File.FileType.IsPublic);

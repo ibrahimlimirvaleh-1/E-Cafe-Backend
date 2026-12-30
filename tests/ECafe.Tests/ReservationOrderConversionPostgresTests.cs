@@ -159,6 +159,43 @@ public sealed partial class OrderStockPostgresTests
     }
 
     [StockPostgresFact]
+    public async Task ConversionPgOrdersOnlyOffersWaiterPreparationInsteadOfKitchenDispatch()
+    {
+        await using var fixture = await ConversionDatabaseAsync();
+        await using (var setup = fixture.Context())
+            await SetOrdersOnlyPackageAsync(setup);
+        var body = await ConversionBodyAsync(fixture);
+        int orderId;
+        await using (var create = fixture.Context())
+        {
+            var result = await ConversionService(create).ConvertAsync(1001, 2001, body, default);
+            var order = result.Context.Conversion!.Order;
+            Assert.True(order.UsesWaiterPreparation);
+            Assert.True(order.CanMarkReadyByWaiter);
+            Assert.False(result.Context.CanSendToKitchen);
+            orderId = order.Id;
+        }
+        await using (var dispatch = fixture.Context())
+        {
+            var service = ConversionKitchen(dispatch);
+            await Assert.ThrowsAsync<BusinessRuleException>(() => service.SendAsync(1001, 2001, orderId));
+        }
+        await using (var prepare = fixture.Context())
+        {
+            var ready = await ConversionKitchen(prepare).MarkReadyByWaiterAsync(1001, 2001, orderId);
+            Assert.True(ready.CanMarkServed);
+            Assert.Null(ready.SentToKitchenAt);
+        }
+        await using var replay = fixture.Context();
+        var restored = await ConversionService(replay).ConvertAsync(1001, 2001, body, default);
+        Assert.True(restored.IsReplay);
+        Assert.False(restored.Context.CanSendToKitchen);
+        Assert.Equal(orderId, restored.Context.Conversion!.Order.Id);
+        Assert.False(restored.Context.Conversion.Order.CanMarkReadyByWaiter);
+        Assert.NotNull((await replay.Orders.SingleAsync(order => order.Id == orderId)).ReadyAt);
+    }
+
+    [StockPostgresFact]
     public async Task ConversionPgSeparateSendShortageRollsBackAllStockThenSameOrderRetryReservesOnceAndPreparingConsumesOnce()
     {
         await using var f = await ConversionDatabaseAsync();
@@ -166,7 +203,10 @@ public sealed partial class OrderStockPostgresTests
         int orderId;
         await using (var db = f.Context())
         {
-            orderId = (await ConversionService(db).ConvertAsync(1001, 2001, body, default)).Context.Conversion!.Order.Id;
+            var result = await ConversionService(db).ConvertAsync(1001, 2001, body, default);
+            Assert.True(result.Context.CanSendToKitchen);
+            Assert.False(result.Context.Conversion!.Order.UsesWaiterPreparation);
+            orderId = result.Context.Conversion.Order.Id;
             db.InventoryItems.Add(new InventoryItem { Id = 1002, RestaurantId = 1001, Name = "Second ingredient", UnitId = 1, QuantityOnHand = 0.1m, IsActive = true });
             db.Recipes.Add(new Recipe { RestaurantId = 1001, ItemId = 1001, InventoryItemId = 1002, UnitId = 2, Quantity = 250, IsActive = true });
             await db.SaveChangesAsync();
@@ -269,7 +309,8 @@ public sealed partial class OrderStockPostgresTests
             new BaseRepository<ReservationProductOffer>(db), new BaseRepository<ReservationProductConsent>(db), aAccess, access,
             new ReservationProductOfferTerms(menu), new Transactions(db), TimeProvider.System);
         return new(reservations, new OrderRepository(db), new BaseRepository<ReservationOrderConversion>(db), permissions, access, b, sessions,
-            restaurants, tables, menu, new Transactions(db), audit ?? Mock.Of<IAuditLogService>(), Options.Create(new OrderCreationOptions()), TimeProvider.System);
+            restaurants, tables, menu, new Transactions(db), audit ?? Mock.Of<IAuditLogService>(),
+            Options.Create(new OrderCreationOptions()), TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>C-den yaranmis order ucun hemin real existing send path-ni synthetic waiter principal ile cagirir.</summary>

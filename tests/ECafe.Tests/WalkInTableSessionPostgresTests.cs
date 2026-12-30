@@ -621,7 +621,8 @@ public sealed partial class OrderStockPostgresTests
     private static WalkInTableSessionManager WalkInService(ECafeDbContext db, int actor = 1001, TimeProvider? clock = null, Mock<IAuditLogService>? audit = null)
         => new(WalkInAccessor(actor), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantRepository(db),
             new TableRepository(db), new TableSessionRepository(db, clock ?? new WalkInClock()), new UserRestaurantRepository(db),
-            new Transactions(db), audit?.Object ?? Mock.Of<IAuditLogService>(), clock ?? new WalkInClock());
+            new Transactions(db), audit?.Object ?? Mock.Of<IAuditLogService>(), clock ?? new WalkInClock(),
+            PackageAccessFixture.For(db, clock ?? new WalkInClock()));
 
     /// <summary>Paralel açılmalarda uğur və biznes konfliktini iki ayrı nəticə kimi saxlayır.</summary>
     private static async Task<(WaiterTableSessionResponse? Value, BusinessRuleException? Error)> TryWalkInOpenAsync(WalkInTableSessionManager service, OpenWalkInTableSessionRequest request)
@@ -642,7 +643,8 @@ public sealed partial class OrderStockPostgresTests
         var sessions = new TableSessionRepository(db, new WalkInClock());
         var access = new TableSessionManager(WalkInAccessor(actor), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), sessions, new UserRestaurantRepository(db));
         return new(WalkInAccessor(actor), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new OrderRepository(db), new ItemRepository(db), sessions,
-            access, new TableRepository(db), new Transactions(db), Mock.Of<IAuditLogService>(), new CreateWaiterOrderValidator(limits), limits, new WalkInClock());
+            access, new TableRepository(db), new Transactions(db), Mock.Of<IAuditLogService>(), new CreateWaiterOrderValidator(limits),
+            limits, new WalkInClock(), PackageAccessFixture.For(db, new WalkInClock()));
     }
 
     /// <summary>Ofisiantın göndərməsini həqiqi sessiya girişi və yeni stok rezerv xidməti ilə birləşdirir.</summary>

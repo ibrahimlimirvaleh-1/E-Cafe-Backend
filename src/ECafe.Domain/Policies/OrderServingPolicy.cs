@@ -10,7 +10,8 @@ public static class OrderServingPolicy
     /// <summary>Hazır növbənin SQL filtri ilə təqdim etmə qərarının eyni qaydanı işlətməsini təmin edir; sessiya və ofisiant icazəsi ayrıca yoxlanılır.</summary>
     public static Expression<Func<Order, bool>> ReadyToServe { get; } = order =>
         !order.IsDeleted && order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Ready) &&
-            order.SentToKitchenAt.HasValue && order.ReadyAt.HasValue && order.ServedAt == null && order.ClosedAt == null &&
+            (order.SentToKitchenAt.HasValue || order.UsesWaiterPreparation) &&
+            order.ReadyAt.HasValue && order.ServedAt == null && order.ClosedAt == null &&
             order.OrderItems.Any(line => !line.IsDeleted && line.Quantity > line.CancelledQuantity) &&
             !order.OrderItems.Any(line => !line.IsDeleted && (line.Quantity <= 0 || line.CancelledQuantity < 0 || line.CancelledQuantity > line.Quantity));
 

@@ -36,6 +36,7 @@ public sealed partial class ReservationOrderConversionManager
             await transaction.CommitAsync(token);
             return new(request.RequestId, true, historical);
         }
+        var usesWaiterPreparation = await packageAccess.ResolveWaiterPreparationAsync(restaurantId, token);
         if (reservation.TableId != snapshot.TableId) throw new BusinessRuleException(ErrorCode.ConversionUnavailable);
         var session = OpenSession(reservation, actor, ReservationOfferAudience.AssignedWaiter);
         if (session is null || session.Id != request.ExpectedTableSessionId) throw new BusinessRuleException(ErrorCode.ConversionUnavailable);
@@ -50,6 +51,7 @@ public sealed partial class ReservationOrderConversionManager
         var order = new Order { RestaurantId = restaurantId, TableId = session.TableId, TableSessionId = session.Id,
             ReservationId = reservationId, CustomerUserId = reservation.CustomerUserId, WaiterUserId = actor,
             SourceId = OrderCreationCapabilities.Waiter.SourceId, StatusId = StatusIds.Build(StatusType.Order, (int)OrderStatus.Created),
+            UsesWaiterPreparation = usesWaiterPreparation,
             OpenedAt = clock.GetUtcNow().UtcDateTime, OrderItems = ReservationOrderConversionPolicy.Lines(accepted, limits.Value) };
         var conversion = new ReservationOrderConversion { ReservationId = reservationId, Order = order, ConsentId = accepted.Id,
             TableSessionId = session.Id, ActorUserId = actor, RequestId = request.RequestId, RequestHash = hash, CreatedAt = clock.GetUtcNow().UtcDateTime };

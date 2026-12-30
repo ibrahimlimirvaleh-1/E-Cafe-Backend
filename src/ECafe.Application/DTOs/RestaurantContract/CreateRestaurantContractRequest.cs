@@ -1,9 +1,20 @@
 using ECafe.Domain.Enums;
+using ECafe.Application.DTOs.Packages;
+using System.Text.Json.Serialization;
 
 namespace ECafe.Application.DTOs.RestaurantContract
 {
     public class CreateRestaurantContractRequest
     {
+        public int PackageVersionId { get; set; }
+
+        public bool FloorPlanIncluded { get; set; }
+
+        public bool PanoramaAgreed { get; set; }
+
+        [JsonIgnore]
+        public ContractPackageResponse? PackageSnapshot { get; set; }
+
         public DateTime StartDate { get; set; }
 
         public DateTime EndDate { get; set; }

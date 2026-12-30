@@ -131,6 +131,7 @@ public static class Routes
     {
         public const string SendToKitchen = Order.GetById + "/send-to-kitchen";
         public const string MarkServed = Order.GetById + "/serve";
+        public const string MarkReadyByWaiter = Order.GetById + "/ready";
         public const string Cancel = Order.GetById + "/cancel";
         public const string CancelItems = Order.GetById + "/cancel-items";
         public const string RequestCancellation = Order.GetById + "/cancellation-request";

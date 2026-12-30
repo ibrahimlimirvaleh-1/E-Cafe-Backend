@@ -121,6 +121,9 @@ public sealed class WalkInTableSessionTests
         assignments.Setup(repository => repository.GetActiveRoleIdAsync(1, 1)).ReturnsAsync(4);
         return new(Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == context), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(),
             Mock.Of<IRestaurantRepository>(), Mock.Of<ITableRepository>(), Mock.Of<ITableSessionRepository>(), assignments.Object,
-            transactions, Mock.Of<IAuditLogService>(), TimeProvider.System);
+            transactions, Mock.Of<IAuditLogService>(), TimeProvider.System,
+            new ECafe.Application.Services.Packages.RestaurantPackageAccess(
+                Mock.Of<ECafe.Application.Repositories.RestaurantContract.IRestaurantContractRepository>(),
+                Mock.Of<IRestaurantRepository>(), TimeProvider.System));
     }
 }

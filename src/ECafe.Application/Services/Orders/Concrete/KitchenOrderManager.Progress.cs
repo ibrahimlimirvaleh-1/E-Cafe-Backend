@@ -33,14 +33,14 @@ public sealed partial class KitchenOrderManager
     {
         await RequireKitchenAsync(restaurantId);
         if (orderId <= 0) throw new BadRequestException(ErrorCode.InvalidOrderId);
-        var tableId = await orders.Query(order => order.Id == orderId && order.RestaurantId == restaurantId)
+        var tableId = await orders.Query(order => order.Id == orderId && order.RestaurantId == restaurantId && !order.UsesWaiterPreparation)
             .Select(order => (int?)order.TableId).SingleOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException(ErrorCode.KitchenOrderNotFound);
 
         await using var transaction = await transactions.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         await tables.AcquireReservationLockAsync(restaurantId, tableId, cancellationToken);
         await RequireKitchenAsync(restaurantId);
-        var order = await orders.QueryTracked(order => order.Id == orderId && order.RestaurantId == restaurantId &&
+        var order = await orders.QueryTracked(order => order.Id == orderId && order.RestaurantId == restaurantId && !order.UsesWaiterPreparation &&
                 order.Table.RestaurantId == restaurantId)
             .Include(order => order.OrderItems).Include(order => order.Table).Include(order => order.Restaurant)
             .Include(order => order.CancellationRequest).Include(order => order.Payments)

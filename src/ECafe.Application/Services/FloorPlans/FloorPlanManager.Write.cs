@@ -74,6 +74,8 @@ public sealed partial class FloorPlanManager
             throw new NotFoundException(ErrorCode.RestaurantNotFound);
         var plan = await plans.QueryTracked(row => row.RestaurantId == restaurantId).SingleOrDefaultAsync(token);
         if (manager && plan?.Enabled != true) throw new BusinessRuleException(ErrorCode.FloorPlanDisabled);
+        if (manager && !await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            throw new BusinessRuleException(ErrorCode.FloorPlanDisabled);
         if ((plan?.Version ?? 0) != expectedVersion) throw new BusinessRuleException(ErrorCode.FloorPlanChanged);
         var hasPlan = await images.Query(row => row.RestaurantId == restaurantId).AnyAsync(token);
         var newVersion = plan?.Version ?? 0;
@@ -144,6 +146,8 @@ public sealed partial class FloorPlanManager
         var state = await plans.Query(row => row.RestaurantId == restaurantId)
             .Select(row => new { row.Enabled, row.Version }).SingleOrDefaultAsync(token);
         if (state?.Enabled != true) throw new BusinessRuleException(ErrorCode.FloorPlanDisabled);
+        if (!await packageAccess.AllowsFloorPlanAsync(restaurantId, token))
+            throw new BusinessRuleException(ErrorCode.FloorPlanDisabled);
         if (state.Version != expectedVersion) throw new BusinessRuleException(ErrorCode.FloorPlanChanged);
         return await imageProcessor.PrepareFloorPlanAsync(file, token);
     }

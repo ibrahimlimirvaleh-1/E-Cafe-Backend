@@ -173,7 +173,7 @@ public sealed partial class MobileAuthPostgresTests
                 new BaseRepository<RolePermission>(db), provider.GetRequiredService<IHttpContextAccessor>(), TimeProvider.System);
             return new FloorPlanManager(new RestaurantRepository(db), new TableRepository(db), new BaseRepository<RestaurantFloorPlan>(db),
                 new BaseRepository<FloorPlanImage>(db), new BaseRepository<FloorPlanMarker>(db), new BaseRepository<FloorPlanOperation>(db),
-                new BaseRepository<AuditLog>(db), new Transactions(db), sessions, access, processor, TimeProvider.System);
+                new BaseRepository<AuditLog>(db), new Transactions(db), sessions, access, processor, TimeProvider.System, PackageAccessFixture.For(db));
         });
 
     /// <summary>Yalnız bu testin müvəqqəti restoranında admin ayarını dəyişir.</summary>

@@ -2256,6 +2256,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("text");
 
+                    b.Property<bool>("UsesWaiterPreparation")
+                        .HasColumnType("boolean")
+                        .HasColumnName("uses_waiter_preparation");
+
                     b.Property<int?>("WaiterUserId")
                         .HasColumnType("integer")
                         .HasColumnName("waiter_user_id");
@@ -5324,14 +5328,43 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("file_id");
 
+                    b.Property<bool>("FloorPlanIncluded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("floor_plan_included");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("PackageActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("package_activated_at");
+
+                    b.Property<string>("PackageNameSnapshot")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("package_name_snapshot");
+
+                    b.Property<DateTime?>("PackageTerminatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("package_terminated_at");
+
+                    b.Property<int?>("PackageVersionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("package_version_id");
+
+                    b.Property<bool>("PanoramaAgreed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("panorama_agreed");
 
                     b.Property<int>("PaymentPolicyId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1)
                         .HasColumnName("payment_policy_id");
+
+                    b.Property<int?>("ReplacesContractId")
+                        .HasColumnType("integer")
+                        .HasColumnName("replaces_contract_id");
 
                     b.Property<int>("RestaurantId")
                         .HasColumnType("integer")
@@ -5357,6 +5390,10 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status_id");
 
+                    b.Property<DateTime?>("SupersededAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("superseded_at");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5371,6 +5408,8 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDatabaseName("restaurant_contracts_contract_number_key");
 
                     b.HasIndex("FileId");
+
+                    b.HasIndex("PackageVersionId");
 
                     b.HasIndex("RestaurantId")
                         .IsUnique()
@@ -5559,6 +5598,97 @@ namespace ECafe.Infrastructure.Migrations
                         .HasDatabaseName("restaurant_groups_name_key");
 
                     b.ToTable("restaurant_groups", "core");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantPackage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CurrentVersionNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("current_version_number");
+
+                    b.Property<int>("DraftModules")
+                        .HasColumnType("integer")
+                        .HasColumnName("draft_modules");
+
+                    b.Property<string>("InternalDescription")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("internal_description");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<bool>("IsComingSoon")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_coming_soon");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("restaurant_packages", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_restaurant_packages_coming_soon", "NOT is_coming_soon OR current_version_number = 0");
+
+                            t.HasCheckConstraint("ck_restaurant_packages_draft_modules", "draft_modules BETWEEN 0 AND 7 AND (draft_modules & 2 = 0 OR draft_modules & 1 = 1)");
+
+                            t.HasCheckConstraint("ck_restaurant_packages_revision", "revision > 0 AND current_version_number >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantPackageVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Modules")
+                        .HasColumnType("integer")
+                        .HasColumnName("modules");
+
+                    b.Property<int>("PackageId")
+                        .HasColumnType("integer")
+                        .HasColumnName("package_id");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackageId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("restaurant_package_versions", "core", t =>
+                        {
+                            t.HasCheckConstraint("ck_restaurant_package_versions_modules", "modules BETWEEN 0 AND 7 AND (modules & 2 = 0 OR modules & 1 = 1)");
+
+                            t.HasCheckConstraint("ck_restaurant_package_versions_number", "version > 0");
+                        });
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>
@@ -11081,6 +11211,11 @@ namespace ECafe.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("restaurant_contracts_file_id_fkey");
 
+                    b.HasOne("ECafe.Domain.Entities.RestaurantPackageVersion", "PackageVersion")
+                        .WithMany()
+                        .HasForeignKey("PackageVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ECafe.Domain.Entities.Restaurant", "Restaurant")
                         .WithMany("Contracts")
                         .HasForeignKey("RestaurantId")
@@ -11102,6 +11237,8 @@ namespace ECafe.Infrastructure.Migrations
                         .HasConstraintName("restaurant_contracts_status_id_fkey");
 
                     b.Navigation("File");
+
+                    b.Navigation("PackageVersion");
 
                     b.Navigation("Restaurant");
 
@@ -11139,6 +11276,17 @@ namespace ECafe.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantPackageVersion", b =>
+                {
+                    b.HasOne("ECafe.Domain.Entities.RestaurantPackage", "Package")
+                        .WithMany("Versions")
+                        .HasForeignKey("PackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Package");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>
@@ -11961,6 +12109,11 @@ namespace ECafe.Infrastructure.Migrations
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantGroup", b =>
                 {
                     b.Navigation("Restaurants");
+                });
+
+            modelBuilder.Entity("ECafe.Domain.Entities.RestaurantPackage", b =>
+                {
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("ECafe.Domain.Entities.RestaurantScheduleChange", b =>

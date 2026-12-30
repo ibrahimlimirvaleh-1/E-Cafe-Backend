@@ -59,6 +59,8 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
             return OrderResponseMapper.Map(order, await orders.Query(candidate => candidate.Id == order.Id)
                 .Where(OrderCancellationPolicy.Cancellable).AnyAsync(cancellationToken));
         }
+        if (order.UsesWaiterPreparation)
+            throw new BusinessRuleException(ErrorCode.OrderCannotSendToKitchen);
         if (order.SourceId == (int)OrderSource.Customer)
         {
             if (!CustomerOrderSubmissionPolicy.CanApprove(order) ||
@@ -109,6 +111,7 @@ public sealed partial class KitchenOrderManager(IHttpContextAccessor accessor, I
             throw new BadRequestException(ErrorCode.InvalidOrderRequest);
         pagination = PaginationFilterNormalizer.Normalize(pagination);
         var query = orders.Query(order => order.RestaurantId == restaurantId && order.Restaurant.IsActive &&
+            !order.UsesWaiterPreparation &&
             order.Table.RestaurantId == restaurantId &&
             order.SentToKitchenAt != null && order.ClosedAt == null &&
             (order.StatusId == StatusIds.Build(StatusType.Order, (int)OrderStatus.Created) ||

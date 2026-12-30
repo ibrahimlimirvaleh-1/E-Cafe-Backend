@@ -22,6 +22,7 @@ public sealed record SessionOrderResponse(int Id, int RestaurantId, int TableId,
     DateTimeOffset? SentToKitchenAt, string? Note, decimal Subtotal, IReadOnlyList<OrderLineResponse> Items,
     DateTimeOffset? ServedAt = null, bool CanMarkServed = false, bool CanCancel = false,
     DateTimeOffset? CancelledAt = null, string? CancellationReason = null, bool CanRequestCancellation = false,
-    bool CanForwardCancellationRequest = false, OrderCancellationRequestResponse? CancellationRequest = null);
+    bool CanForwardCancellationRequest = false, OrderCancellationRequestResponse? CancellationRequest = null,
+    bool UsesWaiterPreparation = false, bool CanMarkReadyByWaiter = false);
 
 public sealed record CreateOrderResult(SessionOrderResponse Order, bool IsReplay);

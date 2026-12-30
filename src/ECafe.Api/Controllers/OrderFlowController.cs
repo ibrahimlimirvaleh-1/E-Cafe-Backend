@@ -49,6 +49,13 @@ public sealed class OrderFlowController : BaseController
         [FromRoute] int orderId, CancellationToken cancellationToken)
         => Ok(await Mediator.Send(new MarkOrderServedCommand(restaurantId, tableSessionId, orderId), cancellationToken));
 
+    /// <summary>Ofisiant öz açıq sessiyasında mətbəxsiz axına ayrılmış sifarişi hazır qeyd edir.</summary>
+    [HttpPost(ApiRoutes.OrderFlow.MarkReadyByWaiter)]
+    [ProducesResponseType(typeof(SessionOrderResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> MarkReadyByWaiter([FromRoute] int restaurantId, [FromRoute] int tableSessionId,
+        [FromRoute] int orderId, CancellationToken cancellationToken)
+        => Ok(await Mediator.Send(new MarkWaiterOrderReadyCommand(restaurantId, tableSessionId, orderId), cancellationToken));
+
     /// <summary>Ofisiant öz açıq masa sessiyasındakı sifarişi mətbəx növbəsinə göndərir.</summary>
     /// <remarks>Body və yeni Idempotency-Key lazım deyil. Müştərinin PendingWaiterConfirmation sifarişi cari məsul ofisiant tərəfindən atomik təsdiqlənib Created olur və göndərilir; SourceId dəyişmir. Ofisiantın yaratdığı Created sifarişin mövcud göndərmə axını saxlanılır. Eyni orderId ikinci göndəriş, audit və bildiriş yaratmır. SentToKitchenAt UTC ilə doldurulur. Stok, ödəniş və rezervasiya dəyişmir. Yad sessiya 404, uyğun olmayan status və ya əlçatmaz menyu 409 qaytarır.</remarks>
     [RequireActiveRestaurantContract]

@@ -250,6 +250,6 @@ public sealed class ReportCompletionTests
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([
             new Claim("userId", "2"), new Claim(ClaimTypes.Role, "2")], "test")) };
         return new(Mock.Of<IHttpContextAccessor>(row => row.HttpContext == context), Mock.Of<IMapper>(),
-            new ConfigurationBuilder().Build(), access, reports, TimeProvider.System);
+            new ConfigurationBuilder().Build(), access, reports, TimeProvider.System, PackageAccessFixture.UnrestrictedReports());
     }
 }
