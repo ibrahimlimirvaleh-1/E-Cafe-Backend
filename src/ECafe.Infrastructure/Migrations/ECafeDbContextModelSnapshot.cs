@@ -5335,6 +5335,10 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("OwnerApprovedDocumentFileId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_approved_document_file_id");
+
                     b.Property<DateTime?>("PackageActivatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("package_activated_at");

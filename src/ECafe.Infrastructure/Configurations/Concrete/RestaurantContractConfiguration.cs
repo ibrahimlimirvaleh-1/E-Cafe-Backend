@@ -40,6 +40,7 @@ namespace ECafe.Infrastructure.Configurations.Concrete
             builder.Property(e => e.FileId).HasColumnName("file_id");
             builder.Property(e => e.SignedAt).HasColumnName("signed_at");
             builder.Property(e => e.SignedByUserId).HasColumnName("signed_by_user_id");
+            builder.Property(e => e.OwnerApprovedDocumentFileId).HasColumnName("owner_approved_document_file_id");
             builder.Property(e => e.PackageVersionId).HasColumnName("package_version_id");
             builder.Property(e => e.PackageNameSnapshot).HasColumnName("package_name_snapshot")
                 .HasMaxLength(Domain.Policies.PackageModulePolicy.NameMaxLength);

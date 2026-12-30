@@ -2,10 +2,13 @@ using System.Globalization;
 using ECafe.Application.DTOs.RestaurantContract;
 using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Domain.Enums;
+using ECafe.Domain.Constants;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
+using PdfSharp.Drawing;
 using PdfSharp.Fonts;
+using PdfSharp.Pdf.IO;
 using PdfTable = MigraDoc.DocumentObjectModel.Tables.Table;
 
 namespace ECafe.Application.Services.RestaurantContract.Concrete;
@@ -17,11 +20,10 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
     private static readonly CultureInfo Azerbaijani = CultureInfo.GetCultureInfo("az-AZ");
     private static readonly object FontRegistrationLock = new();
     private static readonly byte[] Logo = LoadResource("ecafe-icon.png");
-    private static readonly Color Ink = Color.FromRgb(24, 31, 34);
-    private static readonly Color Muted = Color.FromRgb(99, 111, 118);
-    private static readonly Color Accent = Color.FromRgb(0, 113, 91);
-    private static readonly Color Border = Color.FromRgb(219, 226, 228);
-    private static readonly Color Surface = Color.FromRgb(246, 249, 248);
+    private static readonly Color Ink = Color.FromRgb(26, 28, 30);
+    private static readonly Color Muted = Color.FromRgb(72, 76, 81);
+    private static readonly Color Border = Color.FromRgb(183, 188, 193);
+    private static readonly Color Surface = Color.FromRgb(244, 245, 246);
 
     public GeneratedContractDocument Generate(RestaurantContractDocumentData data)
     {
@@ -40,15 +42,58 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         };
     }
 
+    /// <summary>Yalnız sistemin A4 müqaviləsindəki boş başlıq sahəsinə təsdiq nişanı çəkir; orijinal baytları saxlayır.</summary>
+    public byte[] CreateOwnerApprovedCopy(byte[] original, string contractNumber, DateTime approvedAtUtc)
+    {
+        EnsureFontsRegistered();
+        using var source = new MemoryStream(original, writable: false);
+        using var pdf = PdfReader.Open(source, PdfDocumentOpenMode.Modify);
+        if (pdf.PageCount == 0 || pdf.Internals.Catalog.Elements.ContainsKey("/AcroForm") || pdf.Info.Author != "E-Cafe" ||
+            pdf.Info.Title != DocumentTitle(contractNumber))
+            return original;
+
+        var page = pdf.Pages[0];
+        if (Math.Abs(page.Width.Point - 595.28) > 1 || Math.Abs(page.Height.Point - 841.89) > 1)
+            return original;
+
+        var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(approvedAtUtc, DateTimeKind.Utc),
+            TimeZoneInfo.FindSystemTimeZoneById(RestaurantDefaults.TimeZone));
+        using (var graphics = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append))
+        {
+            const double width = 219;
+            const double top = 22;
+            var left = page.Width.Point - Unit.FromCentimeter(1.8).Point - width;
+            var ink = new XSolidBrush(ToDrawingColor(Ink));
+            var border = new XPen(ToDrawingColor(Border), 0.65);
+            graphics.DrawRectangle(border, left, top, width, 43);
+            var heading = new XFont(EmbeddedNotoFontResolver.FamilyName, 9, XFontStyleEx.Bold);
+            var detail = new XFont(EmbeddedNotoFontResolver.FamilyName, 8.5);
+            graphics.DrawString("E-Cafe · Sahibkar tərəfindən təsdiqlənib", heading, ink,
+                new XRect(left + 8, top + 5, width - 16, 11), XStringFormats.TopLeft);
+            graphics.DrawString($"Müqavilə № {contractNumber}", detail, ink,
+                new XRect(left + 8, top + 17, width - 16, 11), XStringFormats.TopLeft);
+            graphics.DrawString($"{local.ToString("dd.MM.yyyy HH:mm:ss", Azerbaijani)} (Bakı vaxtı)", detail, ink,
+                new XRect(left + 8, top + 28, width - 16, 11), XStringFormats.TopLeft);
+        }
+
+        using var output = new MemoryStream();
+        pdf.Save(output, false);
+        return output.ToArray();
+    }
+
+    /// <summary>Sənəd və PDF rəsminin rəng palitrasını eyni saxlayır.</summary>
+    private static XColor ToDrawingColor(Color color) => XColor.FromArgb((int)color.R, (int)color.G, (int)color.B);
+
+    /// <summary>A4-də müqavilə məlumatlarını yığcam yerləşdirir və cari təsdiq mətnini saxlayır.</summary>
     private static Document BuildDocument(RestaurantContractDocumentData data)
     {
         var document = new Document();
-        document.Info.Title = $"E-Cafe restoran müqaviləsi - {data.ContractNumber}";
+        document.Info.Title = DocumentTitle(data.ContractNumber);
         document.Info.Author = "E-Cafe";
 
         var normal = document.Styles[StyleNames.Normal]!;
         normal.Font.Name = EmbeddedNotoFontResolver.FamilyName;
-        normal.Font.Size = 9;
+        normal.Font.Size = 10;
         normal.Font.Color = Ink;
         normal.ParagraphFormat.SpaceAfter = Unit.FromPoint(0);
 
@@ -77,9 +122,9 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
 
         AddSectionHeading(section, "02", "Müqavilə şərtləri");
         var terms = CreateDetailsTable(section);
-        AddDetail(terms, "Başlama tarixi", FormatDate(data.StartDate));
-        AddDetail(terms, "Bitmə tarixi", FormatDate(data.EndDate));
-        AddDetail(terms, "Müqavilə məbləği", FormatAmount(data.Amount));
+        AddDetail(terms, "Başlama tarixi", FormatDate(data.StartDate), emphasize: true);
+        AddDetail(terms, "Bitmə tarixi", FormatDate(data.EndDate), emphasize: true);
+        AddDetail(terms, "Müqavilə məbləği", FormatAmount(data.Amount), emphasize: true);
         if (data.Package is { } package)
         {
             AddDetail(terms, "Paket", $"{package.Name} (v{package.Version})");
@@ -99,15 +144,19 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
 
         AddSectionHeading(section, "03", "Təsdiq");
         var note = section.AddParagraph();
-        note.Format.SpaceAfter = Unit.FromPoint(15);
+        note.Format.KeepTogether = true;
         note.Format.Font.Color = Muted;
         note.AddText("Bu sənəd sistem tərəfindən avtomatik yaradılıb. Restoran sahibi sənədi oxuyub " +
             "təsdiq etdikdən sonra platforma admini müqaviləni aktivləşdirir.");
 
-        AddSignatures(section);
         return document;
     }
 
+    /// <summary>PDF nüsxəsinin eyni müqaviləyə aid olduğunu yoxlamaq üçün sabit sənəd başlığı qurur.</summary>
+    private static string DocumentTitle(string contractNumber)
+        => $"E-Cafe restoran müqaviləsi - {contractNumber}";
+
+    /// <summary>Səhifənin yuxarısında kiçik brendi sənəd məzmunundan neytral xəttlə ayırır.</summary>
     private static void AddHeader(Section section)
     {
         var header = section.Headers.Primary;
@@ -117,20 +166,21 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         var row = table.AddRow();
         row.VerticalAlignment = VerticalAlignment.Center;
         var image = row.Cells[0].AddImage("base64:" + Convert.ToBase64String(Logo));
-        image.Width = Unit.FromCentimeter(1.15);
+        image.Width = Unit.FromCentimeter(0.9);
         image.LockAspectRatio = true;
 
         var brand = row.Cells[1].AddParagraph("E-Cafe");
-        brand.Format.Font.Size = 15;
+        brand.Format.Font.Size = 12;
         brand.Format.Font.Bold = true;
         brand.Format.Font.Color = Ink;
 
         var rule = header.AddParagraph();
         rule.Format.SpaceBefore = Unit.FromPoint(5);
-        rule.Format.Borders.Bottom.Width = Unit.FromPoint(1);
-        rule.Format.Borders.Bottom.Color = Accent;
+        rule.Format.Borders.Bottom.Width = Unit.FromPoint(0.6);
+        rule.Format.Borders.Bottom.Color = Border;
     }
 
+    /// <summary>Müqavilə nömrəsini və cari səhifənin ümumi səhifə sayına nisbətini hər səhifədə göstərir.</summary>
     private static void AddFooter(Section section, string contractNumber)
     {
         var footer = section.Footers.Primary.AddParagraph();
@@ -144,35 +194,39 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         footer.AddTab();
         footer.AddText("Səhifə ");
         footer.AddPageField();
+        footer.AddText(" / ");
+        footer.AddNumPagesField();
     }
 
+    /// <summary>Sənədin ilk səhifəsində başlığı və müqavilə nömrəsini yığcam qruplaşdırır.</summary>
     private static void AddTitle(Section section, RestaurantContractDocumentData data)
     {
         var eyebrow = section.AddParagraph("RESTORAN XİDMƏTLƏRİ");
         eyebrow.Format.Font.Size = 8;
         eyebrow.Format.Font.Bold = true;
-        eyebrow.Format.Font.Color = Accent;
-        eyebrow.Format.SpaceAfter = Unit.FromPoint(7);
+        eyebrow.Format.Font.Color = Muted;
+        eyebrow.Format.SpaceAfter = Unit.FromPoint(5);
 
         var title = section.AddParagraph("Müqavilə");
         title.Format.Font.Size = 23;
         title.Format.Font.Bold = true;
         title.Format.Font.Color = Ink;
-        title.Format.SpaceAfter = Unit.FromPoint(8);
+        title.Format.SpaceAfter = Unit.FromPoint(6);
 
         var number = section.AddParagraph();
-        number.Format.SpaceAfter = Unit.FromPoint(21);
+        number.Format.SpaceAfter = Unit.FromPoint(11);
         number.AddFormattedText("Müqavilə №  ").Font.Color = Muted;
         number.AddFormattedText(data.ContractNumber).Bold = true;
     }
 
+    /// <summary>Bölmə nömrəsini və başlığını məzmunun ilk hissəsi ilə eyni səhifədə saxlayır.</summary>
     private static void AddSectionHeading(Section section, string number, string title)
     {
         var heading = section.AddParagraph();
-        heading.Format.SpaceBefore = Unit.FromPoint(17);
-        heading.Format.SpaceAfter = Unit.FromPoint(9);
+        heading.Format.SpaceBefore = Unit.FromPoint(11);
+        heading.Format.SpaceAfter = Unit.FromPoint(6);
         heading.Format.KeepWithNext = true;
-        heading.AddFormattedText(number + "   ").Font.Color = Accent;
+        heading.AddFormattedText(number + "   ").Font.Color = Muted;
         var text = heading.AddFormattedText(title);
         text.Bold = true;
         text.Font.Size = 11;
@@ -188,45 +242,23 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         return table;
     }
 
-    private static void AddDetail(PdfTable table, string label, string value)
+    /// <summary>Sahə mətnini tam göstərir və məbləğlə tarixləri digər məlumatlardan fərqləndirir.</summary>
+    private static void AddDetail(PdfTable table, string label, string value, bool emphasize = false)
     {
         var row = table.AddRow();
-        row.TopPadding = Unit.FromPoint(6);
-        row.BottomPadding = Unit.FromPoint(6);
+        row.TopPadding = Unit.FromPoint(4);
+        row.BottomPadding = Unit.FromPoint(4);
         row.Borders.Bottom.Width = Unit.FromPoint(0.4);
         row.Borders.Bottom.Color = Border;
         row.Cells[0].Shading.Color = Surface;
         var labelParagraph = row.Cells[0].AddParagraph(label);
         labelParagraph.Format.LeftIndent = Unit.FromPoint(8);
-        labelParagraph.Format.Font.Size = 8.5;
+        labelParagraph.Format.Font.Size = 9.5;
         labelParagraph.Format.Font.Color = Muted;
         var valueParagraph = row.Cells[1].AddParagraph(Display(value));
         valueParagraph.Format.LeftIndent = Unit.FromPoint(10);
-        valueParagraph.Format.Font.Size = 9;
-        valueParagraph.Format.Font.Bold = true;
-    }
-
-    private static void AddSignatures(Section section)
-    {
-        var table = section.AddTable();
-        table.AddColumn(Unit.FromCentimeter(8.1));
-        table.AddColumn(Unit.FromCentimeter(0.6));
-        table.AddColumn(Unit.FromCentimeter(8.1));
-        var row = table.AddRow();
-        foreach (var (index, title) in new[] { (0, "Platforma nümayəndəsi"), (2, "Restoran nümayəndəsi") })
-        {
-            var cell = row.Cells[index];
-            var label = cell.AddParagraph(title);
-            label.Format.Font.Size = 8;
-            label.Format.Font.Color = Muted;
-            label.Format.SpaceAfter = Unit.FromPoint(25);
-            var line = cell.AddParagraph("Ad, soyad / imza");
-            line.Format.Borders.Top.Width = Unit.FromPoint(0.5);
-            line.Format.Borders.Top.Color = Border;
-            line.Format.SpaceBefore = Unit.FromPoint(3);
-            line.Format.Font.Size = 7.5;
-            line.Format.Font.Color = Muted;
-        }
+        valueParagraph.Format.Font.Size = emphasize ? 11 : 10;
+        valueParagraph.Format.Font.Bold = emphasize;
     }
 
     private static string Display(string? value)
