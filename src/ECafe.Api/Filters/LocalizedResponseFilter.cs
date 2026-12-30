@@ -18,7 +18,9 @@ public sealed class LocalizedResponseFilter(ITextLocalizer text, IContentTransla
     {
         if (context.Result is ObjectResult { Value: not null } result && (result.StatusCode ?? 200) < 400)
         {
-            if (result.Value is IEnumerable collection && result.Value is not string) result.Value = collection.Cast<object?>().ToList();
+            // MVC-nin elan edilmiş massiv tipi formatlayıcıda saxlanmalıdır.
+            if (result.Value is IEnumerable collection && result.Value is not (string or Array))
+                result.Value = collection.Cast<object?>().ToList();
             Localize(result.Value, new HashSet<object>(ReferenceEqualityComparer.Instance), 0);
             if (content != null)
             {

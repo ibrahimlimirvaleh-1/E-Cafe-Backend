@@ -2,12 +2,14 @@ using AutoMapper;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using ECafe.Api.Filters;
 using ECafe.Application.DTOs.Packages;
 using ECafe.Application.DTOs.RestaurantContract;
 using ECafe.Application.Repositories.Dashboard;
 using ECafe.Application.Services.AuditLog.Abstract;
 using ECafe.Application.Services.FileAccess.Abstract;
 using ECafe.Application.Services.ImageProcessing.Concrete;
+using ECafe.Application.Services.Localization.Abstract;
 using ECafe.Application.Services.Notification.Abstract;
 using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Realtime.Abstract;
@@ -25,6 +27,7 @@ using ECafe.Infrastructure.Repositories.Restaurant;
 using ECafe.Infrastructure.Repositories.RestaurantContract;
 using ECafe.Infrastructure.Repositories.User;
 using ECafe.Infrastructure.Repositories.UserRestaurant;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -75,7 +78,11 @@ public sealed partial class MobileAuthPostgresTests
         }
         using var processor = new ImageProcessingManager(new ConfigurationBuilder().Build());
         await using var app = await PanoramaHostAsync(fixture, processor, configure: services =>
-            services.AddScoped(provider => PackageCatalogFor(provider.GetRequiredService<ECafeDbContext>())));
+        {
+            services.AddScoped(provider => PackageCatalogFor(provider.GetRequiredService<ECafeDbContext>()));
+            services.AddSingleton(Mock.Of<ITextLocalizer>());
+            services.Configure<MvcOptions>(options => options.Filters.Add<LocalizedResponseFilter>());
+        });
         using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
         const string admin = "/api/v1/admin/packages";
         const string website = "/api/v1/public/packages";
@@ -87,6 +94,7 @@ public sealed partial class MobileAuthPostgresTests
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var draft = (await created.Content.ReadFromJsonAsync<AdminPackageResponse>())!;
         Assert.Empty((await client.GetFromJsonAsync<PublicPackageResponse[]>(website))!);
+        Assert.Equal(draft.Id, Assert.Single((await client.GetFromJsonAsync<AdminPackageResponse[]>(admin))!).Id);
         var published = await client.PostAsJsonAsync($"{admin}/{draft.Id}/publish", new ChangePackageStateRequest(draft.Revision));
         Assert.Equal(HttpStatusCode.OK, published.StatusCode);
         client.DefaultRequestHeaders.Clear();
