@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Reflection;
 using ECafe.Api.Controllers;
 using ECafe.Application.DTOs.Reservation;
 using ECafe.Application.Features.Commands.RestaurantContract;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Domain.Enums;
+using ECafe.Infrastructure.Authorization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -37,21 +39,28 @@ public sealed class PreparedFlowControllerTests
     }
 
     [Theory]
-    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.SendForSignature), PermissionCode.ManageRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Activate), PermissionCode.ManageRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Terminate), PermissionCode.ManageRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Approve), PermissionCode.ViewRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Create), PermissionCode.ManageRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Update), PermissionCode.ManageRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetByRestaurant), PermissionCode.ViewRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetPagedByRestaurant), PermissionCode.ViewRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetActive), PermissionCode.ViewRestaurantContracts)]
-    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetActions), PermissionCode.ViewRestaurantContracts)]
-    public void ContractPermissionsArePreserved(Type controller, string action, PermissionCode permission)
+    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.SendForSignature), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Activate), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Terminate), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Approve), PermissionCode.ViewRestaurantContracts, false)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Create), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Update), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetByRestaurant), PermissionCode.ViewRestaurantContracts, false)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetPagedByRestaurant), PermissionCode.ViewRestaurantContracts, false)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetActive), PermissionCode.ViewRestaurantContracts, false)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetActions), PermissionCode.ViewRestaurantContracts, false)]
+    public void ContractPermissionsArePreserved(Type controller, string action, PermissionCode permission, bool requiresPlatformAdmin)
     {
         var method = controller.GetMethod(action)!;
-        var rule = Assert.Single(method.GetCustomAttributes<AuthorizeAttribute>());
+        var rules = method.GetCustomAttributes<AuthorizeAttribute>().ToArray();
+        var rule = Assert.Single(rules.OfType<HasPermissionAttribute>());
         Assert.Equal($"Permission:{(int)permission}", rule.Policy);
+        var roleRules = rules.OfType<RequireRoleAttribute>();
+        if (requiresPlatformAdmin)
+            Assert.Equal(((int)RoleCode.SuperAdmin).ToString(CultureInfo.InvariantCulture), Assert.Single(roleRules).Roles);
+        else
+            Assert.Empty(roleRules);
+        Assert.Equal(requiresPlatformAdmin ? 2 : 1, rules.Length);
         Assert.Empty(method.GetCustomAttributes<AllowAnonymousAttribute>());
         Assert.Empty(controller.GetCustomAttributes<AllowAnonymousAttribute>());
     }
