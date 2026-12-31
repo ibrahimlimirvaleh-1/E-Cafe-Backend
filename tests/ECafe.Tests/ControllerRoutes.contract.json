@@ -541,6 +541,12 @@
   },
   {
     "Controller": "RestaurantContractController",
+    "Action": "Quote",
+    "HttpMethod": "POST",
+    "Template": "api/v1/admin/restaurants/{restaurantId}/contracts/quote"
+  },
+  {
+    "Controller": "RestaurantContractController",
     "Action": "SendForSignature",
     "HttpMethod": "POST",
     "Template": "api/v1/admin/restaurants/{restaurantId}/contracts/{contractId}/send-for-signature"

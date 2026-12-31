@@ -1,6 +1,7 @@
 using AutoMapper;
 using ECafe.Application.Common.Audit;
 using ECafe.Application.Common.Dates;
+using ECafe.Application.Common.Exceptions;
 using ECafe.Application.Common.Pagination;
 using ECafe.Application.DTOs.Auth;
 using ECafe.Application.DTOs.Notification;
@@ -100,11 +101,12 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
 
             ValidateEditableContractDates(request.StartDate, request.EndDate);
-            ValidateContractAmount(request.Amount);
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
             var version = await _packageCatalog.RequireCurrentVersionAsync(request.PackageVersionId, CancellationToken.None);
             request.PackageSnapshot = ToPackageSnapshot(version, version.Package.Name);
+            ApplyPrice(request, Price(version.MonthlyPrice, request.StartDate, request.EndDate,
+                request.PanoramaAgreed, request.PanoramaCaptureFee));
 
             var restaurant = await _restaurantRepository.Query(x => x.Id == restaurantId)
                 .Include(x => x.RestaurantGroup)
@@ -122,6 +124,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
                 Amount = request.Amount,
+                PackageFee = request.Pricing!.PackageFee,
+                PanoramaCaptureFee = request.Pricing.PanoramaCaptureFee,
                 PackageVersionId = version.Id,
                 PackageNameSnapshot = request.PackageSnapshot.Name,
                 FloorPlanIncluded = request.FloorPlanIncluded,
@@ -156,6 +160,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                     contract.StartDate,
                     contract.EndDate,
                     contract.Amount,
+                    contract.PackageFee,
+                    contract.PanoramaCaptureFee,
                     contract.PackageVersionId,
                     contract.FloorPlanIncluded,
                     contract.PanoramaAgreed,
@@ -173,6 +179,43 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             return contract.Id;
         }
 
+        public async Task<ContractPricingResponse> QuoteAsync(int restaurantId, ContractPricingRequest request, CancellationToken cancellationToken)
+        {
+            EnsureCurrentUserCanAccessRestaurant(restaurantId);
+            ValidateEditableContractDates(request.StartDate, request.EndDate);
+            if (request.ContractId is { } id)
+            {
+                var record = await _contractRepository.Query(value => value.RestaurantId == restaurantId && value.Id == id)
+                    .Include(value => value.PackageVersion).SingleOrDefaultAsync(cancellationToken)
+                    ?? throw new BusinessRuleException(ErrorCode.ContractNotFound);
+                EnsureEditableContract(record.StatusId);
+                return Price(record.PackageVersion?.MonthlyPrice, request.StartDate, request.EndDate, record.PanoramaAgreed,
+                    request.PanoramaCaptureFee ?? record.PanoramaCaptureFee);
+            }
+            var version = await _packageCatalog.RequireCurrentVersionAsync(request.PackageVersionId, cancellationToken);
+            return Price(version.MonthlyPrice, request.StartDate, request.EndDate, request.PanoramaAgreed, request.PanoramaCaptureFee);
+        }
+
+        /// <summary>Qiyməti və saxlanacaq müddəti eyni UTC gün sərhədlərinə bağlayır; saatı səssiz kəsmir.</summary>
+        private static ContractPricingResponse Price(decimal? monthlyPrice, DateTime start, DateTime end, bool panorama, decimal? fee)
+        {
+            if (start.Kind != DateTimeKind.Utc || end.Kind != DateTimeKind.Utc ||
+                start.TimeOfDay != TimeSpan.Zero || end.TimeOfDay != TimeSpan.Zero)
+                throw new BadRequestException(ErrorCode.ContractPricingDatesMustBeUtcMidnight);
+
+            return ContractPricingPolicy.Calculate(monthlyPrice ?? throw new BusinessRuleException(ErrorCode.PackageMonthlyPriceRequired),
+                DateOnly.FromDateTime(start), DateOnly.FromDateTime(end), panorama, fee);
+        }
+
+        /// <summary>Ekranda qəbul edilən yekunu server hesabı ilə tutuşdurur və yalnız server məbləğini sənədə ötürür.</summary>
+        private static void ApplyPrice(CreateRestaurantContractRequest request, ContractPricingResponse pricing)
+        {
+            if ((request.ExpectedTotal ?? request.Amount) != pricing.Total)
+                throw new BusinessRuleException(ErrorCode.ContractPricingChanged);
+            request.Amount = pricing.Total;
+            request.Pricing = pricing;
+        }
+
         public async Task UpdateAsync(int restaurantId, int contractId, UpdateRestaurantContractRequest request)
         {
             if (restaurantId <= 0)
@@ -186,20 +229,14 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
 
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
             ValidateEditableContractDates(request.StartDate, request.EndDate);
-            ValidateContractAmount(request.Amount);
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
 
             var snapshot = await _contractRepository.Query(value => value.RestaurantId == restaurantId && value.Id == contractId)
                 .SingleOrDefaultAsync() ?? throw new BusinessRuleException(ErrorCode.ContractNotFound);
             var previousStatusId = snapshot.StatusId;
-            var draftStatusId = ContractStatusId(ContractStatus.Draft);
             var pendingSignatureStatusId = ContractStatusId(ContractStatus.PendingSignature);
-
-            if (previousStatusId != draftStatusId && previousStatusId != pendingSignatureStatusId)
-            {
-                throw new BusinessRuleException(GetContractEditBlockedMessage(previousStatusId));
-            }
+            EnsureEditableContract(previousStatusId);
 
             var shouldResetSignatureFlow = previousStatusId == pendingSignatureStatusId;
 
@@ -212,6 +249,11 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             request.PackageSnapshot = await ReadPackageSnapshotAsync(snapshot);
             request.FloorPlanIncluded = snapshot.FloorPlanIncluded;
             request.PanoramaAgreed = snapshot.PanoramaAgreed;
+            if (snapshot.PackageFee.HasValue)
+                ApplyPrice(request, Price(request.PackageSnapshot?.MonthlyPrice, request.StartDate, request.EndDate,
+                    request.PanoramaAgreed, request.PanoramaCaptureFee ?? snapshot.PanoramaCaptureFee));
+            else
+                ValidateContractAmount(request.Amount);
             var file = await _contractFileService.GenerateAndUploadAsync(restaurant, snapshot.ContractNumber, request);
             Domain.Entities.RestaurantContract contract;
             try
@@ -483,6 +525,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             contract.StartDate = request.StartDate;
             contract.EndDate = request.EndDate;
             contract.Amount = request.Amount;
+            contract.PackageFee = request.Pricing?.PackageFee;
+            contract.PanoramaCaptureFee = request.Pricing?.PanoramaCaptureFee;
             contract.CommissionPercent = request.CommissionPercent;
             contract.StaffSettlementPeriod = request.StaffSettlementPeriod;
             contract.ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore;
@@ -720,6 +764,9 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 StartDate = contract.StartDate,
                 EndDate = contract.EndDate,
                 Amount = contract.Amount,
+                Pricing = contract is { PackageFee: { } packageFee, PackageVersion.MonthlyPrice: { } monthlyPrice }
+                    ? new(monthlyPrice, packageFee, contract.PanoramaCaptureFee ?? 0m, contract.Amount)
+                    : null,
                 CommissionPercent = contract.CommissionPercent,
                 StaffSettlementPeriod = contract.StaffSettlementPeriod,
                 ExpiryReminderDaysBefore = contract.ExpiryReminderDaysBefore,
@@ -789,7 +836,14 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
 
         /// <summary>Müqavilə üçün dəyişməz versiya tərkibini və müqaviləyə yazılmış adı göstərir.</summary>
         private static ContractPackageResponse ToPackageSnapshot(Domain.Entities.RestaurantPackageVersion version, string name)
-            => new(version.PackageId, version.Id, version.Version, name, PackageModulePolicy.Codes(version.Modules));
+            => new(version.PackageId, version.Id, version.Version, name, PackageModulePolicy.Codes(version.Modules), version.MonthlyPrice);
+
+        /// <summary>Qiymət təklifi və redaktə üçün eyni qaralama və təsdiq gözləmə sərhədini tətbiq edir.</summary>
+        private static void EnsureEditableContract(int statusId)
+        {
+            if (statusId != ContractStatusId(ContractStatus.Draft) && statusId != ContractStatusId(ContractStatus.PendingSignature))
+                throw new BusinessRuleException(GetContractEditBlockedMessage(statusId));
+        }
 
         /// <summary>Mövcud müqavilənin sənədini yeniləyəndə ilkin paket şərtlərini saxlayır.</summary>
         private async Task<ContractPackageResponse?> ReadPackageSnapshotAsync(Domain.Entities.RestaurantContract contract)

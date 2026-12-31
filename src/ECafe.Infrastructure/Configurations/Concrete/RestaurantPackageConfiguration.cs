@@ -24,5 +24,6 @@ public sealed class RestaurantPackageConfiguration : IEntityTypeConfiguration<Re
         builder.Property(value => value.Revision).HasColumnName("revision").IsConcurrencyToken();
         builder.Property(value => value.CurrentVersionNumber).HasColumnName("current_version_number");
         builder.Property(value => value.DraftModules).HasColumnName("draft_modules");
+        builder.Property(value => value.DraftMonthlyPrice).HasColumnName("draft_monthly_price").HasPrecision(10, 2);
     }
 }

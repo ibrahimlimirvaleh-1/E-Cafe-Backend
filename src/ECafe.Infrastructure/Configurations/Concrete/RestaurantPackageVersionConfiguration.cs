@@ -18,6 +18,7 @@ public sealed class RestaurantPackageVersionConfiguration : IEntityTypeConfigura
         builder.Property(value => value.PackageId).HasColumnName("package_id");
         builder.Property(value => value.Version).HasColumnName("version");
         builder.Property(value => value.Modules).HasColumnName("modules");
+        builder.Property(value => value.MonthlyPrice).HasColumnName("monthly_price").HasPrecision(10, 2);
         builder.Property(value => value.PublishedAt).HasColumnName("published_at");
         builder.HasIndex(value => new { value.PackageId, value.Version }).IsUnique();
         builder.HasOne(value => value.Package).WithMany(value => value.Versions)

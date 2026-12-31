@@ -8,6 +8,8 @@ namespace ECafe.Application.Services.RestaurantContract.Abstract
     {
         Task<int> CreateAsync(int restaurantId, CreateRestaurantContractRequest request);
 
+        Task<ContractPricingResponse> QuoteAsync(int restaurantId, ContractPricingRequest request, CancellationToken cancellationToken);
+
         Task UpdateAsync(int restaurantId, int contractId, UpdateRestaurantContractRequest request);
 
         Task<List<RestaurantContractResponse>> GetByRestaurantAsync(int restaurantId);

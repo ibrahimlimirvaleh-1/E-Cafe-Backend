@@ -5,6 +5,7 @@ using System.Text.Json;
 using ECafe.Api.Filters;
 using ECafe.Application.DTOs.Packages;
 using ECafe.Application.DTOs.RestaurantContract;
+using ECafe.Application.Features.Commands.RestaurantContract;
 using ECafe.Application.Repositories.Dashboard;
 using ECafe.Application.Services.AuditLog.Abstract;
 using ECafe.Application.Services.FileAccess.Abstract;
@@ -16,6 +17,7 @@ using ECafe.Application.Services.Realtime.Abstract;
 using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Application.Services.RestaurantContract.Concrete;
 using ECafe.Application.Services.Workflow.Abstract;
+using ECafe.Application.Validation;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
@@ -34,6 +36,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using FluentValidation;
+using MediatR;
 using Moq;
 using Xunit;
 
@@ -47,18 +51,28 @@ public sealed partial class MobileAuthPostgresTests
         await using var fixture = await FeedbackFixtureAsync();
         await using var db = fixture.Context();
         var migration = new AddRestaurantPackageCatalog { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" };
+        var pricing = new AddVersionedPackagePricing { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" };
         var generator = db.GetService<IMigrationsSqlGenerator>();
+        foreach (var command in generator.Generate(pricing.DownOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(migration.DownOperations, db.Model))
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
         foreach (var command in generator.Generate(migration.UpOperations, db.Model))
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+        foreach (var command in generator.Generate(pricing.UpOperations, db.Model))
             await db.Database.ExecuteSqlRawAsync(command.CommandText);
         Assert.False(db.Database.HasPendingModelChanges());
         Assert.All(await db.RestaurantContracts.AsNoTracking().ToArrayAsync(), contract =>
         {
             Assert.Null(contract.PackageVersionId);
             Assert.False(contract.FloorPlanIncluded);
+            Assert.Null(contract.PackageFee);
+            Assert.Null(contract.PanoramaCaptureFee);
         });
-        await PackageCatalogFor(db).CreateAsync(new("Rollback guard", null, [], false), default);
+        await PackageCatalogFor(db).CreateAsync(new("Rollback guard", null, [], false, 59m), default);
+        var pricingDown = generator.Generate(pricing.DownOperations, db.Model).First();
+        var pricingError = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlRawAsync(pricingDown.CommandText));
+        Assert.Equal("P0001", pricingError.SqlState);
         var down = generator.Generate(migration.DownOperations, db.Model).First();
         var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.Database.ExecuteSqlRawAsync(down.CommandText));
         Assert.Equal("P0001", error.SqlState);
@@ -81,6 +95,11 @@ public sealed partial class MobileAuthPostgresTests
         await using var app = await PanoramaHostAsync(fixture, processor, configure: services =>
         {
             services.AddScoped(provider => PackageCatalogFor(provider.GetRequiredService<ECafeDbContext>()));
+            services.AddScoped<IRestaurantContractService>(provider => PackageContractsFor(provider.GetRequiredService<ECafeDbContext>(),
+                accessor: provider.GetRequiredService<IHttpContextAccessor>()));
+            services.AddMediatR(config => config.RegisterServicesFromAssemblyContaining<CreateRestaurantContractCommand>());
+            services.AddScoped<IValidator<CreateRestaurantContractCommand>, CreateRestaurantContractCommandValidator>();
+            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
             services.AddSingleton(Mock.Of<ITextLocalizer>());
             services.Configure<MvcOptions>(options => options.Filters.Add<LocalizedResponseFilter>());
         });
@@ -91,21 +110,87 @@ public sealed partial class MobileAuthPostgresTests
         FeedbackHttpActor(client, 1006, 1001);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync(admin)).StatusCode);
         FeedbackHttpActor(client, 1005);
-        var created = await client.PostAsJsonAsync(admin, new CreatePackageRequest("Synthetic", "private note", ["orders"], false));
+        var created = await client.PostAsJsonAsync(admin, new CreatePackageRequest("Synthetic", "private note", ["orders"], false, 59m));
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var draft = (await created.Content.ReadFromJsonAsync<AdminPackageResponse>())!;
         Assert.Empty((await client.GetFromJsonAsync<PublicPackageResponse[]>(website))!);
         Assert.Equal(draft.Id, Assert.Single((await client.GetFromJsonAsync<AdminPackageResponse[]>(admin))!).Id);
         var published = await client.PostAsJsonAsync($"{admin}/{draft.Id}/publish", new ChangePackageStateRequest(draft.Revision));
         Assert.Equal(HttpStatusCode.OK, published.StatusCode);
+        var released = (await published.Content.ReadFromJsonAsync<AdminPackageResponse>())!;
+        const string quoteUrl = "/api/v1/admin/restaurants/1001/contracts/quote";
+        var start = DateTime.UtcNow.Date;
+        var query = new ContractPricingRequest(released.CurrentVersion!.Id, start, start.AddMonths(2), true, 30m);
+        using var quote = await client.PostAsJsonAsync(quoteUrl, query);
+        Assert.Equal(HttpStatusCode.OK, quote.StatusCode);
+        Assert.Equal(new ContractPricingResponse(59m, 118m, 30m, 148m), await quote.Content.ReadFromJsonAsync<ContractPricingResponse>());
+        const string createUrl = "/api/v1/admin/restaurants/1001/contracts";
+        var request = new CreateRestaurantContractRequest
+        {
+            PackageVersionId = query.PackageVersionId, StartDate = query.StartDate, EndDate = query.EndDate,
+            PanoramaAgreed = true, PanoramaCaptureFee = 30m, ExpectedTotal = 147m
+        };
+        using var rejected = await client.PostAsJsonAsync(createUrl, request);
+        Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        request.ExpectedTotal = 148m;
+        using var saved = await client.PostAsJsonAsync(createUrl, request);
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var id = await saved.Content.ReadFromJsonAsync<int>();
+        await using (var verify = fixture.Context())
+        {
+            var contract = await verify.RestaurantContracts.AsNoTracking().SingleAsync(value => value.Id == id);
+            Assert.Equal(148m, contract.Amount);
+            Assert.Equal(118m, contract.PackageFee);
+            Assert.Equal(30m, contract.PanoramaCaptureFee);
+        }
+        FeedbackHttpActor(client, 1006, 1001);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync(quoteUrl, query)).StatusCode);
         client.DefaultRequestHeaders.Clear();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync(quoteUrl, query)).StatusCode);
         var visible = await client.GetStringAsync(website);
         using var json = JsonDocument.Parse(visible);
         var row = Assert.Single(json.RootElement.EnumerateArray());
         Assert.Equal("Synthetic", row.GetProperty("name").GetString());
+        Assert.Equal(59m, row.GetProperty("currentVersion").GetProperty("monthlyPrice").GetDecimal());
         Assert.False(row.TryGetProperty("internalDescription", out _));
         Assert.False(row.TryGetProperty("draftModules", out _));
         Assert.DoesNotContain("private note", visible, StringComparison.Ordinal);
+    }
+
+    [StockPostgresFact]
+    public async Task RestaurantPackagePricingUsesStoredVersionAndOnlyExplicitNewCaptureFee()
+    {
+        await using var fixture = await FeedbackFixtureAsync();
+        await using var db = fixture.Context();
+        var catalog = PackageCatalogFor(db);
+        var draft = await catalog.CreateAsync(new("Priced package", null, ["orders"], false), default);
+        Assert.Equal(ErrorCode.PackageMonthlyPriceRequired, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => catalog.PublishAsync(draft.Id, draft.Revision, default))).Code);
+        var priced = await catalog.UpdateDraftAsync(draft.Id, new(draft.Revision, ["orders"], 59m), default);
+        var published = await catalog.PublishAsync(draft.Id, priced.Revision, default);
+        var manager = PackageContractsFor(db);
+        var start = DateTime.UtcNow.Date;
+        var end = start.AddMonths(2);
+        var version = published.CurrentVersion!.Id;
+        var quote = await manager.QuoteAsync(1001, new(version, start, end, true, 30m), default);
+        Assert.Equal(new ContractPricingResponse(59m, 118m, 30m, 148m), quote);
+        var request = new CreateRestaurantContractRequest
+        {
+            PackageVersionId = version, StartDate = start, EndDate = end,
+            PanoramaAgreed = true, PanoramaCaptureFee = 30m, ExpectedTotal = 147m, Amount = 1m
+        };
+        Assert.Equal(ErrorCode.ContractPricingChanged, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => manager.CreateAsync(1001, request))).Code);
+        Assert.False(await db.RestaurantContracts.AnyAsync(row => row.PackageVersionId == version));
+        request.ExpectedTotal = quote.Total;
+        var id = await manager.CreateAsync(1001, request);
+        var changed = await catalog.UpdateDraftAsync(draft.Id, new(published.Revision, ["orders"], 79m), default);
+        var replacement = await catalog.PublishAsync(draft.Id, changed.Revision, default);
+        Assert.Equal(158m, (await manager.QuoteAsync(1001, new(replacement.CurrentVersion!.Id, start, end, true), default)).Total);
+        Assert.Equal(quote, (await manager.GetByRestaurantAsync(1001)).Single(row => row.Id == id).Pricing);
+        Assert.Equal(quote, await manager.QuoteAsync(1001, new(0, start, end, false, ContractId: id), default));
+        Assert.Equal(ErrorCode.ContractNotFound, (await Assert.ThrowsAsync<BusinessRuleException>(
+            () => manager.QuoteAsync(2002, new(0, start, end, false, ContractId: id), default))).Code);
     }
 
     [StockPostgresFact]
@@ -119,7 +204,7 @@ public sealed partial class MobileAuthPostgresTests
         {
             legacyId = (await setup.RestaurantContracts.SingleAsync(value => value.RestaurantId == 1001)).Id;
             var catalog = PackageCatalogFor(setup);
-            var draft = await catalog.CreateAsync(new("Package activation race", null, ["orders"], false), default);
+            var draft = await catalog.CreateAsync(new("Package activation race", null, ["orders"], false, 142m), default);
             var published = await catalog.PublishAsync(draft.Id, draft.Revision, default);
             newId = await PackageContractsFor(setup).CreateAsync(1001, PackageContractRequest(published.CurrentVersion!.Id));
             var replacement = await setup.RestaurantContracts.SingleAsync(value => value.Id == newId);
@@ -143,7 +228,7 @@ public sealed partial class MobileAuthPostgresTests
         await using (var editing = fixture.Context())
         {
             var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, documents)
-                .UpdateAsync(1001, newId, new() { Amount = 151m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(11) }));
+                .UpdateAsync(1001, newId, new() { Amount = 284m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(2) }));
             Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
         }
         documents.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
@@ -167,7 +252,7 @@ public sealed partial class MobileAuthPostgresTests
         await using (var setup = fixture.Context())
         {
             var catalog = PackageCatalogFor(setup);
-            var draft = await catalog.CreateAsync(new("Package draft race", null, ["orders"], false), default);
+            var draft = await catalog.CreateAsync(new("Package draft race", null, ["orders"], false, 142m), default);
             var published = await catalog.PublishAsync(draft.Id, draft.Revision, default);
             contractId = await PackageContractsFor(setup).CreateAsync(1001, PackageContractRequest(published.CurrentVersion!.Id));
         }
@@ -179,18 +264,18 @@ public sealed partial class MobileAuthPostgresTests
             {
                 await using var other = fixture.Context();
                 await PackageContractsFor(other).UpdateAsync(1001, contractId, new()
-                    { Amount = 157m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) });
+                    { Amount = 284m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(2) });
                 return unusedPdf;
             });
         await using (var editing = fixture.Context())
         {
             var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, files).UpdateAsync(1001,
-                contractId, new() { Amount = 155m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) }));
+                contractId, new() { Amount = 426m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(3) }));
             Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
         }
         files.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
         await using var check = fixture.Context();
-        Assert.Equal(157m, (await check.RestaurantContracts.SingleAsync(value => value.Id == contractId)).Amount);
+        Assert.Equal(284m, (await check.RestaurantContracts.SingleAsync(value => value.Id == contractId)).Amount);
     }
 
     [StockPostgresFact]
@@ -200,7 +285,7 @@ public sealed partial class MobileAuthPostgresTests
         await using var db = fixture.Context();
         var catalog = PackageCatalogFor(db);
         var manager = PackageContractsFor(db);
-        var draft = await catalog.CreateAsync(new("Restaurant", "Private explanation", ["orders", "kitchen"], false), default);
+        var draft = await catalog.CreateAsync(new("Restaurant", "Private explanation", ["orders", "kitchen"], false, 142m), default);
         var upcoming = await catalog.CreateAsync(new("Management", "Private roadmap", [], true), default);
         Assert.Empty(await catalog.PublicListAsync(default));
         Assert.Equal(ErrorCode.PackageVersionUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(
@@ -256,7 +341,7 @@ public sealed partial class MobileAuthPostgresTests
         await using var fixture = await FeedbackFixtureAsync();
         await using var db = fixture.Context();
         var catalog = PackageCatalogFor(db);
-        var draft = await catalog.CreateAsync(new("Concurrent", null, ["orders"], false), default);
+        var draft = await catalog.CreateAsync(new("Concurrent", null, ["orders"], false, 142m), default);
         var first = await catalog.PublishAsync(draft.Id, draft.Revision, default);
         var files = new Mock<IContractFileService>();
         var pdf = NewPackageTestPdf();
@@ -283,7 +368,7 @@ public sealed partial class MobileAuthPostgresTests
         await using var fixture = await FeedbackFixtureAsync();
         await using var db = fixture.Context();
         var catalog = PackageCatalogFor(db);
-        var draft = await catalog.CreateAsync(new("Historical sales", null, ["reports"], false), default);
+        var draft = await catalog.CreateAsync(new("Historical sales", null, ["reports"], false, 142m), default);
         var released = await catalog.PublishAsync(draft.Id, draft.Revision, default);
         var window = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc);
         var legacy = await db.RestaurantContracts.SingleAsync(value => value.RestaurantId == 1001);
@@ -318,7 +403,7 @@ public sealed partial class MobileAuthPostgresTests
     {
         await using var fixture = await FeedbackFixtureAsync();
         await using var initial = fixture.Context();
-        var draft = await PackageCatalogFor(initial).CreateAsync(new("Race", null, ["orders"], false), default);
+        var draft = await PackageCatalogFor(initial).CreateAsync(new("Race", null, ["orders"], false, 142m), default);
         async Task<ErrorCode?> AttemptAsync(bool publish)
         {
             await using var db = fixture.Context();
@@ -374,5 +459,5 @@ public sealed partial class MobileAuthPostgresTests
     /// <summary>Sınaqda qüvvəyə minə bilən sintetik müqavilə şərtləri hazırlayır.</summary>
     private static CreateRestaurantContractRequest PackageContractRequest(int version, bool floorPlan = false)
         => new() { PackageVersionId = version, FloorPlanIncluded = floorPlan, Amount = 142m,
-            StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddDays(10) };
+            StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(1) };
 }

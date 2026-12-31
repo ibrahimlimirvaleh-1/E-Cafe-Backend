@@ -27,7 +27,8 @@ namespace ECafe.Application.Features.Commands.RestaurantContract
 
             RuleFor(x => x.Amount)
                 .GreaterThan(0)
-                .WithMessage("Contract amount must be greater than zero.");
+                .WithMessage("Contract amount must be greater than zero.")
+                .When(x => !x.ExpectedTotal.HasValue);
 
             RuleFor(x => x.ExpiryReminderDaysBefore)
                 .InclusiveBetween(1, 365)

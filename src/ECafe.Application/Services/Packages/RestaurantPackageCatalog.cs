@@ -41,6 +41,7 @@ public sealed class RestaurantPackageCatalog(IRestaurantPackageRepository packag
             Name = name,
             InternalDescription = description,
             DraftModules = PackageModulePolicy.Parse(request.Modules),
+            DraftMonthlyPrice = request.MonthlyPrice is { } price ? ContractPricingPolicy.ValidateMonthlyPrice(price) : null,
             IsComingSoon = request.IsComingSoon
         });
         await packages.SaveChangesAsync();
@@ -60,7 +61,12 @@ public sealed class RestaurantPackageCatalog(IRestaurantPackageRepository packag
     public Task<AdminPackageResponse> UpdateDraftAsync(int id, UpdatePackageDraftRequest request, CancellationToken token)
     {
         var modules = PackageModulePolicy.Parse(request.Modules);
-        return ChangeAsync(id, request.ExpectedRevision, package => package.DraftModules = modules, token);
+        return ChangeAsync(id, request.ExpectedRevision, package =>
+        {
+            package.DraftModules = modules;
+            if (request.MonthlyPrice is { } price)
+                package.DraftMonthlyPrice = ContractPricingPolicy.ValidateMonthlyPrice(price);
+        }, token);
     }
 
     public Task<AdminPackageResponse> PublishAsync(int id, int expectedRevision, CancellationToken token)
@@ -68,11 +74,14 @@ public sealed class RestaurantPackageCatalog(IRestaurantPackageRepository packag
         {
             if (package.IsComingSoon || package.CurrentVersionNumber == int.MaxValue)
                 throw new BusinessRuleException(ErrorCode.PackageVersionUnavailable);
+            if (package.DraftMonthlyPrice is not { } price)
+                throw new BusinessRuleException(ErrorCode.PackageMonthlyPriceRequired);
 
             package.Versions.Add(new RestaurantPackageVersion
             {
                 Version = ++package.CurrentVersionNumber,
                 Modules = package.DraftModules,
+                MonthlyPrice = price,
                 PublishedAt = clock.GetUtcNow().UtcDateTime
             });
         }, token);
@@ -114,9 +123,10 @@ public sealed class RestaurantPackageCatalog(IRestaurantPackageRepository packag
         => new(value.Id, value.Name, value.InternalDescription, value.Revision, value.IsComingSoon, value.IsArchived,
             PackageModulePolicy.Codes(value.DraftModules),
             value.Versions.SingleOrDefault(version => version.Version == value.CurrentVersionNumber) is { } current ? ToVersion(current) : null,
-            history ? value.Versions.OrderByDescending(version => version.Version).Select(ToVersion).ToArray() : null);
+            history ? value.Versions.OrderByDescending(version => version.Version).Select(ToVersion).ToArray() : null,
+            value.DraftMonthlyPrice);
 
     /// <summary>Yayımlanmış versiyanın sabit tərkibini cavaba çevirir.</summary>
     private static PackageVersionResponse ToVersion(RestaurantPackageVersion value)
-        => new(value.Id, value.Version, PackageModulePolicy.Codes(value.Modules), value.PublishedAt);
+        => new(value.Id, value.Version, PackageModulePolicy.Codes(value.Modules), value.PublishedAt, value.MonthlyPrice);
 }

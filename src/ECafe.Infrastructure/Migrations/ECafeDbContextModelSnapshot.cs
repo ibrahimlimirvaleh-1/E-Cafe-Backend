@@ -5343,6 +5343,11 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("package_activated_at");
 
+                    b.Property<decimal?>("PackageFee")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("package_fee");
+
                     b.Property<string>("PackageNameSnapshot")
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
@@ -5359,6 +5364,11 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<bool>("PanoramaAgreed")
                         .HasColumnType("boolean")
                         .HasColumnName("panorama_agreed");
+
+                    b.Property<decimal?>("PanoramaCaptureFee")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("panorama_capture_fee");
 
                     b.Property<int>("PaymentPolicyId")
                         .ValueGeneratedOnAdd()
@@ -5621,6 +5631,11 @@ namespace ECafe.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("draft_modules");
 
+                    b.Property<decimal?>("DraftMonthlyPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("draft_monthly_price");
+
                     b.Property<string>("InternalDescription")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)")
@@ -5669,6 +5684,11 @@ namespace ECafe.Infrastructure.Migrations
                     b.Property<int>("Modules")
                         .HasColumnType("integer")
                         .HasColumnName("modules");
+
+                    b.Property<decimal?>("MonthlyPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("monthly_price");
 
                     b.Property<int>("PackageId")
                         .HasColumnType("integer")
