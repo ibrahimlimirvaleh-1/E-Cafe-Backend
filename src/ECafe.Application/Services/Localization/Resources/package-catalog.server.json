@@ -29,6 +29,31 @@
     "en": "This feature is not included in the branch's applicable contract.",
     "ru": "Эта возможность не входит в действующий для филиала договор."
   },
+  "api.error.PackageMonthlyPriceRequired": {
+    "az": "Paketin aylıq qiymətini daxil edin və qiymətli versiyanı yayımlayın.",
+    "en": "Enter a monthly package price and publish the priced version.",
+    "ru": "Укажите месячную цену пакета и опубликуйте версию с ценой."
+  },
+  "api.error.PackageInvalidPrice": {
+    "az": "Paketin aylıq qiyməti müsbət və qəpik dəqiqliyində olmalıdır.",
+    "en": "The monthly package price must be positive and use no more than two decimal places.",
+    "ru": "Месячная цена должна быть положительной, с точностью до двух знаков."
+  },
+  "api.error.ContractPricingChanged": {
+    "az": "Hesablanan məbləğ dəyişib. Yekunu yenidən yoxlayın.",
+    "en": "The calculated total changed. Review the total again.",
+    "ru": "Расчётная сумма изменилась. Проверьте итог заново."
+  },
+  "api.error.ContractPanoramaFeeInvalid": {
+    "az": "360° çəkiliş haqqını və baxış seçimini yoxlayın.",
+    "en": "Check the 360° capture fee and viewing option.",
+    "ru": "Проверьте стоимость съёмки 360° и настройку просмотра."
+  },
+  "api.error.ContractPricingDatesMustBeUtcMidnight": {
+    "az": "Qiymətli müqavilənin başlama və bitmə tarixləri UTC ilə saat 00:00 olmalıdır.",
+    "en": "The start and end dates of a priced contract must be at midnight UTC.",
+    "ru": "Даты начала и окончания договора с расчётом цены должны начинаться в 00:00 по UTC."
+  },
   "api.error.PackageReportPeriodsSeparated": {
     "az": "Bu aralıqda hesabat hüququ fasiləlidir. Hüququn qüvvədə olduğu bir dövrü seçin.",
     "en": "Report access has a gap in this range. Select one eligible period.",

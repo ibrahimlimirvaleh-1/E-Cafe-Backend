@@ -34,7 +34,7 @@ public sealed class PreparedFlowControllerTests
     public void ContractResourceKeepsCreationEditingAndReadQueries()
     {
         var actions = GetActions(typeof(RestaurantContractController)).ToArray();
-        Assert.Equal(new[] { "Create", "GetActions", "GetActive", "GetByRestaurant", "GetPagedByRestaurant", "Update" },
+        Assert.Equal(new[] { "Create", "GetActions", "GetActive", "GetByRestaurant", "GetPagedByRestaurant", "Quote", "Update" },
             actions.Select(m => m.Name).OrderBy(n => n).ToArray());
     }
 
@@ -45,6 +45,7 @@ public sealed class PreparedFlowControllerTests
     [InlineData(typeof(RestaurantContractFlowController), nameof(RestaurantContractFlowController.Approve), PermissionCode.ViewRestaurantContracts, false)]
     [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Create), PermissionCode.ManageRestaurantContracts, true)]
     [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Update), PermissionCode.ManageRestaurantContracts, true)]
+    [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.Quote), PermissionCode.ManageRestaurantContracts, true)]
     [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetByRestaurant), PermissionCode.ViewRestaurantContracts, false)]
     [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetPagedByRestaurant), PermissionCode.ViewRestaurantContracts, false)]
     [InlineData(typeof(RestaurantContractController), nameof(RestaurantContractController.GetActive), PermissionCode.ViewRestaurantContracts, false)]

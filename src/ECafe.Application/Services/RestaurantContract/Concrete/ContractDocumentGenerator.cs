@@ -124,6 +124,12 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
         var terms = CreateDetailsTable(section);
         AddDetail(terms, "Başlama tarixi", FormatDate(data.StartDate), emphasize: true);
         AddDetail(terms, "Bitmə tarixi", FormatDate(data.EndDate), emphasize: true);
+        if (data.Pricing is { } pricing)
+        {
+            AddDetail(terms, "Paket haqqı", $"{FormatAmount(pricing.PackageFee)} ({FormatAmount(pricing.MonthlyPrice)}/ay)");
+            if (pricing.PanoramaCaptureFee > 0)
+                AddDetail(terms, "360° çəkiliş (birdəfəlik)", FormatAmount(pricing.PanoramaCaptureFee));
+        }
         AddDetail(terms, "Müqavilə məbləği", FormatAmount(data.Amount), emphasize: true);
         if (data.Package is { } package)
         {

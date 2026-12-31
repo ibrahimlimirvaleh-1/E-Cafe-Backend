@@ -353,6 +353,7 @@ public static class Routes
     public static class RestaurantContract
     {
         public const string Create = Base + "/admin/restaurants/{restaurantId}/contracts";
+        public const string Quote = Create + "/quote";
         public const string Update = Base + "/admin/restaurants/{restaurantId}/contracts/{contractId}";
         public const string GetByRestaurant = Base + "/restaurants/{restaurantId}/contracts";
         public const string GetPagedByRestaurant = Base + "/restaurants/{restaurantId}/contracts/paged";

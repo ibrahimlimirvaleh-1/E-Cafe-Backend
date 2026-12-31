@@ -99,6 +99,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         }
 
 
+        /// <summary>Saxlanacaq server qiymətini və onun bəndlərini eyni müqavilə sənədinə ötürür.</summary>
         private static RestaurantContractDocumentData BuildContractDocumentData(
             Domain.Entities.Restaurant restaurant,
             string contractNumber,
@@ -123,6 +124,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,
                 Amount = request.Amount,
+                Pricing = request.Pricing,
                 Package = request.PackageSnapshot,
                 FloorPlanIncluded = request.FloorPlanIncluded,
                 PanoramaAgreed = request.PanoramaAgreed,

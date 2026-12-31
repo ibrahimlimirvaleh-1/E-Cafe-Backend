@@ -46,6 +46,8 @@ namespace ECafe.Infrastructure.Configurations.Concrete
                 .HasMaxLength(Domain.Policies.PackageModulePolicy.NameMaxLength);
             builder.Property(e => e.FloorPlanIncluded).HasColumnName("floor_plan_included");
             builder.Property(e => e.PanoramaAgreed).HasColumnName("panorama_agreed");
+            builder.Property(e => e.PackageFee).HasColumnName("package_fee").HasPrecision(18, 2);
+            builder.Property(e => e.PanoramaCaptureFee).HasColumnName("panorama_capture_fee").HasPrecision(10, 2);
             builder.Property(e => e.PackageActivatedAt).HasColumnName("package_activated_at");
             builder.Property(e => e.SupersededAt).HasColumnName("superseded_at");
             builder.Property(e => e.PackageTerminatedAt).HasColumnName("package_terminated_at");

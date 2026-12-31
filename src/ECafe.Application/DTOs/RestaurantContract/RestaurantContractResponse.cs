@@ -27,6 +27,8 @@ namespace ECafe.Application.DTOs.RestaurantContract
 
         public decimal Amount { get; set; }
 
+        public ContractPricingResponse? Pricing { get; set; }
+
         public decimal? CommissionPercent { get; set; }
 
         public int? StaffSettlementPeriod { get; set; }

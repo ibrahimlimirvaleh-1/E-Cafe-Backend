@@ -14,6 +14,10 @@ public partial class RestaurantContract : AuditableSoftDeletableEntity<int>
 
     public decimal Amount { get; set; }
 
+    public decimal? PackageFee { get; set; }
+
+    public decimal? PanoramaCaptureFee { get; set; }
+
     public decimal? CommissionPercent { get; set; }
 
     public int? StaffSettlementPeriod { get; set; }

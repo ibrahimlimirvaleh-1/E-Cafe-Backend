@@ -331,6 +331,11 @@ public enum ErrorCode
     PackageChanged = 5211,
     PackageVersionUnavailable = 5212,
     PackageModuleUnavailable = 5213,
+    PackageMonthlyPriceRequired = 5230,
+    PackageInvalidPrice = 5231,
+    ContractPricingChanged = 5232,
+    ContractPanoramaFeeInvalid = 5233,
+    ContractPricingDatesMustBeUtcMidnight = 5234,
     PackageReportPeriodsSeparated = 5214,
     RestaurantContractChanged = 5215,
     WaiterOrderCannotMarkReady = 5216

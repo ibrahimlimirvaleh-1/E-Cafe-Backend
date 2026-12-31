@@ -1,5 +1,7 @@
 using ECafe.Application.Features.Commands.RestaurantContract;
 using ECafe.Application.Features.Queries.RestaurantContract;
+using ECafe.Application.DTOs.RestaurantContract;
+using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Domain.Enums;
 using ECafe.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +11,13 @@ namespace ECafe.Api.Controllers
 {
     public class RestaurantContractController : BaseController
     {
+        [HasPermission(PermissionCode.ManageRestaurantContracts)]
+        [RequireRole(RoleCode.SuperAdmin)]
+        [HttpPost(ApiRoutes.RestaurantContract.Quote)]
+        public async Task<IActionResult> Quote(int restaurantId, [FromBody] ContractPricingRequest request,
+            [FromServices] IRestaurantContractService contracts, CancellationToken cancellationToken)
+            => Ok(await contracts.QuoteAsync(restaurantId, request, cancellationToken));
+
         [HasPermission(Domain.Enums.PermissionCode.ManageRestaurantContracts)]
         [RequireRole(RoleCode.SuperAdmin)]
         [HttpPost(ApiRoutes.RestaurantContract.Create)]
