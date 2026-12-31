@@ -6,6 +6,7 @@ using ECafe.Application.Repositories.Reservation;
 using ECafe.Application.Repositories.Restaurant;
 using ECafe.Application.Repositories.Table;
 using ECafe.Application.Repository;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -19,7 +20,7 @@ public sealed partial class ReservationProductOfferManager(IReservationRepositor
     ITableRepository tables, IItemRepository menu, IBaseRepository<ReservationSelectionRevision> selections,
     IBaseRepository<ReservationProductOffer> offers, IBaseRepository<ReservationProductConsent> consents,
     ReservationSelectionAccess selectionAccess, ReservationProductOfferAccess access, ReservationProductOfferTerms terms,
-    IApplicationDbTransactionFactory transactions, TimeProvider clock) : IReservationProductOfferService
+    IApplicationDbTransactionFactory transactions, TimeProvider clock, RestaurantPackageAccess packageAccess) : IReservationProductOfferService
 {
     public async Task<ReservationProductOfferContext> GetAsync(int reservationId, int? restaurantId, ReservationOfferAudience audience, CancellationToken token)
     {
@@ -99,8 +100,8 @@ public sealed partial class ReservationProductOfferManager(IReservationRepositor
         => offers.Query(row => row.ReservationId == reservationId).OrderByDescending(row => row.Revision)
             .Include(row => row.Lines).FirstOrDefaultAsync(token);
 
-    /// <summary>Gelisin faktini, movcud intervali ve aktiv restoran/muqavile/sessiyani yoxlayir; yeni vaxt limiti yoxdur.</summary>
-    private async Task<ErrorCode?> BlockedAsync(Domain.Entities.Reservation row, ReservationSelectionRevision? selection, CancellationToken token)
+    /// <summary>Gəliş, xidmət intervalı və aktiv restoran şərtlərini paketdəki yazı hüququndan ayrıca yoxlayır.</summary>
+    private async Task<ErrorCode?> LifecycleBlockAsync(Domain.Entities.Reservation row, ReservationSelectionRevision? selection, CancellationToken token)
     {
         if (!row.ArrivedAt.HasValue) return ErrorCode.ProductOfferArrivalRequired;
         if (selection is null || selection.Lines.Count == 0) return ErrorCode.ProductOfferEmpty;
@@ -111,11 +112,15 @@ public sealed partial class ReservationProductOfferManager(IReservationRepositor
         return null;
     }
 
-    /// <summary>Apply olunmus kohne raziliq ile cari etibarli raziligi ayirir; menyu deyisikliyini sessiz teklife cevirmir.</summary>
+    /// <summary>Əvvəlki axın yoxlaması keçibsə, yalnız yeni təklif və razılıq üçün sifariş modulunu tələb edir.</summary>
+    private async Task<ErrorCode?> NewWriteBlockAsync(int restaurantId, ErrorCode? lifecycleBlock, CancellationToken token)
+        => lifecycleBlock ?? (await packageAccess.AllowsNewOrdersAsync(restaurantId, token) ? null : ErrorCode.PackageModuleUnavailable);
+
+    /// <summary>Saxlanmış razılığın etibarlılığını yeni yazı hüququndan ayırır və tarixçəni oxunaqlı saxlayır.</summary>
     private async Task<ReservationProductOfferContext> ContextAsync(Domain.Entities.Reservation reservation, ReservationOfferAudience audience, CancellationToken token)
     {
         var selection = await SelectionAsync(reservation.Id, token);
-        var blocked = await BlockedAsync(reservation, selection, token);
+        var lifecycleBlock = await LifecycleBlockAsync(reservation, selection, token);
         if (!reservation.ArrivedAt.HasValue)
             return new(reservation.Id, reservation.RestaurantId, selection?.Revision ?? 0, false, false, false, false, false,
                 nameof(ErrorCode.ProductOfferArrivalRequired), null, null, false);
@@ -125,12 +130,13 @@ public sealed partial class ReservationProductOfferManager(IReservationRepositor
         var fresh = latest is not null && selection is not null
             ? await terms.BuildAsync(reservation.RestaurantId, selection, latest.Lines.Where(row => row.ExcludedByCustomer).Select(row => row.ItemId).ToArray(), token) : null;
         var termsCurrent = latest is not null && fresh is not null && latest.SelectionRevision == selection!.Revision && latest.TermsHash == fresh.TermsHash;
-        var consentCurrent = blocked is null && termsCurrent && lastConsent is not null && lastConsent.OfferId == latest!.Id;
-        var customer = audience == ReservationOfferAudience.Customer;
-        var reason = blocked ?? (latest is not null && !termsCurrent ? ErrorCode.ProductOfferChanged :
+        var consentCurrent = lifecycleBlock is null && termsCurrent && lastConsent is not null && lastConsent.OfferId == latest!.Id;
+        var writeBlock = await NewWriteBlockAsync(reservation.RestaurantId, lifecycleBlock, token);
+        var canWrite = audience == ReservationOfferAudience.Customer && writeBlock is null;
+        var reason = writeBlock ?? (latest is not null && !termsCurrent ? ErrorCode.ProductOfferChanged :
             latest is not null && !latest.Lines.Any(row => row.Included) ? ErrorCode.ProductOfferEmpty : (ErrorCode?)null);
-        return new(reservation.Id, reservation.RestaurantId, selection?.Revision ?? 0, true, blocked is null,
-            customer && blocked is null, customer && blocked is null && termsCurrent && !consentCurrent && latest!.Lines.Any(row => row.Included), false,
+        return new(reservation.Id, reservation.RestaurantId, selection?.Revision ?? 0, true, lifecycleBlock is null,
+            canWrite, canWrite && termsCurrent && !consentCurrent && latest!.Lines.Any(row => row.Included), false,
             reason?.ToString(), latest is null ? null : ReservationProductOfferMapper.Offer(latest, termsCurrent),
             lastConsent is null ? null : ReservationProductOfferMapper.Consent(lastConsent), consentCurrent);
     }

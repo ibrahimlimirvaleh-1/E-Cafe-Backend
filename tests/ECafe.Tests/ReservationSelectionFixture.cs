@@ -82,7 +82,7 @@ internal sealed class ReservationSelectionFixture : IAsyncDisposable
         var access = new ReservationSelectionAccess(new UserRepository(Db), sessions.Object, new BaseRepository<RolePermission>(Db),
             restaurants.Object, new HttpContextAccessor { HttpContext = Http }, TimeProvider.System);
         Service = new(new ReservationRepository(Db), restaurants.Object, tables.Object, new BaseRepository<ReservationSelectionRevision>(Db),
-            new BaseRepository<Item>(Db), access, transactions.Object, TimeProvider.System);
+            new BaseRepository<Item>(Db), access, transactions.Object, TimeProvider.System, PackageAccessFixture.For(Db));
     }
 
     /// <summary>Sinaq principalini tam deyisir; kohne profilden icaze miras qalmir.</summary>

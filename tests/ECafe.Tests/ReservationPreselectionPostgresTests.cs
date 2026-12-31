@@ -147,7 +147,7 @@ public sealed partial class OrderStockPostgresTests
         http.Request.Headers[RequestHeaderNames.ActiveRoleId] = "3";
         return new(new RestaurantRepository(db), new UserRepository(db), new UserRefreshTokenRepository(db),
             new BaseRepository<RolePermission>(db), new Transactions(db), audit,
-            Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), TimeProvider.System);
+            Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>Eyni versiyali iki sorgunun yalniz biri ugurlu ola biler; biznes konfliktini sinaqa qaytarir.</summary>

@@ -29,7 +29,7 @@ public sealed partial class ReservationProductOfferManager
             return replay;
         }
         var selection = await SelectionAsync(reservationId, token);
-        if (await BlockedAsync(reservation, selection, token) is { } blocked) throw new BusinessRuleException(blocked);
+        await RequireNewWriteAsync(reservation, selection, token);
         var latest = await LatestAsync(reservationId, token);
         if (selection!.Revision != request.ExpectedSelectionRevision || (latest?.Revision ?? 0) != request.ExpectedOfferRevision)
             throw new BusinessRuleException(ErrorCode.ProductOfferChanged);
@@ -70,7 +70,7 @@ public sealed partial class ReservationProductOfferManager
             return replay;
         }
         var selection = await SelectionAsync(reservationId, token);
-        if (await BlockedAsync(reservation, selection, token) is { } blocked) throw new BusinessRuleException(blocked);
+        await RequireNewWriteAsync(reservation, selection, token);
         var latest = await LatestAsync(reservationId, token);
         if (latest is null || latest.Id != request.OfferId || latest.Revision != request.ExpectedOfferRevision || latest.SelectionRevision != selection!.Revision)
             throw new BusinessRuleException(ErrorCode.ProductOfferChanged);
@@ -94,6 +94,14 @@ public sealed partial class ReservationProductOfferManager
             await ContextAsync(reservation, ReservationOfferAudience.Customer, token));
         await transaction.CommitAsync(token);
         return result;
+    }
+
+    /// <summary>Restoran kilidi altında, saxlanmış UUID nəticəsindən sonra, yeni yazının paket və gəliş şərtlərini yoxlayır.</summary>
+    private async Task RequireNewWriteAsync(Domain.Entities.Reservation reservation, ReservationSelectionRevision? selection, CancellationToken token)
+    {
+        var lifecycleBlock = await LifecycleBlockAsync(reservation, selection, token);
+        if (await NewWriteBlockAsync(reservation.RestaurantId, lifecycleBlock, token) is { } blocked)
+            throw new BusinessRuleException(blocked);
     }
 
     /// <summary>A/account setting sirasi ile user, restoran ve masa kilidini alir; fresh scope ve masa deyisikliyini yeniden yoxlayir.</summary>

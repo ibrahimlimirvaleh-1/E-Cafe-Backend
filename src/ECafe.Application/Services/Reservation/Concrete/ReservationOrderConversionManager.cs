@@ -81,7 +81,7 @@ public sealed partial class ReservationOrderConversionManager(IReservationReposi
             session.CustomerUserId == reservation.CustomerUserId && (audience != ReservationOfferAudience.AssignedWaiter || session.WaiterUserId == actor) &&
             session.ClosedAt == null && session.StatusId == StatusIds.TableSession(TableSessionStatus.Open)).OrderByDescending(row => row.Id).FirstOrDefault();
 
-    /// <summary>Yeni eligible neticeni B current consent-den alir; existing binding olarsa menyunu ve yeni yaratma sertlerini oxumur.</summary>
+    /// <summary>Cari razılığı saxlayır, yeni çevirmə üçün paket hüququnu yoxlayır; yaradılmış sifariş tarixçəsini bu şərtlərdən ayırır.</summary>
     private async Task<ReservationOrderConversionContext> ContextAsync(Domain.Entities.Reservation reservation, int actor, ReservationOfferAudience audience, CancellationToken token)
     {
         if (await BindingAsync(reservation.Id, token) is { } existing) return await ExistingContextAsync(reservation, actor, audience, existing, token);
@@ -89,11 +89,14 @@ public sealed partial class ReservationOrderConversionManager(IReservationReposi
         if (!reservation.ArrivedAt.HasValue || !reservation.SeatedAt.HasValue || reservation.StatusId != StatusIds.Reservation(ReservationStatus.Seated) || session is null)
             return new(reservation.Id, reservation.RestaurantId, session?.Id, false, nameof(ErrorCode.ConversionUnavailable), null, null, false);
         var offer = await productOffers.GetAsync(reservation.Id, audience == ReservationOfferAudience.Customer ? null : reservation.RestaurantId, audience, token);
+        var consent = offer.ConsentCurrent ? offer.Consent : null;
+        if (!await packageAccess.AllowsNewOrdersAsync(reservation.RestaurantId, token))
+            return new(reservation.Id, reservation.RestaurantId, session.Id, false, nameof(ErrorCode.PackageModuleUnavailable), consent, null, false);
         var eligible = offer.ConsentCurrent && offer.Consent is not null && offer.Consent.ActorUserId == reservation.CustomerUserId &&
             ReservationOrderConversionPolicy.CanMaterialize(offer.Consent, limits.Value) && !session.Payments.Any(row => !row.IsDeleted &&
                 (row.PaymentStatusId == StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Pending) || row.RequiresRefund));
         return new(reservation.Id, reservation.RestaurantId, session.Id, eligible && audience == ReservationOfferAudience.AssignedWaiter,
-            eligible ? null : nameof(ErrorCode.ConversionConsentChanged), offer.ConsentCurrent ? offer.Consent : null, null, false);
+            eligible ? null : nameof(ErrorCode.ConversionConsentChanged), consent, null, false);
     }
 
     /// <summary>Baglanmis/legv edilmis sifarisi de tarixi accepted qiymeti ile qaytarir; cari hesabi original accepted cemle qarismir.</summary>

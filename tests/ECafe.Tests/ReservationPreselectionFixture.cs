@@ -63,7 +63,7 @@ internal sealed class ReservationPreselectionFixture : IAsyncDisposable
             .Returns((int id, string device, DateTime now) => realSessions.HasActiveUserSessionAsync(id, device, now));
         Service = new(Restaurants.Object, new UserRepository(Db), sessions.Object,
             new BaseRepository<RolePermission>(Db), transactions.Object, Audit.Object,
-            new HttpContextAccessor { HttpContext = Http }, TimeProvider.System);
+            new HttpContextAccessor { HttpContext = Http }, TimeProvider.System, PackageAccessFixture.For(Db));
     }
 
     public ValueTask DisposeAsync() => Db.DisposeAsync();

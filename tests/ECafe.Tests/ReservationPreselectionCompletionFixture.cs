@@ -108,7 +108,7 @@ public sealed partial class OrderStockPostgresTests
     {
         var accessor = DAccessor(1004);
         return new(new RestaurantRepository(db), new UserRepository(db), new UserRefreshTokenRepository(db), new BaseRepository<RolePermission>(db),
-            new Transactions(db), DAudit(db, accessor), accessor, TimeProvider.System);
+            new Transactions(db), DAudit(db, accessor), accessor, TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>Yaradilis, gelis, eylesme ve baglanisi movcud real rezervasiya xidmetinden kecirir; xarici fayl/bildiris adapterleri sintetikdir.</summary>

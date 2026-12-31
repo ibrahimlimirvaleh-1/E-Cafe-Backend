@@ -5,6 +5,7 @@ using ECafe.Application.Repository;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Application.Services.Reservation.Concrete;
 using ECafe.Domain.Entities;
+using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
 using ECafe.Infrastructure.Context;
 using ECafe.Infrastructure.Repositories;
@@ -26,6 +27,76 @@ namespace ECafe.Tests;
 
 public sealed partial class OrderStockPostgresTests
 {
+    [StockPostgresFact]
+    public async Task ProductOfferPgPackageDowngradeKeepsConsentHistoryAndUuidReplayButBlocksNewQuotes()
+    {
+        await using var f = await ProductOfferDatabaseAsync();
+        await using var db = f.Context();
+        await DReplacePackageAsync(db, PackageModule.Orders);
+        var service = ProductOfferService(db);
+        var quoteRequest = new CreateReservationProductQuoteRequest(Guid.NewGuid(), 1, 0, []);
+        var offer = (await service.QuoteAsync(2001, quoteRequest, default)).Context.Offer!;
+        var consentRequest = new AcceptReservationProductOfferRequest(Guid.NewGuid(), offer.Id, offer.Revision, true);
+        var accepted = (await service.AcceptAsync(2001, consentRequest, default)).Consent;
+        await DReplacePackageAsync(db, PackageModule.None);
+
+        var blocked = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.QuoteAsync(2001, new(Guid.NewGuid(), 1, offer.Revision, []), default));
+        Assert.Equal(409, blocked.StatusCode);
+        Assert.Equal(ErrorCode.PackageModuleUnavailable, blocked.Code);
+
+        var current = await service.GetAsync(2001, null, ReservationOfferAudience.Customer, default);
+        Assert.True(current.Available);
+        Assert.False(current.CanRequestQuote);
+        Assert.False(current.CanConsent);
+        Assert.True(current.ConsentCurrent);
+        Assert.Equal(nameof(ErrorCode.PackageModuleUnavailable), current.UnavailableReasonCode);
+        Assert.NotNull(current.Consent);
+        Assert.Equal(accepted.Id, current.Consent.Id);
+        Assert.Equal(accepted.AcceptedAt, current.Consent.AcceptedAt);
+        Assert.Equal(accepted.Items.ToArray(), current.Consent.Items.ToArray());
+        var history = Assert.Single((await service.HistoryAsync(2001, null,
+            ReservationOfferAudience.Customer, 1, 10, default)).Items);
+        Assert.Equal(accepted.Id, history.Consent.Id);
+        Assert.True(history.IsCurrent);
+
+        Assert.Equal(offer.Id, (await service.QuoteRequestAsync(2001, quoteRequest.RequestId, default)).AppliedOfferId);
+        Assert.Equal(offer.Id, (await service.QuoteAsync(2001, quoteRequest, default)).AppliedOfferId);
+        Assert.Equal(accepted.Id, (await service.ConsentRequestAsync(2001, consentRequest.RequestId, default)).Consent.Id);
+        Assert.Equal(accepted.Id, (await service.AcceptAsync(2001, consentRequest, default)).Consent.Id);
+        Assert.Equal(ErrorCode.ProductOfferRequestConflict, (await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.QuoteAsync(2001, quoteRequest with { ExpectedOfferRevision = offer.Revision }, default))).Code);
+        Assert.Equal(ErrorCode.ProductOfferRequestConflict, (await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.AcceptAsync(2001, consentRequest with { ExpectedOfferRevision = offer.Revision + 1 }, default))).Code);
+        Assert.Equal(1, await db.ReservationProductOffers.CountAsync());
+        Assert.Equal(1, await db.ReservationProductConsents.CountAsync());
+        await AssertProductOfferSideEffectsAsync(db);
+    }
+
+    [StockPostgresFact]
+    public async Task ProductOfferPgPackageDowngradeBlocksFreshConsentForExistingUnacceptedQuote()
+    {
+        await using var f = await ProductOfferDatabaseAsync();
+        await using var db = f.Context();
+        await DReplacePackageAsync(db, PackageModule.Orders);
+        var service = ProductOfferService(db);
+        var quote = (await service.QuoteAsync(2001, new(Guid.NewGuid(), 1, 0, []), default)).Context;
+        Assert.True(quote.CanConsent);
+        var offer = quote.Offer!;
+        await DReplacePackageAsync(db, PackageModule.None);
+
+        var blocked = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            service.AcceptAsync(2001, new(Guid.NewGuid(), offer.Id, offer.Revision, true), default));
+        Assert.Equal(409, blocked.StatusCode);
+        Assert.Equal(ErrorCode.PackageModuleUnavailable, blocked.Code);
+        var current = await service.GetAsync(2001, null, ReservationOfferAudience.Customer, default);
+        Assert.Equal(offer.Id, current.Offer!.Id);
+        Assert.False(current.CanConsent);
+        Assert.Null(current.Consent);
+        Assert.Empty(await db.ReservationProductConsents.ToListAsync());
+        await AssertProductOfferSideEffectsAsync(db);
+    }
+
     [StockPostgresFact]
     public async Task ProductOfferPgAcceptedOfferCannotGainAnotherLineThroughBoolSave()
     {
@@ -293,7 +364,8 @@ public sealed partial class OrderStockPostgresTests
         var menu = new ItemRepository(db);
         return new(new ReservationRepository(db), restaurants, new TableRepository(db), menu, new BaseRepository<ReservationSelectionRevision>(db),
             new BaseRepository<ReservationProductOffer>(db), new BaseRepository<ReservationProductConsent>(db), selectionAccess, access,
-            new ReservationProductOfferTerms(menu), transactions ?? new Transactions(db), clock ?? TimeProvider.System);
+            new ReservationProductOfferTerms(menu), transactions ?? new Transactions(db), clock ?? TimeProvider.System,
+            PackageAccessFixture.For(db, clock));
     }
 
     /// <summary>Her testin ilkin current quote-sini yaradir; canli rezervasiya yoxdur.</summary>
