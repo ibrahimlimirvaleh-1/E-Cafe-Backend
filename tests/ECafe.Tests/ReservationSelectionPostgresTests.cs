@@ -230,7 +230,7 @@ public sealed partial class OrderStockPostgresTests
         var access = new ReservationSelectionAccess(new UserRepository(db), new UserRefreshTokenRepository(db),
             new BaseRepository<RolePermission>(db), restaurants, requestAccessor ?? Mock.Of<IHttpContextAccessor>(accessor => accessor.HttpContext == http), TimeProvider.System);
         return new(new ReservationRepository(db), restaurants, new TableRepository(db), new BaseRepository<ReservationSelectionRevision>(db),
-            new BaseRepository<Item>(db), access, new Transactions(db), TimeProvider.System);
+            new BaseRepository<Item>(db), access, new Transactions(db), TimeProvider.System, PackageAccessFixture.For(db));
     }
 
     /// <summary>Paralel sorgunun biznes konfliktini neticeye cevirir; gozlenilmez xetalari gizletmir.</summary>

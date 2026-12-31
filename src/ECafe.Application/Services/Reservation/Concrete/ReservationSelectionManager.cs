@@ -5,6 +5,7 @@ using ECafe.Application.Repositories.Reservation;
 using ECafe.Application.Repositories.Restaurant;
 using ECafe.Application.Repositories.Table;
 using ECafe.Application.Repository;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Exceptions;
@@ -16,7 +17,8 @@ namespace ECafe.Application.Services.Reservation.Concrete;
 
 public sealed partial class ReservationSelectionManager(IReservationRepository reservations,
     IRestaurantRepository restaurants, ITableRepository tables, IBaseRepository<ReservationSelectionRevision> revisions,
-    IBaseRepository<Domain.Entities.Item> menu, ReservationSelectionAccess access, IApplicationDbTransactionFactory transactions, TimeProvider clock)
+    IBaseRepository<Domain.Entities.Item> menu, ReservationSelectionAccess access, IApplicationDbTransactionFactory transactions,
+    TimeProvider clock, RestaurantPackageAccess packageAccess)
     : IReservationSelectionService, IReservationSelectionWriter
 {
     /// <summary>Mehsullu yaradilisda hesab kilidini restoran kilidinden evvel alir; legv edilmis sessiya ile yaziya icaze vermir.</summary>
@@ -92,6 +94,7 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         if (!ReservationSelectionRequestPolicy.IsEditable(reservation, clock.GetUtcNow().UtcDateTime) ||
             !await access.RestaurantAvailableAsync(reservation.RestaurantId, token))
             throw new BusinessRuleException(ErrorCode.PreselectionReadOnly);
+        await packageAccess.RequireOrdersAsync(reservation.RestaurantId, token);
         var enabled = await restaurants.GetReservationPreselectionEnabledAsync(reservation.RestaurantId, token) == true;
         if (!enabled || !ReservationPreselectionPolicy.Ready)
             ReservationSelectionRequestPolicy.EnsureReduction(current.Lines.ToArray(), desired);
@@ -147,6 +150,7 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
     {
         if (request.PreselectionItems is not { Count: > 0 }) return;
         await access.RequireAsync(null, token);
+        await packageAccess.RequireOrdersAsync(reservation.RestaurantId, token);
         ReservationPreselectionPolicy.EnsureCanCreateSelection(
             await restaurants.GetReservationPreselectionEnabledAsync(reservation.RestaurantId, token) == true);
         if (request.PreselectionRequestId is null || request.PreselectionRequestId == Guid.Empty)
@@ -173,7 +177,7 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         => revisions.Query(row => row.ReservationId == reservationId).OrderByDescending(row => row.Revision)
             .Include(row => row.Lines).FirstOrDefaultAsync(token);
 
-    /// <summary>Menyu silinməsi tarixçəni dəyişmir; excluded sətirlər cəmdən ayrılır, edit capability-si yalnız canlı own-customer və enabled ayarda verilir.</summary>
+    /// <summary>Tarixi seçimləri saxlayır; yazı hüququnu yalnız aid müştərinin faktiki paket və restoran imkanlarına görə göstərir.</summary>
     private async Task<ReservationSelectionResponse> MapAsync(Domain.Entities.Reservation reservation, ReservationSelectionRevision? revision,
         bool restaurantView, CancellationToken token)
     {
@@ -182,13 +186,20 @@ public sealed partial class ReservationSelectionManager(IReservationRepository r
         var lines = revision?.Lines.OrderBy(line => line.ItemId).Select(line => new ReservationSelectionLineResponse(line.ItemId,
             line.Name, line.InitialUnitPrice, line.Quantity, line.Note, !available.Contains(line.ItemId),
             available.Contains(line.ItemId) ? line.InitialUnitPrice * line.Quantity : null)).ToArray() ?? [];
-        var editable = revision is not null && ReservationSelectionRequestPolicy.IsEditable(reservation, clock.GetUtcNow().UtcDateTime) &&
+        var editable = !restaurantView && revision is not null && ReservationSelectionRequestPolicy.IsEditable(reservation, clock.GetUtcNow().UtcDateTime) &&
             await access.RestaurantAvailableAsync(reservation.RestaurantId, token);
-        var enabled = await restaurants.GetReservationPreselectionEnabledAsync(reservation.RestaurantId, token) == true;
-        var mode = restaurantView || !editable ? "readOnly" : enabled && ReservationPreselectionPolicy.Ready ? "edit" : "reduceOnly";
+        var allowsOrders = editable && await packageAccess.AllowsNewOrdersAsync(reservation.RestaurantId, token);
+        var enabled = allowsOrders && ReservationPreselectionPolicy.Ready &&
+            await restaurants.GetReservationPreselectionEnabledAsync(reservation.RestaurantId, token) == true;
+        var (mode, reason) = (editable, allowsOrders, enabled) switch
+        {
+            (false, _, _) => ("readOnly", nameof(ErrorCode.PreselectionReadOnly)),
+            (_, false, _) => ("readOnly", nameof(ErrorCode.PackageModuleUnavailable)),
+            (_, _, false) => ("reduceOnly", nameof(ErrorCode.PreselectionDisabled)),
+            _ => ("edit", null)
+        };
         return new(reservation.Id, reservation.RestaurantId, revision?.Revision ?? 0, ReservationSelectionRequestPolicy.IsActive(reservation),
-            mode, mode == "readOnly" ? nameof(ErrorCode.PreselectionReadOnly) : mode == "reduceOnly" ?
-                nameof(ErrorCode.PreselectionDisabled) : null, true, editable && !restaurantView && enabled && ReservationPreselectionPolicy.Ready,
+            mode, reason, true, enabled,
             false, ReservationSelectionRequestPolicy.MaxNoteLength,
             lines, lines.Sum(line => line.LineAmount ?? 0), revision?.ChangedAt);
     }

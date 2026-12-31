@@ -73,7 +73,7 @@ internal sealed class ReservationProductOfferFixture : IAsyncDisposable
         var menu = new ItemRepository(Db);
         Service = new(reservations.Object, restaurants.Object, tables.Object, menu, new BaseRepository<ReservationSelectionRevision>(Db),
             new BaseRepository<ReservationProductOffer>(Db), new BaseRepository<ReservationProductConsent>(Db), selectionAccess,
-            access, new ReservationProductOfferTerms(menu), transactions.Object, TimeProvider.System);
+            access, new ReservationProductOfferTerms(menu), transactions.Object, TimeProvider.System, PackageAccessFixture.For(Db));
     }
 
     /// <summary>Test profillerini A ile eyni canli auth fixture-si esasinda ayirir.</summary>

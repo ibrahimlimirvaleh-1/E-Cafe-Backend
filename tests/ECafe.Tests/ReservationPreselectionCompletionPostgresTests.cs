@@ -4,6 +4,7 @@ using ECafe.Application.DTOs.Reservation.Conversion;
 using ECafe.Application.Services.Notification.Abstract;
 using ECafe.Application.Services.Payments.Abstract;
 using ECafe.Application.Services.Reservation.Abstract;
+using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
 using ECafe.Domain.Policies;
@@ -17,6 +18,124 @@ namespace ECafe.Tests;
 
 public sealed partial class OrderStockPostgresTests
 {
+    [StockPostgresFact]
+    public async Task PreselectionDPackageWithoutOrdersBlocksNewSelectionButKeepsOrdinaryReservation()
+    {
+        await using var f = await PreselectionDDatabaseAsync();
+        await using var db = f.Context();
+        await DSettings(db).SetAsync(1001, new(true, 1), default);
+        await DReplacePackageAsync(db, PackageModule.None);
+
+        var settings = await DSettings(db).GetAsync(1001, default);
+        Assert.True(settings.Enabled);
+        Assert.False(settings.CanCreateSelection);
+        var publicSettings = await DSettings(db).GetPublicAsync(1001, default);
+        Assert.False(publicSettings.Enabled);
+        Assert.True(publicSettings.Ready);
+        Assert.False(publicSettings.CanCreateSelection);
+        Assert.True(publicSettings.ExistingSelectionSupported);
+        Assert.Equal(nameof(ErrorCode.PackageModuleUnavailable), publicSettings.UnavailableReasonCode);
+
+        var rejection = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            DReservations(db).CreateReservationAsync(1001, DCreateRequest()));
+        Assert.Equal(409, rejection.StatusCode);
+        Assert.Equal(ErrorCode.PackageModuleUnavailable, rejection.Code);
+        Assert.Empty(await db.Reservations.ToListAsync());
+        Assert.Empty(await db.ReservationSelectionRevisions.ToListAsync());
+
+        var ordinary = DCreateRequest();
+        ordinary.PreselectionItems = null;
+        ordinary.PreselectionRequestId = null;
+        var reservation = await DReservations(db).CreateReservationAsync(1001, ordinary);
+        Assert.Null(reservation.PreselectionRequestId);
+        Assert.Single(await db.Reservations.ToListAsync());
+        Assert.Empty(await db.Orders.ToListAsync());
+        Assert.Empty(await db.Payments.ToListAsync());
+    }
+
+    [StockPostgresFact]
+    public async Task PreselectionDDowngradeKeepsSelectionAndConsentButDeniesNewConversion()
+    {
+        await using var f = await PreselectionDDatabaseAsync();
+        var request = DCreateRequest();
+        int id;
+        await using (var customer = f.Context())
+        {
+            await DReplacePackageAsync(customer, PackageModule.Orders);
+            await DSettings(customer).SetAsync(1001, new(true, 1), default);
+            Assert.True((await DSettings(customer).GetPublicAsync(1001, default)).CanCreateSelection);
+            id = (await DReservations(customer).CreateReservationAsync(1001, request)).Id;
+            await DReplacePackageAsync(customer, PackageModule.None);
+        }
+        await using (var customer = f.Context())
+        {
+            Assert.Equal(id, (await DReservations(customer).CreateReservationAsync(1001, request)).Id);
+            var service = SelectionService(customer);
+            var read = await service.GetAsync(id, null, default);
+            Assert.Equal("readOnly", read.Mode);
+            Assert.Equal(nameof(ErrorCode.PackageModuleUnavailable), read.ReadOnlyReasonCode);
+            Assert.Equal("less salt", Assert.Single(read.Items).Note);
+            Assert.Equal(1, (await service.HistoryAsync(id, null, 1, 20, default)).TotalCount);
+            Assert.Equal(ErrorCode.PackageModuleUnavailable, (await Assert.ThrowsAsync<BusinessRuleException>(() =>
+                service.SaveAsync(id, new(Guid.NewGuid(), 1, [new(1001, 3)]), default))).Code);
+            var manager = SelectionService(customer, DAccessor(1004));
+            Assert.Single((await manager.GetAsync(id, 1001, default)).Items);
+            await Assert.ThrowsAsync<ForbiddenException>(() => manager.GetAsync(id, 1002, default));
+        }
+
+        CreateReservationOrderConversionRequest conversion;
+        await using (var customer = f.Context()) await DReplacePackageAsync(customer, PackageModule.Orders);
+        await using (var staff = f.Context()) await DReservations(staff, 1003).MarkArrivalAsync(1001, id);
+        await using (var staff = f.Context()) await DReservations(staff, 1003).CheckInReservationAsync(1001, id);
+        await using (var customer = f.Context())
+        {
+            var offer = (await ProductOfferService(customer).QuoteAsync(id, new(Guid.NewGuid(), 1, 0, []), default)).Context.Offer!;
+            var accepted = await ProductOfferService(customer).AcceptAsync(id, new(Guid.NewGuid(), offer.Id, offer.Revision, true), default);
+            conversion = new(Guid.NewGuid(), (await customer.TableSessions.SingleAsync()).Id, 1, offer.Id, offer.Revision, accepted.Consent.Id);
+        }
+        await using (var waiter = f.Context())
+        {
+            var service = ConversionService(waiter);
+            Assert.True((await service.GetAsync(id, 1001, ReservationOfferAudience.AssignedWaiter, default)).CanConvert);
+            await DReplacePackageAsync(waiter, PackageModule.None);
+
+            var context = await service.GetAsync(id, 1001, ReservationOfferAudience.AssignedWaiter, default);
+            Assert.False(context.CanConvert);
+            Assert.Equal(nameof(ErrorCode.PackageModuleUnavailable), context.UnavailableReasonCode);
+            Assert.Equal(conversion.ConsentId, context.CandidateConsent!.Id);
+            var rejection = await Assert.ThrowsAsync<BusinessRuleException>(() => service.ConvertAsync(1001, id, conversion, default));
+            Assert.Equal(409, rejection.StatusCode);
+            Assert.Equal(ErrorCode.PackageModuleUnavailable, rejection.Code);
+        }
+        await using var final = f.Context();
+        Assert.Single(await final.ReservationSelectionRevisions.ToListAsync());
+        Assert.Single(await final.ReservationProductConsents.ToListAsync());
+        Assert.Empty(await final.ReservationOrderConversions.ToListAsync());
+        Assert.Empty(await final.Orders.ToListAsync());
+        Assert.Empty(await final.OrderStockReservations.ToListAsync());
+        Assert.Empty(await final.InventoryMovements.ToListAsync());
+        Assert.Empty(await final.Payments.ToListAsync());
+    }
+
+    /// <summary>Sınaqda əvvəlki müqaviləni bağlayır və yeni hüquqları ayrıca aktiv müqaviləyə bağlayır.</summary>
+    private static async Task DReplacePackageAsync(ECafe.Infrastructure.Context.ECafeDbContext db, PackageModule modules)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var active = await db.RestaurantContracts.SingleAsync(row => row.StatusId == StatusIds.Contract(ContractStatus.Active));
+        active.StatusId = StatusIds.Contract(ContractStatus.Terminated);
+        await db.SaveChangesAsync();
+        var package = new RestaurantPackage { Name = "Preselection fixture", CurrentVersionNumber = 1, DraftModules = modules };
+        var version = new RestaurantPackageVersion { Package = package, Version = 1, Modules = modules, PublishedAt = DateTime.UtcNow };
+        db.RestaurantContracts.Add(new RestaurantContract
+        {
+            RestaurantId = active.RestaurantId, ContractNumber = $"D-package-{Guid.NewGuid():N}", PackageVersion = version,
+            PaymentPolicyId = active.PaymentPolicyId, StartDate = DateTime.UtcNow, StatusId = StatusIds.Contract(ContractStatus.Active)
+        });
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        db.ChangeTracker.Clear();
+    }
+
     [StockPostgresFact]
     public async Task PreselectionDConsentReceiptTimestampMatchesItsCurrentContextAndRecoveredResult()
     {
@@ -82,6 +201,15 @@ public sealed partial class OrderStockPostgresTests
             Assert.Equal(6m, result.Context.Conversion.Accepted.Total);
             Assert.Empty(await waiter.OrderStockReservations.ToListAsync());
             Assert.Empty(await waiter.InventoryMovements.ToListAsync());
+        }
+        await using (var waiter = f.Context())
+        {
+            await DReplacePackageAsync(waiter, PackageModule.None);
+            var service = ConversionService(waiter);
+            var replay = await service.ConvertAsync(1001, reservationId, conversion, default);
+            Assert.True(replay.IsReplay);
+            Assert.Equal(orderId, replay.Context.Conversion!.Order.Id);
+            Assert.Equal(orderId, (await service.GetRequestAsync(1001, reservationId, conversion.RequestId, default)).Context.Conversion!.Order.Id);
         }
         await using (var waiter = f.Context()) await ConversionKitchen(waiter).SendAsync(1001, sessionId, orderId);
         await using (var kitchen = f.Context()) await Service(kitchen).AcceptAsync(1001, orderId);

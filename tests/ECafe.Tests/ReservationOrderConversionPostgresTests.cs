@@ -305,12 +305,13 @@ public sealed partial class OrderStockPostgresTests
         var aAccess = new ReservationSelectionAccess(users, sessions, permissions, restaurants, accessor, TimeProvider.System);
         var access = new ReservationProductOfferAccess(aAccess, users, sessions, permissions, accessor, TimeProvider.System);
         var reservations = new ReservationRepository(db);
+        var packageAccess = PackageAccessFixture.For(db);
         var b = new ReservationProductOfferManager(reservations, restaurants, tables, menu, new BaseRepository<ReservationSelectionRevision>(db),
             new BaseRepository<ReservationProductOffer>(db), new BaseRepository<ReservationProductConsent>(db), aAccess, access,
-            new ReservationProductOfferTerms(menu), new Transactions(db), TimeProvider.System);
+            new ReservationProductOfferTerms(menu), new Transactions(db), TimeProvider.System, packageAccess);
         return new(reservations, new OrderRepository(db), new BaseRepository<ReservationOrderConversion>(db), permissions, access, b, sessions,
             restaurants, tables, menu, new Transactions(db), audit ?? Mock.Of<IAuditLogService>(),
-            Options.Create(new OrderCreationOptions()), TimeProvider.System, PackageAccessFixture.For(db));
+            Options.Create(new OrderCreationOptions()), TimeProvider.System, packageAccess);
     }
 
     /// <summary>C-den yaranmis order ucun hemin real existing send path-ni synthetic waiter principal ile cagirir.</summary>

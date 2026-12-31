@@ -8,6 +8,7 @@ using ECafe.Application.Repositories.User;
 using ECafe.Application.Repositories.UserRefreshToken;
 using ECafe.Application.Repository;
 using ECafe.Application.Services.AuditLog.Abstract;
+using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Reservation.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
@@ -22,7 +23,8 @@ namespace ECafe.Application.Services.Reservation.Concrete;
 
 public sealed class ReservationPreselectionManager(IRestaurantRepository restaurants, IUserRepository users,
     IUserRefreshTokenRepository sessions, IBaseRepository<RolePermission> permissions,
-    IApplicationDbTransactionFactory transactions, IAuditLogService audit, IHttpContextAccessor http, TimeProvider clock)
+    IApplicationDbTransactionFactory transactions, IAuditLogService audit, IHttpContextAccessor http, TimeProvider clock,
+    RestaurantPackageAccess packageAccess)
     : IReservationPreselectionService
 {
     public async Task<PreselectionSettingResponse> GetAsync(int restaurantId, CancellationToken token)
@@ -30,8 +32,9 @@ public sealed class ReservationPreselectionManager(IRestaurantRepository restaur
         await RequireManagerAsync(restaurantId, token);
         var row = await AvailableRestaurants(false).SingleOrDefaultAsync(row => row.Id == restaurantId, token)
             ?? throw new ForbiddenException(ErrorCode.AccessDenied);
+        var allowsOrders = await packageAccess.AllowsNewOrdersAsync(restaurantId, token);
         await RequireManagerAsync(restaurantId, token);
-        return Map(row);
+        return Map(row, allowsOrders);
     }
 
     public async Task<PreselectionSettingResponse> SetAsync(int restaurantId, SetPreselectionSettingRequest request, CancellationToken token)
@@ -56,8 +59,9 @@ public sealed class ReservationPreselectionManager(IRestaurantRepository restaur
             await audit.RecordRestaurantActionAsync(restaurantId, AuditActions.ReservationPreselectionSettingChanged,
                 new { enabled = row.ReservationPreselectionEnabled, version = row.ReservationPreselectionVersion });
         }
+        var allowsOrders = await packageAccess.AllowsNewOrdersAsync(restaurantId, token);
         await transaction.CommitAsync(token);
-        return Map(row);
+        return Map(row, allowsOrders);
     }
 
     public async Task<PublicPreselectionResponse> GetPublicAsync(int restaurantId, CancellationToken token)
@@ -66,9 +70,11 @@ public sealed class ReservationPreselectionManager(IRestaurantRepository restaur
         var row = await AvailableRestaurants(false).Where(row => row.Id == restaurantId)
             .Select(row => new { row.Id, row.ReservationPreselectionEnabled }).SingleOrDefaultAsync(token)
             ?? throw new NotFoundException(ErrorCode.RestaurantNotFound);
-        var allowed = row.ReservationPreselectionEnabled && ReservationPreselectionPolicy.Ready;
+        var allowsOrders = await packageAccess.AllowsNewOrdersAsync(restaurantId, token);
+        var reason = Reason(row.ReservationPreselectionEnabled, allowsOrders);
+        var allowed = reason is null;
         return new(row.Id, allowed, ReservationPreselectionPolicy.Ready, allowed,
-            ReservationPreselectionPolicy.ExistingSelectionSupported, Reason(row.ReservationPreselectionEnabled));
+            ReservationPreselectionPolicy.ExistingSelectionSupported, reason);
     }
 
     /// <summary>Canli hesab, cihaz, versiya, secilmis filial, faktiki menecer teyinati ve icazeni JWT-den ayri yoxlayir.</summary>
@@ -106,16 +112,19 @@ public sealed class ReservationPreselectionManager(IRestaurantRepository restaur
                 (!contract.EndDate.HasValue || contract.EndDate >= now)));
     }
 
-    /// <summary>Hazir olmayan axini aciq gostermir; saxlanmis ayar ile real secim capability-si ayridir.</summary>
-    private static PreselectionSettingResponse Map(Domain.Entities.Restaurant row)
-        => new(row.Id, row.ReservationPreselectionEnabled, row.ReservationPreselectionVersion,
+    /// <summary>Saxlanmış restoran ayarını paket və axın hazırlığından asılı olan faktiki seçim hüququndan ayırır.</summary>
+    private static PreselectionSettingResponse Map(Domain.Entities.Restaurant row, bool allowsOrders)
+    {
+        var reason = Reason(row.ReservationPreselectionEnabled, allowsOrders);
+        return new(row.Id, row.ReservationPreselectionEnabled, row.ReservationPreselectionVersion,
             ReservationPreselectionPolicy.Ready, ReservationPreselectionPolicy.Ready,
-            row.ReservationPreselectionEnabled && ReservationPreselectionPolicy.Ready,
-            ReservationPreselectionPolicy.ExistingSelectionSupported, Reason(row.ReservationPreselectionEnabled),
+            reason is null, ReservationPreselectionPolicy.ExistingSelectionSupported, reason,
             ReservationPreselectionPolicy.Blockers);
+    }
 
-    /// <summary>Sabit kod UI-nin sorgunun dilindeki merkezi mesaji secmesine imkan verir.</summary>
-    private static string? Reason(bool enabled)
-        => !ReservationPreselectionPolicy.Ready ? nameof(ErrorCode.PreselectionFlowNotReady)
+    /// <summary>Paket məhdudiyyətini restoranın bağlı ayarından və hazır olmayan axından fərqləndirir.</summary>
+    private static string? Reason(bool enabled, bool allowsOrders)
+        => !allowsOrders ? nameof(ErrorCode.PackageModuleUnavailable)
+            : !ReservationPreselectionPolicy.Ready ? nameof(ErrorCode.PreselectionFlowNotReady)
             : !enabled ? nameof(ErrorCode.PreselectionDisabled) : null;
 }
