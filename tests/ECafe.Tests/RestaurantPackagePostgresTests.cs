@@ -27,6 +27,7 @@ using ECafe.Infrastructure.Repositories.Restaurant;
 using ECafe.Infrastructure.Repositories.RestaurantContract;
 using ECafe.Infrastructure.Repositories.User;
 using ECafe.Infrastructure.Repositories.UserRestaurant;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -348,7 +349,8 @@ public sealed partial class MobileAuthPostgresTests
         => new(new RestaurantPackageRepository(db), new BaseRepository<RestaurantPackageVersion>(db), new Transactions(db), TimeProvider.System);
 
     /// <summary>Həqiqi müqavilə persistence-i ilə xarici PDF və bildiriş sərhədlərini lokal əvəzləyir.</summary>
-    private static RestaurantContractManager PackageContractsFor(ECafeDbContext db, Mock<IContractFileService>? customFiles = null)
+    private static RestaurantContractManager PackageContractsFor(ECafeDbContext db, Mock<IContractFileService>? customFiles = null,
+        IHttpContextAccessor? accessor = null, IWorkflowActionService? workflowService = null)
     {
         var files = customFiles ?? new Mock<IContractFileService>();
         if (customFiles is null)
@@ -357,9 +359,9 @@ public sealed partial class MobileAuthPostgresTests
         var workflow = new Mock<IWorkflowActionService>();
         workflow.Setup(value => value.GetAvailableActionsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>()))
             .ReturnsAsync([]);
-        return new(PanoramaHttp(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantContractRepository(db),
+        return new(accessor ?? PanoramaHttp(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantContractRepository(db),
             new RestaurantRepository(db), files.Object, Mock.Of<IAuditLogService>(), new UserRestaurantRepository(db),
-            new UserRepository(db), Mock.Of<INotificationService>(), workflow.Object, Mock.Of<IFileAccessUrlService>(),
+            new UserRepository(db), Mock.Of<INotificationService>(), workflowService ?? workflow.Object, Mock.Of<IFileAccessUrlService>(),
             Mock.Of<IUserRealtimeNotifier>(), PackageCatalogFor(db), new RestaurantPackageRepository(db), new Transactions(db),
             new BaseRepository<RestaurantFloorPlan>(db));
     }

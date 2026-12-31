@@ -6,6 +6,7 @@ using ECafe.Application.Repositories.File;
 using ECafe.Application.Services.Auth.Abstract;
 using ECafe.Application.Services.FileAccess.Concrete;
 using ECafe.Application.Services.MinIO.Abstracts;
+using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
@@ -51,7 +52,7 @@ public sealed class FileSecurityBoundaryTests
         repository.Setup(value => value.GetWithUsageByIdAsync(10)).ReturnsAsync(file);
         var storage = new Mock<IMinioService>();
         storage.Setup(value => value.GetFileAsync(file.Token)).ReturnsAsync(new GetFileResponse(new byte[] { 1 }, "application/pdf"));
-        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy);
+        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy, Mock.Of<IContractDocumentGenerator>());
         if (allowed)
         {
             var response = await handler.Handle(new DownloadFileQuery { FileId = 10 }, default);

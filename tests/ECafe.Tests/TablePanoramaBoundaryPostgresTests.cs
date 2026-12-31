@@ -1,6 +1,7 @@
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.DTOs.TablePanorama;
 using ECafe.Application.Services.ImageProcessing.Concrete;
+using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Exceptions;
 using ECafe.Infrastructure.Repositories;
@@ -217,7 +218,8 @@ public sealed partial class MobileAuthPostgresTests
             return new ECafe.Application.DTOs.File.GetFileResponse(new byte[] { 1, 2, 3 }, "image/png");
         });
         using var cancellation = new CancellationTokenSource();
-        var handler = new ECafe.Application.Features.Queries.File.DownloadFileQueryHandler(new FileRepository(db), storage.Object, policy);
+        var handler = new ECafe.Application.Features.Queries.File.DownloadFileQueryHandler(new FileRepository(db), storage.Object,
+            policy, Mock.Of<IContractDocumentGenerator>());
         var pending = handler.Handle(new ECafe.Application.Features.Queries.File.DownloadFileQuery { FileId = id }, cancellation.Token);
         await entered.Task.WaitAsync(TimeSpan.FromSeconds(15));
         try

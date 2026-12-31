@@ -34,6 +34,8 @@ public partial class RestaurantContract : AuditableSoftDeletableEntity<int>
 
     public int? SignedByUserId { get; set; }
 
+    public int? OwnerApprovedDocumentFileId { get; set; }
+
     public int? PackageVersionId { get; set; }
 
     public string? PackageNameSnapshot { get; set; }

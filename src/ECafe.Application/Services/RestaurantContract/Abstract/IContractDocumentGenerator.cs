@@ -5,5 +5,6 @@ namespace ECafe.Application.Services.RestaurantContract.Abstract
     public interface IContractDocumentGenerator
     {
         GeneratedContractDocument Generate(RestaurantContractDocumentData data);
+        byte[] CreateOwnerApprovedCopy(byte[] original, string contractNumber, DateTime approvedAtUtc);
     }
 }

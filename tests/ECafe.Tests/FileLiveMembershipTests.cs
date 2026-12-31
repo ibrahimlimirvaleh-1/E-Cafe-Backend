@@ -6,6 +6,7 @@ using ECafe.Application.Repositories.File;
 using ECafe.Application.Services.Auth.Abstract;
 using ECafe.Application.Services.FileAccess.Concrete;
 using ECafe.Application.Services.MinIO.Abstracts;
+using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Domain.Entities;
 using ECafe.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -29,7 +30,7 @@ public sealed class FileLiveMembershipTests
         var repository = new Mock<IFileRepository>();
         repository.Setup(x => x.GetWithUsageByIdAsync(10)).ReturnsAsync(file);
         var storage = new Mock<IMinioService>();
-        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, Policy(membership.Object));
+        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, Policy(membership.Object), Mock.Of<IContractDocumentGenerator>());
         await Assert.ThrowsAsync<ForbiddenException>(() => handler.Handle(new DownloadFileQuery { FileId = 10 }, default));
         membership.Verify(x => x.GetActiveRoleIdAsync(5, 1), Times.Once);
         storage.Verify(x => x.GetFileAsync(It.IsAny<string>()), Times.Never);

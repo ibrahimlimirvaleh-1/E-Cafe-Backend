@@ -490,6 +490,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             contract.ExpiryReminderSentAt = null;
             contract.PaymentPolicyId = request.PaymentPolicyId;
             contract.File = file;
+            contract.OwnerApprovedDocumentFileId = null;
             if (resetSignature)
             {
                 contract.StatusId = ContractStatusId(ContractStatus.Draft);
@@ -520,6 +521,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 contract.StatusId = ContractStatusId(ContractStatus.OwnerApproved);
                 contract.SignedAt = DateTime.UtcNow;
                 contract.SignedByUserId = actor;
+                contract.OwnerApprovedDocumentFileId = contract.FileId;
             }
             else
             {
