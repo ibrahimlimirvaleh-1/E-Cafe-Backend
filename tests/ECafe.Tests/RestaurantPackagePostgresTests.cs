@@ -14,6 +14,7 @@ using ECafe.Application.Services.Localization.Abstract;
 using ECafe.Application.Services.Notification.Abstract;
 using ECafe.Application.Services.Packages;
 using ECafe.Application.Services.Realtime.Abstract;
+using ECafe.Application.Services.RestaurantContract;
 using ECafe.Application.Services.RestaurantContract.Abstract;
 using ECafe.Application.Services.RestaurantContract.Concrete;
 using ECafe.Application.Services.Workflow.Abstract;
@@ -119,7 +120,7 @@ public sealed partial class MobileAuthPostgresTests
         Assert.Equal(HttpStatusCode.OK, published.StatusCode);
         var released = (await published.Content.ReadFromJsonAsync<AdminPackageResponse>())!;
         const string quoteUrl = "/api/v1/admin/restaurants/1001/contracts/quote";
-        var start = DateTime.UtcNow.Date;
+        var start = PackageTestToday();
         var query = new ContractPricingRequest(released.CurrentVersion!.Id, start, start.AddMonths(2), true, 30m);
         using var quote = await client.PostAsJsonAsync(quoteUrl, query);
         Assert.Equal(HttpStatusCode.OK, quote.StatusCode);
@@ -169,7 +170,7 @@ public sealed partial class MobileAuthPostgresTests
         var priced = await catalog.UpdateDraftAsync(draft.Id, new(draft.Revision, ["orders"], 59m), default);
         var published = await catalog.PublishAsync(draft.Id, priced.Revision, default);
         var manager = PackageContractsFor(db);
-        var start = DateTime.UtcNow.Date;
+        var start = PackageTestToday();
         var end = start.AddMonths(2);
         var version = published.CurrentVersion!.Id;
         var quote = await manager.QuoteAsync(1001, new(version, start, end, true, 30m), default);
@@ -228,7 +229,7 @@ public sealed partial class MobileAuthPostgresTests
         await using (var editing = fixture.Context())
         {
             var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, documents)
-                .UpdateAsync(1001, newId, new() { Amount = 284m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(2) }));
+                .UpdateAsync(1001, newId, new() { Amount = 284m, StartDate = PackageTestToday(), EndDate = PackageTestToday().AddMonths(2) }));
             Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
         }
         documents.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
@@ -264,13 +265,13 @@ public sealed partial class MobileAuthPostgresTests
             {
                 await using var other = fixture.Context();
                 await PackageContractsFor(other).UpdateAsync(1001, contractId, new()
-                    { Amount = 284m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(2) });
+                    { Amount = 284m, StartDate = PackageTestToday(), EndDate = PackageTestToday().AddMonths(2) });
                 return unusedPdf;
             });
         await using (var editing = fixture.Context())
         {
             var error = await Assert.ThrowsAsync<BusinessRuleException>(() => PackageContractsFor(editing, files).UpdateAsync(1001,
-                contractId, new() { Amount = 426m, StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(3) }));
+                contractId, new() { Amount = 426m, StartDate = PackageTestToday(), EndDate = PackageTestToday().AddMonths(3) }));
             Assert.Equal(ErrorCode.RestaurantContractChanged, error.Code);
         }
         files.Verify(value => value.DiscardUnlinkedAsync(unusedPdf), Times.Once);
@@ -435,7 +436,7 @@ public sealed partial class MobileAuthPostgresTests
 
     /// <summary>Həqiqi müqavilə persistence-i ilə xarici PDF və bildiriş sərhədlərini lokal əvəzləyir.</summary>
     private static RestaurantContractManager PackageContractsFor(ECafeDbContext db, Mock<IContractFileService>? customFiles = null,
-        IHttpContextAccessor? accessor = null, IWorkflowActionService? workflowService = null)
+        IHttpContextAccessor? accessor = null, IWorkflowActionService? workflowService = null, TimeProvider? clock = null)
     {
         var files = customFiles ?? new Mock<IContractFileService>();
         if (customFiles is null)
@@ -444,11 +445,11 @@ public sealed partial class MobileAuthPostgresTests
         var workflow = new Mock<IWorkflowActionService>();
         workflow.Setup(value => value.GetAvailableActionsAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<int?>()))
             .ReturnsAsync([]);
-        return new(accessor ?? PanoramaHttp(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantContractRepository(db),
+        return new(accessor ?? PanoramaHttp(), Mock.Of<IMapper>(), new ConfigurationBuilder().Build(), new RestaurantContractRepository(db, clock),
             new RestaurantRepository(db), files.Object, Mock.Of<IAuditLogService>(), new UserRestaurantRepository(db),
             new UserRepository(db), Mock.Of<INotificationService>(), workflowService ?? workflow.Object, Mock.Of<IFileAccessUrlService>(),
             Mock.Of<IUserRealtimeNotifier>(), PackageCatalogFor(db), new RestaurantPackageRepository(db), new Transactions(db),
-            new BaseRepository<RestaurantFloorPlan>(db));
+            new BaseRepository<RestaurantFloorPlan>(db), clock);
     }
 
     /// <summary>Canlı fayl provayderi olmadan müqavilə qeydinin bağlayacağı sintetik faylı qurur.</summary>
@@ -459,5 +460,8 @@ public sealed partial class MobileAuthPostgresTests
     /// <summary>Sınaqda qüvvəyə minə bilən sintetik müqavilə şərtləri hazırlayır.</summary>
     private static CreateRestaurantContractRequest PackageContractRequest(int version, bool floorPlan = false)
         => new() { PackageVersionId = version, FloorPlanIncluded = floorPlan, Amount = 142m,
-            StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(1) };
+            StartDate = PackageTestToday(), EndDate = PackageTestToday().AddMonths(1) };
+
+    /// <summary>Paket sınağının tarixini UTC günü yox, yekun istifadəçinin Bakı təqvimi ilə qurur.</summary>
+    private static DateTime PackageTestToday() => ContractCalendar.DateToken(DateTime.UtcNow);
 }

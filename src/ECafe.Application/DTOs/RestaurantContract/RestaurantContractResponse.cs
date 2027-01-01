@@ -25,6 +25,10 @@ namespace ECafe.Application.DTOs.RestaurantContract
 
         public DateTime? EndDate { get; set; }
 
+        public DateTime EffectiveStartAt { get; set; }
+
+        public DateTime? EffectiveEndAt { get; set; }
+
         public decimal Amount { get; set; }
 
         public ContractPricingResponse? Pricing { get; set; }

@@ -53,7 +53,7 @@ public sealed partial class MobileAuthPostgresTests
         var pending = new RestaurantContract
         {
             RestaurantId = 1001, ContractNumber = terms.ContractNumber, Amount = terms.Amount,
-            StartDate = DateTime.UtcNow.Date, EndDate = DateTime.UtcNow.Date.AddMonths(12),
+            StartDate = PackageTestToday(), EndDate = PackageTestToday().AddMonths(12),
             StatusId = StatusIds.Contract(ContractStatus.PendingSignature), PaymentPolicyId = terms.PaymentPolicyId,
             File = approvedCandidate
         };

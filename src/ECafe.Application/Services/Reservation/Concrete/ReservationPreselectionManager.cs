@@ -102,14 +102,15 @@ public sealed class ReservationPreselectionManager(IRestaurantRepository restaur
         return userId;
     }
 
-    /// <summary>Ayar ve ictimai capability aktiv restoran/muqavile serhedinden kenara cixmir; public oxunus izlenmezdir.</summary>
+    /// <summary>Ayar və ictimai imkan yeni qiymətli müqavilənin bitmə sərhədini aşmır.</summary>
     private IQueryable<Domain.Entities.Restaurant> AvailableRestaurants(bool tracked)
     {
         var status = StatusIds.Contract(ContractStatus.Active);
         var now = clock.GetUtcNow().UtcDateTime;
         return (tracked ? restaurants.QueryTracked() : restaurants.Query()).Where(row => row.IsActive &&
             row.Contracts.Any(contract => !contract.IsDeleted && contract.StatusId == status &&
-                (!contract.EndDate.HasValue || contract.EndDate >= now)));
+                (contract.EndDate == null || contract.EndDate > now ||
+                    (contract.PackageFee == null && contract.EndDate == now))));
     }
 
     /// <summary>Saxlanmış restoran ayarını paket və axın hazırlığından asılı olan faktiki seçim hüququndan ayırır.</summary>

@@ -1,5 +1,6 @@
 using ECafe.Application.Repositories.RestaurantContract;
 using ECafe.Domain.Enums;
+using ECafe.Domain.Policies;
 using ECafe.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,8 +9,11 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
     public class RestaurantContractRepository
         : BaseRepository<Domain.Entities.RestaurantContract>, IRestaurantContractRepository
     {
-        public RestaurantContractRepository(ECafeDbContext context) : base(context)
+        private readonly TimeProvider _clock;
+
+        public RestaurantContractRepository(ECafeDbContext context, TimeProvider? clock = null) : base(context)
         {
+            _clock = clock ?? TimeProvider.System;
         }
 
         public Task<List<Domain.Entities.RestaurantContract>> GetByRestaurantAsync(int restaurantId)
@@ -23,40 +27,28 @@ namespace ECafe.Infrastructure.Repositories.RestaurantContract
                 .ToListAsync();
 
         public Task<Domain.Entities.RestaurantContract?> GetActiveByRestaurantAsync(int restaurantId)
-        {
-            var nowUtc = DateTime.UtcNow;
-
-            return Query(x =>
-                    x.RestaurantId == restaurantId &&
-                    x.StatusId == ActiveStatusId &&
-                    (!x.EndDate.HasValue || x.EndDate >= nowUtc))
+            => ActiveForRestaurant(restaurantId)
                 .Include(x => x.Status)
                 .Include(x => x.File)
                 .Include(x => x.SignedByUser)
                 .Include(x => x.PackageVersion)
                 .FirstOrDefaultAsync();
-        }
 
         public Task<Domain.Entities.RestaurantContract?> GetTrackedByRestaurantAsync(int restaurantId, int contractId)
             => QueryTracked(x => x.RestaurantId == restaurantId && x.Id == contractId)
                 .FirstOrDefaultAsync();
 
         public Task<bool> HasActiveContractAsync(int restaurantId)
-        {
-            var nowUtc = DateTime.UtcNow;
+            => ActiveForRestaurant(restaurantId).AnyAsync();
 
-            return Query(x =>
-                    x.RestaurantId == restaurantId &&
-                    x.StatusId == ActiveStatusId &&
-                    (!x.EndDate.HasValue || x.EndDate >= nowUtc))
-                .AnyAsync();
-        }
+        /// <summary>Sayım və müqavilə oxunuşunda eyni vaxt sərhədini tətbiq edir.</summary>
+        private IQueryable<Domain.Entities.RestaurantContract> ActiveForRestaurant(int restaurantId)
+            => Query(x => x.RestaurantId == restaurantId && x.StatusId == ActiveStatusId)
+                .Where(RestaurantContractEndPolicy.NotEndedAt(_clock.GetUtcNow().UtcDateTime));
 
         public Task<List<Domain.Entities.RestaurantContract>> GetExpiredActiveContractsAsync(DateTime nowUtc, int batchSize)
-            => Query(x =>
-                    x.StatusId == ActiveStatusId &&
-                    x.EndDate.HasValue &&
-                    x.EndDate < nowUtc)
+            => Query(x => x.StatusId == ActiveStatusId)
+                .Where(RestaurantContractEndPolicy.EndedAt(nowUtc))
                 .OrderBy(x => x.EndDate)
                 .Take(batchSize)
                 .ToListAsync();

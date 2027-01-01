@@ -53,6 +53,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         private readonly IRestaurantPackageRepository _packages;
         private readonly IApplicationDbTransactionFactory _transactions;
         private readonly IBaseRepository<Domain.Entities.RestaurantFloorPlan> _floorPlans;
+        private readonly TimeProvider _clock;
 
         public RestaurantContractManager(
             IHttpContextAccessor httpContextAccessor,
@@ -71,7 +72,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             RestaurantPackageCatalog packageCatalog,
             IRestaurantPackageRepository packages,
             IApplicationDbTransactionFactory transactions,
-            IBaseRepository<Domain.Entities.RestaurantFloorPlan> floorPlans)
+            IBaseRepository<Domain.Entities.RestaurantFloorPlan> floorPlans,
+            TimeProvider? clock = null)
             : base(httpContextAccessor, mapper, configuration)
         {
             _contractRepository = contractRepository;
@@ -88,6 +90,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             _packages = packages;
             _transactions = transactions;
             _floorPlans = floorPlans;
+            _clock = clock ?? TimeProvider.System;
         }
 
         public async Task<int> CreateAsync(int restaurantId, CreateRestaurantContractRequest request)
@@ -100,13 +103,15 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
 
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
 
-            ValidateEditableContractDates(request.StartDate, request.EndDate);
+            ValidateEditableContractDates(request.StartDate, request.EndDate, packageDates: true);
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
             var version = await _packageCatalog.RequireCurrentVersionAsync(request.PackageVersionId, CancellationToken.None);
             request.PackageSnapshot = ToPackageSnapshot(version, version.Package.Name);
             ApplyPrice(request, Price(version.MonthlyPrice, request.StartDate, request.EndDate,
                 request.PanoramaAgreed, request.PanoramaCaptureFee));
+            var startUtc = ContractCalendar.MidnightUtc(request.StartDate);
+            var endUtc = ContractCalendar.MidnightUtc(request.EndDate);
 
             var restaurant = await _restaurantRepository.Query(x => x.Id == restaurantId)
                 .Include(x => x.RestaurantGroup)
@@ -121,8 +126,8 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             {
                 RestaurantId = restaurantId,
                 ContractNumber = contractNumber,
-                StartDate = request.StartDate,
-                EndDate = request.EndDate,
+                StartDate = startUtc,
+                EndDate = endUtc,
                 Amount = request.Amount,
                 PackageFee = request.Pricing!.PackageFee,
                 PanoramaCaptureFee = request.Pricing.PanoramaCaptureFee,
@@ -133,7 +138,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 CommissionPercent = request.CommissionPercent,
                 StaffSettlementPeriod = request.StaffSettlementPeriod,
                 ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore,
-                ExpiryReminderAt = CalculateExpiryReminderAt(request.EndDate, request.ExpiryReminderDaysBefore),
+                ExpiryReminderAt = CalculateExpiryReminderAt(endUtc, request.ExpiryReminderDaysBefore),
                 PaymentPolicyId = request.PaymentPolicyId,
                 StatusId = ContractStatusId(ContractStatus.Draft),
                 File = generatedFile
@@ -182,7 +187,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         public async Task<ContractPricingResponse> QuoteAsync(int restaurantId, ContractPricingRequest request, CancellationToken cancellationToken)
         {
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
-            ValidateEditableContractDates(request.StartDate, request.EndDate);
+            ValidateEditableContractDates(request.StartDate, request.EndDate, packageDates: true);
             if (request.ContractId is { } id)
             {
                 var record = await _contractRepository.Query(value => value.RestaurantId == restaurantId && value.Id == id)
@@ -196,7 +201,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             return Price(version.MonthlyPrice, request.StartDate, request.EndDate, request.PanoramaAgreed, request.PanoramaCaptureFee);
         }
 
-        /// <summary>Qiyməti və saxlanacaq müddəti eyni UTC gün sərhədlərinə bağlayır; saatı səssiz kəsmir.</summary>
+        /// <summary>API-də UTC gecə yarısı ilə kodlaşdırılan Bakı təqvim günlərini qiymətləndirir; saatlı sorğunu rədd edir.</summary>
         private static ContractPricingResponse Price(decimal? monthlyPrice, DateTime start, DateTime end, bool panorama, decimal? fee)
         {
             if (start.Kind != DateTimeKind.Utc || end.Kind != DateTimeKind.Utc ||
@@ -228,12 +233,12 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 throw new BusinessRuleException(ErrorCode.ContractRequestRequired);
 
             EnsureCurrentUserCanAccessRestaurant(restaurantId);
-            ValidateEditableContractDates(request.StartDate, request.EndDate);
             ValidateExpiryReminderDaysBefore(request.ExpiryReminderDaysBefore);
             ValidatePercent(request.CommissionPercent, nameof(request.CommissionPercent));
 
             var snapshot = await _contractRepository.Query(value => value.RestaurantId == restaurantId && value.Id == contractId)
                 .SingleOrDefaultAsync() ?? throw new BusinessRuleException(ErrorCode.ContractNotFound);
+            ValidateEditableContractDates(request.StartDate, request.EndDate, packageDates: snapshot.PackageFee.HasValue);
             var previousStatusId = snapshot.StatusId;
             var pendingSignatureStatusId = ContractStatusId(ContractStatus.PendingSignature);
             EnsureEditableContract(previousStatusId);
@@ -355,23 +360,26 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             if (request.EndDateFrom.HasValue)
             {
                 var endDateFromUtc = DateTimeRangeNormalizer.ToUtcRangeStart(request.EndDateFrom.Value);
-                query = query.Where(x => x.EndDate.HasValue && x.EndDate.Value >= endDateFromUtc);
+                var packageFromUtc = endDateFromUtc.TimeOfDay == TimeSpan.Zero
+                    ? ContractCalendar.MidnightUtc(endDateFromUtc) : endDateFromUtc;
+                query = query.Where(x => x.EndDate.HasValue && x.EndDate.Value >= (x.PackageFee.HasValue ? packageFromUtc : endDateFromUtc));
             }
 
             if (request.EndDateTo.HasValue)
             {
                 var endDateToUtc = DateTimeRangeNormalizer.ToUtcRangeEnd(request.EndDateTo.Value);
-                query = query.Where(x => x.EndDate.HasValue && x.EndDate.Value <= endDateToUtc);
+                var requested = DateTimeRangeNormalizer.ToUtcInstant(request.EndDateTo.Value);
+                var packageToUtc = requested.TimeOfDay == TimeSpan.Zero
+                    ? ContractCalendar.MidnightUtc(requested.AddDays(1)).AddTicks(-1) : endDateToUtc;
+                query = query.Where(x => x.EndDate.HasValue && x.EndDate.Value <= (x.PackageFee.HasValue ? packageToUtc : endDateToUtc));
             }
 
             if (request.ExpiringInDays.HasValue && request.ExpiringInDays.Value > 0)
             {
-                var nowUtc = DateTime.UtcNow;
+                var nowUtc = _clock.GetUtcNow().UtcDateTime;
                 var limitUtc = nowUtc.AddDays(request.ExpiringInDays.Value);
-                query = query.Where(x =>
-                    x.EndDate.HasValue &&
-                    x.EndDate.Value >= nowUtc &&
-                    x.EndDate.Value <= limitUtc);
+                query = query.Where(RestaurantContractEndPolicy.NotEndedAt(nowUtc))
+                    .Where(x => x.EndDate <= limitUtc);
             }
 
             var totalCount = await query.CountAsync();
@@ -522,15 +530,16 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 throw new BusinessRuleException(ErrorCode.RestaurantContractChanged);
 
             var contract = await GetTrackedContractAsync(snapshot.RestaurantId, snapshot.Id);
-            contract.StartDate = request.StartDate;
-            contract.EndDate = request.EndDate;
+            var (startUtc, endUtc) = ResolveEditedTerm(snapshot, request);
+            contract.StartDate = startUtc;
+            contract.EndDate = endUtc;
             contract.Amount = request.Amount;
             contract.PackageFee = request.Pricing?.PackageFee;
             contract.PanoramaCaptureFee = request.Pricing?.PanoramaCaptureFee;
             contract.CommissionPercent = request.CommissionPercent;
             contract.StaffSettlementPeriod = request.StaffSettlementPeriod;
             contract.ExpiryReminderDaysBefore = request.ExpiryReminderDaysBefore;
-            contract.ExpiryReminderAt = CalculateExpiryReminderAt(request.EndDate, request.ExpiryReminderDaysBefore);
+            contract.ExpiryReminderAt = CalculateExpiryReminderAt(endUtc, request.ExpiryReminderDaysBefore);
             contract.ExpiryReminderSentAt = null;
             contract.PaymentPolicyId = request.PaymentPolicyId;
             contract.File = file;
@@ -614,7 +623,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             if (batchSize <= 0)
                 batchSize = 100;
 
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = _clock.GetUtcNow().UtcDateTime;
             var candidates = await _contractRepository.GetExpiredActiveContractsAsync(nowUtc, batchSize);
             var expiredCount = 0;
             foreach (var candidate in candidates)
@@ -652,7 +661,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             if (batchSize <= 0)
                 batchSize = 100;
 
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = _clock.GetUtcNow().UtcDateTime;
             var scheduledContracts = await _contractRepository.GetScheduledContractsDueForActivationAsync(nowUtc, batchSize);
             var activatedCount = 0;
             foreach (var candidate in scheduledContracts)
@@ -747,6 +756,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             return contract;
         }
 
+        /// <summary>Formun təqvim tarixlərini saxlayır, real başlanğıc və bitmə anlarını ayrıca qaytarır.</summary>
         private async Task<RestaurantContractResponse> MapToResponseAsync(Domain.Entities.RestaurantContract contract)
         {
             return new RestaurantContractResponse
@@ -761,8 +771,11 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 PackageActivatedAt = contract.PackageActivatedAt,
                 SupersededAt = contract.SupersededAt,
                 ContractNumber = contract.ContractNumber,
-                StartDate = contract.StartDate,
-                EndDate = contract.EndDate,
+                StartDate = contract.PackageFee.HasValue ? ContractCalendar.DateToken(contract.StartDate) : contract.StartDate,
+                EndDate = contract.PackageFee.HasValue && contract.EndDate.HasValue
+                    ? ContractCalendar.DateToken(contract.EndDate.Value) : contract.EndDate,
+                EffectiveStartAt = contract.StartDate,
+                EffectiveEndAt = contract.EndDate,
                 Amount = contract.Amount,
                 Pricing = contract is { PackageFee: { } packageFee, PackageVersion.MonthlyPrice: { } monthlyPrice }
                     ? new(monthlyPrice, packageFee, contract.PanoramaCaptureFee ?? 0m, contract.Amount)
@@ -825,9 +838,10 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
                 throw new BusinessRuleException(ErrorCode.PackageChanged);
             if (await _contractRepository.CheckExistAsync(value => value.ContractNumber == contract.ContractNumber))
                 throw new BusinessRuleException(ErrorCode.ContractNumberGenerationFailed);
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = _clock.GetUtcNow().UtcDateTime;
             contract.ReplacesContractId = await _contractRepository.Query(value => value.RestaurantId == contract.RestaurantId &&
-                    value.StatusId == ContractStatusId(ContractStatus.Active) && (!value.EndDate.HasValue || value.EndDate >= nowUtc))
+                    value.StatusId == ContractStatusId(ContractStatus.Active))
+                .Where(RestaurantContractEndPolicy.NotEndedAt(nowUtc))
                 .Select(value => (int?)value.Id).SingleOrDefaultAsync();
             await _contractRepository.Add(contract);
             await _contractRepository.SaveChangesAsync();
@@ -861,11 +875,11 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
         {
             await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
             await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
-            var now = DateTime.UtcNow;
+            var now = _clock.GetUtcNow().UtcDateTime;
             var contract = await GetTrackedContractAsync(restaurantId, contractId);
             if (!scheduled)
             {
-                ValidateContractCanEnterActivationFlow(contract.StartDate, contract.EndDate);
+                ValidateContractCanEnterActivationFlow(contract.StartDate, contract.EndDate, now);
                 await EnsureWorkflowActionAllowedAsync(contract, ContractActionCode.Activate);
                 if (contract.StartDate > now)
                 {
@@ -885,7 +899,7 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             int? replaced = null;
             if (previous is not null)
             {
-                var expired = previous.EndDate < now;
+                var expired = previous.EndDate <= now;
                 if (!expired)
                 {
                     if (scheduled)
@@ -949,13 +963,14 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             return contract;
         }
 
-        /// <summary>Müddət bitəndə paralel aktivləşmədən sonra köhnə statusu yenidən yazmır.</summary>
+        /// <summary>Bitmə sərhədini restoran kilidi altında yoxlayır və paralel aktivləşmədən sonra statusu təkrar yazmır.</summary>
         private async Task<Domain.Entities.RestaurantContract?> ExpireContractAsync(int restaurantId, int contractId, DateTime now)
         {
             await using var transaction = await _transactions.BeginTransactionAsync(System.Data.IsolationLevel.ReadCommitted);
             await _restaurantRepository.AcquireScheduleLockAsync(restaurantId);
             var contract = await _contractRepository.GetTrackedByRestaurantAsync(restaurantId, contractId);
-            if (contract is null || contract.StatusId != ContractStatusId(ContractStatus.Active) || !(contract.EndDate < now))
+            if (contract is null || contract.StatusId != ContractStatusId(ContractStatus.Active) ||
+                !RestaurantContractEndPolicy.HasEnded(contract, now))
                 return null;
             contract.StatusId = ContractStatusId(ContractStatus.Expired);
             await _contractRepository.SaveChangesAsync();
@@ -1140,7 +1155,9 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             Domain.Entities.RestaurantContract contract,
             int remainingDays)
         {
-            var endDate = contract.EndDate?.ToString("yyyy-MM-dd HH:mm") ?? "-";
+            var end = contract.PackageFee.HasValue && contract.EndDate.HasValue
+                ? ContractCalendar.LocalTime(contract.EndDate.Value) : contract.EndDate;
+            var endDate = end?.ToString("yyyy-MM-dd HH:mm") ?? "-";
             var amount = FormatMoney(contract.Amount);
 
             return $"{contract.ContractNumber} nömrəli müqavilənin bitməsinə {remainingDays} gün qalıb. Bitmə vaxtı: {endDate}. Məbləğ: {amount}.";
@@ -1168,22 +1185,38 @@ namespace ECafe.Application.Services.RestaurantContract.Concrete
             throw new BusinessRuleException(ErrorCode.ContractNumberGenerationFailed);
         }
 
-        private static void ValidateEditableContractDates(DateTime startDate, DateTime? endDate)
+        /// <summary>Qiymətli müqavilədə keçmiş günü Bakı təqviminə, köhnə axında əvvəlki UTC qaydasına görə yoxlayır.</summary>
+        private void ValidateEditableContractDates(DateTime startDate, DateTime? endDate, bool packageDates)
         {
             ValidateContractDateRange(startDate, endDate);
 
-            if (startDate.Date < DateTime.UtcNow.Date)
+            var now = _clock.GetUtcNow().UtcDateTime;
+            var today = packageDates ? ContractCalendar.LocalTime(now).Date : now.Date;
+            if (startDate.Date < today)
                 throw new BusinessRuleException(ErrorCode.ContractStartDateCannotBeInPast);
+        }
+
+        /// <summary>Tarixlər dəyişməyibsə mövcud şərtin dəqiq anlarını saxlayır; yeni müddəti Bakı gecə yarısıyla saxlayır.</summary>
+        private static (DateTime Start, DateTime End) ResolveEditedTerm(Domain.Entities.RestaurantContract snapshot,
+            UpdateRestaurantContractRequest request)
+        {
+            if (request.Pricing is null)
+                return (request.StartDate, request.EndDate);
+            if (snapshot.EndDate is { } end && ContractCalendar.DateToken(snapshot.StartDate) == request.StartDate &&
+                ContractCalendar.DateToken(end) == request.EndDate)
+                return (snapshot.StartDate, end);
+            return (ContractCalendar.MidnightUtc(request.StartDate), ContractCalendar.MidnightUtc(request.EndDate));
         }
 
         private static void ValidatePersistedContractDates(DateTime startDate, DateTime? endDate)
             => ValidateContractDateRange(startDate, endDate);
 
-        private static void ValidateContractCanEnterActivationFlow(DateTime startDate, DateTime? endDate)
+        /// <summary>Aktivləşdirmədə saxlanmış UTC intervalının bitmədiyini eyni server saatına görə yoxlayır.</summary>
+        private static void ValidateContractCanEnterActivationFlow(DateTime startDate, DateTime? endDate, DateTime now)
         {
             ValidateContractDateRange(startDate, endDate);
 
-            if (endDate!.Value <= DateTime.UtcNow)
+            if (endDate!.Value <= now)
                 throw new BusinessRuleException(ErrorCode.ExpiredContractCannotBeActivated);
         }
 

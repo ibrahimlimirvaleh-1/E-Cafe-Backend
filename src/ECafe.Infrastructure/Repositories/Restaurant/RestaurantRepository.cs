@@ -12,8 +12,11 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
 {
     public class RestaurantRepository : BaseRepository<Domain.Entities.Restaurant>, IRestaurantRepository
     {
-        public RestaurantRepository(ECafeDbContext context) : base(context)
+        private readonly TimeProvider _clock;
+
+        public RestaurantRepository(ECafeDbContext context, TimeProvider? clock = null) : base(context)
         {
+            _clock = clock ?? TimeProvider.System;
         }
 
         /// <summary>İş saatı kilidinin əvvəlki sıfır açarını saxlayır; qeyri-relational sınaqlarda SQL icra etmir.</summary>
@@ -33,14 +36,14 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
 
         public IQueryable<Domain.Entities.Restaurant> GetActiveRestaurants()
         {
-            var activeContractStatusId = StatusIds.Contract(ContractStatus.Active);
+            var activeContracts = ActivePublicContracts();
 
             return Query()
                 .Include(r => r.RestaurantGroup)
                 .Include(r => r.Files)
                 .Include(r => r.WorkingHours)
                 .AsSplitQuery()
-                .Where(r => r.IsActive && r.Contracts.Any(c => c.StatusId == activeContractStatusId));
+                .Where(r => r.IsActive && activeContracts.Any(c => c.RestaurantId == r.Id));
         }
 
         public IQueryable<Domain.Entities.Restaurant> GetRestaurantsForList()
@@ -78,15 +81,15 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
                 .FirstOrDefaultAsync(r => r.Id == id && r.IsActive);
         }
 
-        /// <summary>Public cavabın tələb etdiyi əlaqələri ayrıca oxuyur; bağlanmış masa tarixçəsini və əlaqəsiz menyu/personalı yükləmir.</summary>
+        /// <summary>Qüvvədə olan restoranın ictimai məlumatlarını seçir; bağlanmış masa tarixçəsini və əlaqəsiz məlumatları yükləmir.</summary>
         public Task<Domain.Entities.Restaurant?> GetPublicRestaurantInfoAsync(int id,
             PublicRestaurantReadScope scope = PublicRestaurantReadScope.Profile)
         {
-            var activeContractStatusId = StatusIds.Contract(ContractStatus.Active);
+            var activeContracts = ActivePublicContracts();
             var openSession = StatusIds.TableSession(TableSessionStatus.Open);
             var waiter = (int)RoleCode.Waiter;
             var query = Query(r => r.Id == id && r.IsActive &&
-                r.Contracts.Any(c => c.StatusId == activeContractStatusId));
+                activeContracts.Any(c => c.RestaurantId == r.Id));
             if (scope == PublicRestaurantReadScope.Profile)
                 query = query.Include(r => r.RestaurantGroup).Include(r => r.Files).Include(r => r.WorkingHours);
             if (scope is PublicRestaurantReadScope.Profile or PublicRestaurantReadScope.Tables)
@@ -107,10 +110,18 @@ namespace ECafe.Infrastructure.Repositories.Restaurant
 
         public Task<bool> HasRestaurantActiveContractAsync(int id)
         {
-            var activeContractStatusId = StatusIds.Contract(ContractStatus.Active);
+            var activeContracts = ActivePublicContracts();
+            return Query().AnyAsync(row => row.Id == id && activeContracts.Any(c => c.RestaurantId == row.Id));
+        }
 
-            return Query()
-                .AnyAsync(r => r.Id == id && r.Contracts.Any(c => c.StatusId == activeContractStatusId));
+        /// <summary>İctimai giriş üçün köhnə status qaydasını saxlayır, qiymətli müqaviləni bitmə anında kənarlaşdırır.</summary>
+        private IQueryable<Domain.Entities.RestaurantContract> ActivePublicContracts()
+        {
+            var active = StatusIds.Contract(ContractStatus.Active);
+            var now = _clock.GetUtcNow().UtcDateTime;
+            return Context.RestaurantContracts
+                .Where(contract => contract.StatusId == active &&
+                    (contract.PackageFee == null || contract.EndDate == null || contract.EndDate > now));
         }
 
         public async Task<bool> IsRestaurantOpenAsync(int restaurantId, DateTimeOffset reservedAt)

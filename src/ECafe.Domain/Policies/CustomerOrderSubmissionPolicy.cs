@@ -7,7 +7,7 @@ namespace ECafe.Domain.Policies;
 
 public static class CustomerOrderSubmissionPolicy
 {
-    /// <summary>Müştəri sifarişini yalnız aktiv restoranın, müqavilənin və ofisiant təyinatının açıq sessiyasında mümkün edir; davam edən hesablaşmanı qoruyur.</summary>
+    /// <summary>Müştəri sifarişini qüvvədə olan müqavilə və təyin edilmiş ofisiantın açıq sessiyası ilə məhdudlaşdırır.</summary>
     public static Expression<Func<TableSession, bool>> AvailableAt(DateTime nowUtc) => session =>
         !session.IsDeleted && session.ClosedAt == null &&
         session.StatusId == StatusIds.TableSession(TableSessionStatus.Open) &&
@@ -16,7 +16,8 @@ public static class CustomerOrderSubmissionPolicy
         session.Table.IsActive && !session.Table.IsDeleted && session.Table.RestaurantId == session.RestaurantId &&
         session.Restaurant.Contracts.Any(contract => !contract.IsDeleted &&
             contract.StatusId == StatusIds.Contract(ContractStatus.Active) &&
-            (!contract.EndDate.HasValue || contract.EndDate >= nowUtc)) &&
+            (contract.EndDate == null || contract.EndDate > nowUtc ||
+                (contract.PackageFee == null && contract.EndDate == nowUtc))) &&
         session.WaiterUser != null && session.WaiterUser.IsActive && !session.WaiterUser.IsDeleted &&
         session.WaiterUser.UserRestaurants.Any(assignment => !assignment.IsDeleted && assignment.IsActive &&
             assignment.RestaurantId == session.RestaurantId && assignment.RoleId == (int)RoleCode.Waiter) &&
