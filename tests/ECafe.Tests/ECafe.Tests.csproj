@@ -25,5 +25,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="ControllerRoutes.contract.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/ContractDocuments/*.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
