@@ -7,6 +7,8 @@ namespace ECafe.Application.DTOs.Dashboard;
 public sealed class DashboardReportRequest : DashboardRequest
 {
     public int? DayStartHour { get; set; }
+    public DateTimeOffset? WindowStartUtc { get; set; }
+    public DateTimeOffset? WindowEndUtc { get; set; }
     public int? TableSessionId { get; set; }
     public int? DataRestaurantId { get; set; }
     public int? OrderId { get; set; }

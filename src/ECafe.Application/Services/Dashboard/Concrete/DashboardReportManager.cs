@@ -24,9 +24,10 @@ public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMappe
 
     /// <summary>Eyni səlahiyyət və filtrlərlə məhdud tam ixrac yaradır; cədvəlin yalnız cari səhifəsini tam hesabat kimi təqdim etmir.</summary>
     public async Task<DashboardReportFile> ExportAsync(RoleCode role, DashboardReportRequest request, CancellationToken cancellationToken)
-        => DashboardReportCsvMapper.Map(await ReadAsync(role, request, true, cancellationToken));
+        => DashboardReportCsvMapper.Map(await ReadAsync(role, request, true, cancellationToken),
+            includeEffectiveWindow: request.WindowStartUtc.HasValue);
 
-    /// <summary>İcmalla ortaq rol/tarix siyasətini və bazadakı canlı restoran təyinatını yoxlayıb yalnız seçilmiş hesabatı yükləyir.</summary>
+    /// <summary>Seçilmiş hesabatı oxuyur və cavabdan əvvəl canlı restoran təyinatını və sahibkarın paket aralığını yoxlayır.</summary>
     private async Task<DashboardReportResponse> ReadAsync(RoleCode role, DashboardReportRequest request, bool export,
         CancellationToken cancellationToken)
     {
@@ -42,8 +43,19 @@ public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMappe
             ?? throw new ForbiddenException(ErrorCode.AccessDenied);
         var now = clock.GetUtcNow();
         var effectiveHour = request.DayStartHour ?? access.ReportDayStartHour;
-        var period = SettlementReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, effectiveHour);
-        period = await packagePeriods.ConstrainAsync(scope, period, effectiveHour, cancellationToken);
+        var calendar = SettlementReportPeriodPolicy.Resolve(request.Period, request.From, request.To, access.TimeZone, now, effectiveHour);
+        var selection = ResolveWindow(role, request, calendar);
+        // Bərpa cavabı ilkin təqvimi saxlayır, hüquq intervalları isə yalnız seçilmiş UTC hədləri ilə kəsişir.
+        var requested = selection is null ? calendar : calendar with { StartUtc = selection.StartUtc, EndUtc = selection.EndUtc };
+        var period = await packagePeriods.ConstrainAsync(scope, requested, effectiveHour, cancellationToken);
+        if (selection is not null)
+        {
+            if (period.StartUtc != selection.StartUtc || period.EndUtc != selection.EndUtc)
+                throw new ForbiddenException(ErrorCode.PackageModuleUnavailable);
+            if (!period.IsPackageRestricted)
+                period = PackageReportPeriodAccess.Slice(period, effectiveHour, selection);
+        }
+        scope = scope with { RestrictReportHistoryToPackage = period.IsPackageRestricted };
         // Repository və mapper eyni effektiv saatı alır; client sorğusunun obyektinə mutasiya edilmir.
         request = CopyWithHour(request, effectiveHour);
         var data = definition.RequiresFinanceQuery || hasFilters
@@ -54,7 +66,27 @@ public sealed class DashboardReportManager(IHttpContextAccessor accessor, IMappe
         var options = await ReadFilterOptionsAsync(scope, definition, cancellationToken);
         if (options != null && await accessRepository.ResolveAccessAsync(scope, cancellationToken) == null)
             throw new ForbiddenException(ErrorCode.AccessDenied);
-        return DashboardReportResponseMapper.Map(role, request, period, now.UtcDateTime, kind, data, export) with { FilterOptions = options };
+        if (role == RoleCode.Owner)
+        {
+            var current = await packagePeriods.ConstrainAsync(scope, requested, effectiveHour, cancellationToken);
+            if (period.IsPackageRestricted != current.IsPackageRestricted || period.StartUtc != current.StartUtc || period.EndUtc != current.EndUtc)
+                throw new ForbiddenException(ErrorCode.PackageModuleUnavailable);
+        }
+        return DashboardReportResponseMapper.Map(role, request, period, now.UtcDateTime, kind, data, export,
+            hasExplicitWindow: selection is not null) with { FilterOptions = options };
+    }
+
+    /// <summary>Dəqiq seçimin yalnız sahibkarın seçdiyi restoran və təsdiqlənmiş təqvim aralığı daxilində olmasını tələb edir.</summary>
+    private static DashboardReportWindow? ResolveWindow(RoleCode role, DashboardReportRequest request, DashboardPeriod calendar)
+    {
+        if (request.WindowStartUtc is null && request.WindowEndUtc is null) return null;
+        if (role != RoleCode.Owner || !request.RestaurantId.HasValue ||
+            request.WindowStartUtc is not { } start || request.WindowEndUtc is not { } end ||
+            start.Offset != TimeSpan.Zero || end.Offset != TimeSpan.Zero ||
+            start.Ticks % TimeSpan.TicksPerMicrosecond != 0 || end.Ticks % TimeSpan.TicksPerMicrosecond != 0 ||
+            start >= end || start.UtcDateTime < calendar.StartUtc || end.UtcDateTime > calendar.EndUtc)
+            throw new BadRequestException(ErrorCode.DashboardFilterInvalid);
+        return new(start.UtcDateTime, end.UtcDateTime);
     }
 
     /// <summary>Maliyyə filtrlərini yoxlayır və verilmiş filtrlərin sorğunu maliyyə repository-sinə yönləndirməsini bildirir.</summary>
