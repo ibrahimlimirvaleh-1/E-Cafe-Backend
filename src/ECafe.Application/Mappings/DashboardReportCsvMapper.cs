@@ -9,8 +9,8 @@ namespace ECafe.Application.Mappings;
 
 public static class DashboardReportCsvMapper
 {
-    /// <summary>Tiplənmiş hesabatdan UTF-8 BOM-lu CSV yaradır; daxili qeydlər və provayder rekvizitləri ixraca daxil edilmir.</summary>
-    public static DashboardReportFile Map(DashboardReportResponse report)
+    /// <summary>Hesabatı CSV-yə çevirir; dəqiq vaxt sütunlarını yalnız açıq aralıqla istənmiş ixraca əlavə edir.</summary>
+    public static DashboardReportFile Map(DashboardReportResponse report, bool includeEffectiveWindow = false)
     {
         if (!DashboardReportCatalog.TryGet(report.Kind, out var definition))
             throw new ArgumentException("Unsupported report kind.", nameof(report));
@@ -18,6 +18,11 @@ public static class DashboardReportCsvMapper
         var context = new object?[] { report.Kind, report.TimeZone, report.From, report.To,
             definition.UsesPaymentMode ? report.PaymentMode : DashboardFilterCodes.PaymentMode.NotApplicable, report.DayStartHour };
         var headings = new[] { "report_kind", "time_zone", "period_from", "period_to", "payment_mode", "day_start_hour" };
+        if (includeEffectiveWindow && report.EffectiveWindow is { } window)
+        {
+            headings = [.. headings, "period_start_utc", "period_end_utc_exclusive"];
+            context = [.. context, window.StartUtc, window.EndUtc];
+        }
         if (definition.Kind == DashboardReportKind.ProductSales)
         {
             headings = [.. headings, "product_view"];

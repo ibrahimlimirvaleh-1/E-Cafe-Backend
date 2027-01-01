@@ -5,7 +5,10 @@ using ECafe.Domain.Policies;
 
 namespace ECafe.Application.Repositories.Dashboard;
 
-public sealed record DashboardScope(int UserId, RoleCode Role, int? RestaurantId, bool IsTest);
+public sealed record DashboardScope(int UserId, RoleCode Role, int? RestaurantId, bool IsTest)
+{
+    public bool RestrictReportHistoryToPackage { get; init; }
+}
 public sealed record DashboardAccess(IReadOnlyList<DashboardRestaurantOption> Restaurants, bool HasMore, string TimeZone, int ReportDayStartHour = 0);
 public sealed record DashboardTotals(int OrderCount, decimal OrderAmount, int ReservationCount,
     decimal CollectedAmount, decimal DepositCollectedAmount, decimal SessionCollectedAmount, decimal RefundedAmount);

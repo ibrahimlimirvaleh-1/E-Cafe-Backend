@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace ECafe.Application.DTOs.Dashboard;
 
 public sealed record DashboardReportResponse(string Kind, DateTime GeneratedAtUtc, string TimeZone, DateOnly From, DateOnly To,
@@ -9,4 +11,6 @@ public sealed record DashboardReportResponse(string Kind, DateTime GeneratedAtUt
     public DashboardFinanceFilterOptions? FilterOptions { get; init; }
     public DashboardProductRanks? ProductRanks { get; init; }
     public string? ProductView { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DashboardReportWindow? EffectiveWindow { get; init; }
 }

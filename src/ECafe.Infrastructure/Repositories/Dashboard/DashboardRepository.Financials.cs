@@ -10,13 +10,13 @@ namespace ECafe.Infrastructure.Repositories.Dashboard;
 
 public sealed partial class DashboardRepository
 {
-    /// <summary>Faktiki qeydə alınmış fiziki və provayder daxilolmalarını seçir; artıq əskinası və depozit tətbiqini yeni daxilolma saymır.</summary>
+    /// <summary>Faktiki daxilolmaları seçir və tarixi hesabatda paket hüququ olmayan qəbzi əlaqəli metadata-ya buraxmır.</summary>
     private IQueryable<Payment> Receipts(DashboardScope scope)
     {
         var ids = Restaurants(scope).Select(restaurant => restaurant.Id);
         var paid = StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Paid);
         var refunded = StatusIds.Build(StatusType.PaymentStatus, (int)PaymentStatus.Refunded);
-        return db.Payments.AsNoTracking().Where(payment => ids.Contains(payment.RestaurantId) && payment.IsTest == scope.IsTest &&
+        var receipts = db.Payments.AsNoTracking().Where(payment => ids.Contains(payment.RestaurantId) && payment.IsTest == scope.IsTest &&
             payment.PaidAt.HasValue && payment.Amount > 0 && payment.CurrencyCode == TableSessionBillingPolicy.Currency &&
             ((!payment.IsManual && payment.ProviderName != null && payment.ProviderName != "" && payment.ProviderRef != null && payment.ProviderRef != "") ||
              (payment.IsManual && payment.ManualRequestId != null && payment.ManualRequestId != Guid.Empty &&
@@ -25,6 +25,13 @@ public sealed partial class DashboardRepository
               (payment.PaymentMethodId == ManualPaymentPolicy.CashMethodId && payment.CashReceivedAmount >= payment.Amount ||
                payment.PaymentMethodId == ManualPaymentPolicy.CardMethodId && payment.CashReceivedAmount == null))) &&
             (payment.PaymentStatusId == paid || payment.PaymentStatusId == refunded));
+        if (!scope.RestrictReportHistoryToPackage) return receipts;
+        var terms = HistoricalReportTerms();
+        return receipts.Where(payment => terms.Any(term => term.RestaurantId == payment.RestaurantId &&
+            payment.PaidAt >= (term.PackageActivatedAt ?? term.StartDate) &&
+            (term.EndDate == null || payment.PaidAt < term.EndDate) &&
+            (term.SupersededAt == null || payment.PaidAt < term.SupersededAt) &&
+            (term.PackageTerminatedAt == null || payment.PaidAt < term.PackageTerminatedAt)));
     }
 
     /// <summary>Refundu yalnız tamamlanma tarixində və mənbə ödənişinin restoran/test aidiyyəti uyğun olduqda sayır.</summary>

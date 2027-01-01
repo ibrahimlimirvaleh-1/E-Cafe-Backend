@@ -10,7 +10,7 @@ namespace ECafe.Infrastructure.Repositories.Dashboard;
 
 public sealed partial class DashboardRepository
 {
-    /// <summary>Top/least 10-u təqdim edilmiş sayla SQL-də hesablayır; heç satılmayan cari məhsulları bütün tarix üzrə ayrıca səhifələyir.</summary>
+    /// <summary>Top/least 10-u dövr üzrə, heç satılmayan məhsulu isə yalnız oxumağa icazəli bütün tarix üzrə hesablayır.</summary>
     private async Task<DashboardReportData> ReadProductSalesReportAsync(DashboardScope scope, DashboardPeriod period, DashboardReportRequest request,
         int pageIndex, bool export, CancellationToken token)
     {
@@ -20,6 +20,15 @@ public sealed partial class DashboardRepository
         var history = db.OrderItems.AsNoTracking().Where(line => ids.Contains(line.Order.RestaurantId) && !line.Order.IsDeleted &&
             line.Order.Table.RestaurantId == line.Order.RestaurantId && line.Order.ServedAt != null &&
             (line.Order.StatusId == served || line.Order.StatusId == closed) && line.Quantity > line.CancelledQuantity);
+        if (scope.RestrictReportHistoryToPackage)
+        {
+            var terms = HistoricalReportTerms();
+            history = history.Where(line => terms.Any(term => term.RestaurantId == line.Order.RestaurantId &&
+                line.Order.ServedAt >= (term.PackageActivatedAt ?? term.StartDate) &&
+                (term.EndDate == null || line.Order.ServedAt < term.EndDate) &&
+                (term.SupersededAt == null || line.Order.ServedAt < term.SupersededAt) &&
+                (term.PackageTerminatedAt == null || line.Order.ServedAt < term.PackageTerminatedAt)));
+        }
         var lines = history.Where(line => line.Order.ServedAt >= period.StartUtc && line.Order.ServedAt < period.EndUtc);
         var grouped = lines.GroupBy(line => new { line.Order.RestaurantId, line.ItemId }).Select(group => new
         {

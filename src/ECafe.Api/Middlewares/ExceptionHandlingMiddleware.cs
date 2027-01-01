@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Mime;
+using System.Text.Json.Serialization;
+using ECafe.Application.DTOs.Dashboard;
 using ECafe.Application.Services.Monitoring.Abstract;
 using ECafe.Application.Services.Localization.Abstract;
 using ECafe.Domain.Exceptions;
@@ -188,7 +190,8 @@ public sealed class ExceptionHandlingMiddleware
             Code: exception.Code.ToString(),
             Message: _errorMessageProvider.GetMessage(exception),
             TraceId: context.TraceIdentifier,
-            Timestamp: DateTime.UtcNow);
+            Timestamp: DateTime.UtcNow,
+            ReportAccess: exception.Code == ErrorCode.PackageReportPeriodsSeparated ? exception.Parameters as DashboardReportAccessOptions : null);
 
     private ApiErrorResponse CreateInternalErrorResponse(HttpContext context)
         => new(
@@ -204,7 +207,8 @@ public sealed class ExceptionHandlingMiddleware
         string Message,
         string TraceId,
         DateTime Timestamp,
-        IEnumerable<ValidationErrorResponse>? Errors = null);
+        IEnumerable<ValidationErrorResponse>? Errors = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DashboardReportAccessOptions? ReportAccess = null);
 
     private sealed record ValidationErrorResponse(string Field, string Message);
 }

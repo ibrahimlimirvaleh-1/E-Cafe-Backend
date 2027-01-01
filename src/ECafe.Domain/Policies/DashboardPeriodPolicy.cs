@@ -9,6 +9,7 @@ public sealed record DashboardPeriod(DateOnly From, DateOnly To, string TimeZone
     DateTime PreviousStartUtc, DateTime PreviousEndUtc)
 {
     public int Days => To.DayNumber - From.DayNumber + 1;
+    public bool IsPackageRestricted { get; init; }
 }
 
 public static class DashboardPeriodPolicy

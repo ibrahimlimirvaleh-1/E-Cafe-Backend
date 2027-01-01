@@ -1,4 +1,5 @@
 using ECafe.Application.Common.Exceptions;
+using ECafe.Application.DTOs.Dashboard;
 using ECafe.Application.Repositories.Dashboard;
 using ECafe.Application.Repositories.RestaurantContract;
 using ECafe.Domain.Enums;
@@ -18,20 +19,15 @@ public sealed class PackageReportPeriodAccess(IRestaurantContractRepository cont
 
         var actorRole = (int)RoleCode.Owner;
         var owned = contracts.Query(value => (!scope.RestaurantId.HasValue || value.RestaurantId == scope.RestaurantId)
-            && value.Restaurant.UserRestaurants.Any(assignment => assignment.UserId == scope.UserId && assignment.RoleId == actorRole
+            && value.Restaurant.IsActive && value.Restaurant.UserRestaurants.Any(assignment => assignment.UserId == scope.UserId && assignment.RoleId == actorRole
                 && assignment.IsActive && assignment.User.IsActive));
         if (!await owned.AnyAsync(value => value.PackageActivatedAt != null, token))
             return requested;
         if (!scope.RestaurantId.HasValue)
             throw new BadRequestException(ErrorCode.RestaurantContextRequired);
 
-        var active = StatusIds.Contract(ContractStatus.Active);
-        var expired = StatusIds.Contract(ContractStatus.Expired);
-        var reports = PackageModule.Reports;
-        var periods = await owned.Where(value =>
-                (value.PackageVersionId == null && (value.StatusId == active || value.StatusId == expired || value.SupersededAt != null)
-                    || value.PackageActivatedAt != null && (value.PackageVersion!.Modules & reports) == reports)
-                && (value.PackageActivatedAt ?? value.StartDate) < requested.EndUtc && (value.EndDate == null || value.EndDate >= requested.StartUtc)
+        var periods = await owned.Where(PackageReportHistoryPolicy.GrantsReports()).Where(value =>
+                (value.PackageActivatedAt ?? value.StartDate) < requested.EndUtc && (value.EndDate == null || value.EndDate > requested.StartUtc)
                 && (value.SupersededAt == null || value.SupersededAt > requested.StartUtc)
                 && (value.PackageTerminatedAt == null || value.PackageTerminatedAt > requested.StartUtc))
             .Select(value => new { Start = value.PackageActivatedAt ?? value.StartDate,
@@ -50,15 +46,25 @@ public sealed class PackageReportPeriodAccess(IRestaurantContractRepository cont
             .Where(value => value.Start < value.End).OrderBy(value => value.Start).ToArray();
         if (bounds.Length == 0)
             throw new ForbiddenException(ErrorCode.PackageModuleUnavailable);
-        var start = bounds[0].Start;
-        var end = bounds[0].End;
+        var windows = new List<DashboardReportWindow> { new(bounds[0].Start, bounds[0].End) };
         foreach (var current in bounds.Skip(1))
         {
-            if (current.Start > end)
-                throw new BadRequestException(ErrorCode.PackageReportPeriodsSeparated);
-            if (current.End > end)
-                end = current.End;
+            var last = windows[^1];
+            if (current.Start > last.EndUtc)
+                windows.Add(new(current.Start, current.End));
+            else if (current.End > last.EndUtc)
+                windows[^1] = last with { EndUtc = current.End };
         }
+        if (windows.Count > 1)
+            throw new BadRequestException(ErrorCode.PackageReportPeriodsSeparated,
+                new DashboardReportAccessOptions(requested.From, requested.To, requested.TimeZone, dayStartHour, windows));
+        return Slice(requested, dayStartHour, windows[0]) with { IsPackageRestricted = true };
+    }
+
+    /// <summary>UTC sərhədlərini günə yuvarlaqlaşdırmadan saxlayır və icazəsiz əvvəlki dövr müqayisəsi yaratmır.</summary>
+    public static DashboardPeriod Slice(DashboardPeriod requested, int dayStartHour, DashboardReportWindow window)
+    {
+        var (start, end) = window;
         return requested with
         {
             From = ReportDay(start, requested.TimeZone, dayStartHour),

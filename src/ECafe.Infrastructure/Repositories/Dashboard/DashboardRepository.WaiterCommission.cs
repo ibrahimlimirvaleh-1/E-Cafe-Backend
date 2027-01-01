@@ -24,15 +24,22 @@ public sealed partial class DashboardRepository
         return new([], waiters, []);
     }
 
-    /// <summary>Tarixi faiz yazılarını canlı maliyyə scope-u və uyğun bağlanmış sessiya ilə məhdudlaşdırır.</summary>
+    /// <summary>Tarixi faiz yazılarını uyğun sessiya və həmin anda qüvvədə olan hesabat hüququ ilə məhdudlaşdırır.</summary>
     private IQueryable<ECafe.Domain.Entities.Order> CommissionOrders(DashboardScope scope)
     {
         if (scope.IsTest) throw new BadRequestException(ErrorCode.DashboardFilterInvalid);
         var restaurants = Restaurants(scope).Select(restaurant => restaurant.Id);
-        return db.Orders.AsNoTracking().Where(order => restaurants.Contains(order.RestaurantId) &&
+        var orders = db.Orders.AsNoTracking().Where(order => restaurants.Contains(order.RestaurantId) &&
             order.CommissionAccruedAt != null && order.CommissionWaiterId != null && order.CommissionRatePercent != null &&
             order.TableSession != null && order.TableSession.RestaurantId == order.RestaurantId &&
             order.TableSession.TableId == order.TableId && order.TableSession.ClosedAt == order.CommissionAccruedAt);
+        if (!scope.RestrictReportHistoryToPackage) return orders;
+        var terms = HistoricalReportTerms();
+        return orders.Where(order => terms.Any(term => term.RestaurantId == order.RestaurantId &&
+            order.CommissionAccruedAt >= (term.PackageActivatedAt ?? term.StartDate) &&
+            (term.EndDate == null || order.CommissionAccruedAt < term.EndDate) &&
+            (term.SupersededAt == null || order.CommissionAccruedAt < term.SupersededAt) &&
+            (term.PackageTerminatedAt == null || order.CommissionAccruedAt < term.PackageTerminatedAt)));
     }
 
     /// <summary>Bağlanış dövründə yaranmış faizi yalnız saxlanmış təqdimat bazası və dərəcə ilə oxuyur; köhnə satışlara cari faiz tətbiq etmir.</summary>
