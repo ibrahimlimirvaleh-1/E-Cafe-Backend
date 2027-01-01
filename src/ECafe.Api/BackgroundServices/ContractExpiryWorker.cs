@@ -1,3 +1,4 @@
+using ECafe.Application.Services.RestaurantContract;
 using ECafe.Application.Services.RestaurantContract.Abstract;
 
 namespace ECafe.Api.BackgroundServices
@@ -8,16 +9,20 @@ namespace ECafe.Api.BackgroundServices
         private readonly ILogger<ContractExpiryWorker> _logger;
         private readonly TimeSpan _interval;
         private readonly int _batchSize;
+        private readonly TimeProvider _clock;
 
         public ContractExpiryWorker(
             IServiceScopeFactory scopeFactory,
             IConfiguration configuration,
-            ILogger<ContractExpiryWorker> logger)
+            ILogger<ContractExpiryWorker> logger,
+            TimeProvider clock)
         {
             _scopeFactory = scopeFactory;
             _logger = logger;
+            _clock = clock;
             _interval = TimeSpan.FromMinutes(
                 configuration.GetValue("ContractExpiry:IntervalMinutes", 60));
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(_interval, TimeSpan.Zero);
             _batchSize = configuration.GetValue("ContractExpiry:BatchSize", 100);
         }
 
@@ -25,12 +30,13 @@ namespace ECafe.Api.BackgroundServices
         {
             try
             {
-                await ProcessAsync(stoppingToken);
-
-                using var timer = new PeriodicTimer(_interval);
-                while (await timer.WaitForNextTickAsync(stoppingToken))
+                while (!stoppingToken.IsCancellationRequested)
                 {
+                    var startedAt = _clock.GetUtcNow().UtcDateTime;
                     await ProcessAsync(stoppingToken);
+                    var delay = ContractCalendar.NextCheckUtc(startedAt, _interval) - _clock.GetUtcNow().UtcDateTime;
+                    if (delay > TimeSpan.Zero)
+                        await Task.Delay(delay, _clock, stoppingToken);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

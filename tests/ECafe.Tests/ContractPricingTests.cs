@@ -1,12 +1,45 @@
 using ECafe.Application.Common.Exceptions;
 using ECafe.Application.Services.Packages;
+using ECafe.Application.Services.RestaurantContract;
 using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
 using Xunit;
 
 namespace ECafe.Tests;
 
 public sealed class ContractPricingTests
 {
+    [Fact]
+    public void ContractWorkerDoesNotWaitForTheRegularTickAcrossBakuMidnight()
+    {
+        var day = new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var midnight = new DateTime(2026, 12, 31, 20, 0, 0, DateTimeKind.Utc);
+        var interval = TimeSpan.FromHours(1);
+        Assert.Equal(midnight, ContractCalendar.MidnightUtc(day));
+        Assert.Equal(day, ContractCalendar.DateToken(midnight));
+        Assert.Equal(midnight, ContractCalendar.NextCheckUtc(midnight.AddMinutes(-17), interval));
+        Assert.Equal(midnight.AddHours(-1), ContractCalendar.NextCheckUtc(midnight.AddHours(-2), interval));
+        Assert.Equal(midnight.AddHours(1), ContractCalendar.NextCheckUtc(midnight, interval));
+    }
+
+    [Fact]
+    public void ContractExpiryPolicyKeepsTheUnpricedEqualityAndOpenEndedRules()
+    {
+        var cutoff = new DateTime(2026, 12, 31, 20, 0, 0, DateTimeKind.Utc);
+        var legacy = new ECafe.Domain.Entities.RestaurantContract { EndDate = cutoff };
+        var priced = new ECafe.Domain.Entities.RestaurantContract { EndDate = cutoff, PackageFee = 169m };
+        var open = new ECafe.Domain.Entities.RestaurantContract();
+        var ended = RestaurantContractEndPolicy.EndedAt(cutoff).Compile();
+        var active = RestaurantContractEndPolicy.NotEndedAt(cutoff).Compile();
+        Assert.True(active(legacy));
+        Assert.True(active(open));
+        Assert.False(active(priced));
+        Assert.True(ended(priced));
+        Assert.False(RestaurantContractEndPolicy.HasEnded(legacy, cutoff));
+        Assert.False(ended(open));
+        Assert.True(RestaurantContractEndPolicy.HasEnded(legacy, cutoff.AddSeconds(1)));
+    }
+
     [Fact]
     public void TwoMonthsAndOneCaptureUseThePublishedRate()
     {

@@ -2,6 +2,7 @@ using ECafe.Application.Repositories.Restaurant;
 using ECafe.Application.Repositories.RestaurantContract;
 using ECafe.Domain.Enums;
 using ECafe.Domain.Exceptions;
+using ECafe.Domain.Policies;
 using Microsoft.EntityFrameworkCore;
 using ContractEntity = ECafe.Domain.Entities.RestaurantContract;
 
@@ -56,7 +57,7 @@ public sealed class RestaurantPackageAccess(IRestaurantContractRepository contra
     private IQueryable<ContractEntity> ActiveContracts()
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        return contracts.Query(value => value.StatusId == StatusIds.Contract(ContractStatus.Active) &&
-            (value.EndDate == null || value.EndDate >= now));
+        return contracts.Query(value => value.StatusId == StatusIds.Contract(ContractStatus.Active))
+            .Where(RestaurantContractEndPolicy.NotEndedAt(now));
     }
 }

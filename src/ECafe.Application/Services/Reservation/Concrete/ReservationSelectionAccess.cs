@@ -59,11 +59,12 @@ public sealed class ReservationSelectionAccess(IUserRepository users, IUserRefre
         await RequireAsync(null, token);
     }
 
-    /// <summary>Yazi/capability ucun aktiv restoran-muqavile serhedini yoxlayir; tarixi own-selection oxunusunu itirmir.</summary>
+    /// <summary>Yazı üçün qiymətli müqavilənin bitmə anını istisna edir; əvvəlki seçimin oxunması dəyişmir.</summary>
     public Task<bool> RestaurantAvailableAsync(int restaurantId, CancellationToken token)
     {
         var now = clock.GetUtcNow().UtcDateTime;
         return restaurants.Query(row => row.Id == restaurantId && row.IsActive && row.Contracts.Any(contract => !contract.IsDeleted &&
-            contract.StatusId == StatusIds.Contract(ContractStatus.Active) && (!contract.EndDate.HasValue || contract.EndDate >= now))).AnyAsync(token);
+            contract.StatusId == StatusIds.Contract(ContractStatus.Active) && (contract.EndDate == null ||
+                contract.EndDate > now || (contract.PackageFee == null && contract.EndDate == now)))).AnyAsync(token);
     }
 }
