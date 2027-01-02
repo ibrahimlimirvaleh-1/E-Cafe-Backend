@@ -32,6 +32,14 @@ namespace ECafe.Infrastructure.Repositories.File
         }
 
         public Task<Domain.Entities.File?> GetWithUsageByIdAsync(int fileId)
+            => UsageByIdQuery().FirstOrDefaultAsync(file => file.Id == fileId);
+
+        /// <summary>Fayl endirildikdən sonra aidiyyətləri əvvəlki izlənmiş nüsxədən deyil, cari bazadan oxuyur.</summary>
+        public Task<Domain.Entities.File?> GetCurrentDownloadUsageAsync(int fileId, CancellationToken token)
+            => UsageByIdQuery().AsNoTracking().FirstOrDefaultAsync(file => file.Id == fileId, token);
+
+        /// <summary>Hər iki fayl oxunuşunda giriş siyasətinin ehtiyac duyduğu aidiyyətləri yükləyir.</summary>
+        private IQueryable<Domain.Entities.File> UsageByIdQuery()
             => _context.Files
                 .Include(file => file.TablePanoramas)
                 .Include(file => file.FeedbackEntries)
@@ -46,8 +54,7 @@ namespace ECafe.Infrastructure.Repositories.File
                     .ThenInclude(proof => proof.Reservation)
                 .Include(file => file.ReservationRefundTransferProofs)
                     .ThenInclude(transfer => transfer.ReservationRefund)
-                        .ThenInclude(refund => refund.Reservation)
-                .FirstOrDefaultAsync(file => file.Id == fileId);
+                        .ThenInclude(refund => refund.Reservation);
 
         public Task<Domain.Entities.File?> GetWithUsageByTokenAsync(string token)
             => _context.Files

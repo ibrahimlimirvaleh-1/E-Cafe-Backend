@@ -35,6 +35,7 @@ public sealed class CustomerFeedbackController(ICustomerFeedbackService service)
         => Ok(await service.EntriesAsync(new("customer"), id, afterSequence, token));
 
     [HttpGet(FeedbackRoutes.CustomerImage)]
+    [BufferedFileDownload]
     public async Task<IActionResult> Image(int id, int entryId, CancellationToken token)
     {
         var image = await service.ImageAsync(new("customer"), id, entryId, token);

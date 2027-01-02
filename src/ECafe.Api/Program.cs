@@ -341,9 +341,10 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("EcafeCors");
 app.UseAuthentication();
+app.UseWhen(RateLimitingServiceCollectionExtensions.ShouldLimitBeforeSession, branch => branch.UseRateLimiter());
 app.UseMiddleware<ActiveUserMiddleware>();
 app.UseMiddleware<AdminMfaMiddleware>();
-app.UseRateLimiter();
+app.UseWhen(context => !RateLimitingServiceCollectionExtensions.ShouldLimitBeforeSession(context), branch => branch.UseRateLimiter());
 app.UseAuthorization();
 
 app.MapControllers();
