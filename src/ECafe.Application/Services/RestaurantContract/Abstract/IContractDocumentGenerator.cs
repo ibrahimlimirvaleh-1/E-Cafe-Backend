@@ -6,5 +6,6 @@ namespace ECafe.Application.Services.RestaurantContract.Abstract
     {
         GeneratedContractDocument Generate(RestaurantContractDocumentData data);
         byte[] CreateOwnerApprovedCopy(byte[] original, string contractNumber, DateTime approvedAtUtc);
+        byte[] PrepareOfficialRead(byte[] original, string contractNumber, DateTime? approvedAtUtc);
     }
 }

@@ -40,12 +40,21 @@ namespace ECafe.Tests;
 public sealed partial class MobileAuthPostgresTests
 {
     [StockPostgresFact]
-    public async Task ContractOwnerApprovalHttpStampsOnlyTheApprovedPrivateDocument()
+    public Task ContractOwnerApprovalHttpStampsOnlyTheApprovedPrivateDocument()
+        => AssertOwnerApprovalDocumentReadAsync(legacyLogo: false);
+
+    [StockPostgresFact]
+    public Task ContractOfficialReadHttpUpdatesLegacyLogoAndPreservesApproval()
+        => AssertOwnerApprovalDocumentReadAsync(legacyLogo: true);
+
+    /// <summary>Sahibkar və adminin rəsmi PDF yolunu həm cari, həm də köhnə loqolu sintetik sənədlə yoxlayır.</summary>
+    private static async Task AssertOwnerApprovalDocumentReadAsync(bool legacyLogo)
     {
         await using var fixture = await FeedbackFixtureAsync();
         var generator = new ContractDocumentGenerator();
         var terms = ContractDocumentGeneratorTests.V3Contract(false);
-        var original = generator.Generate(terms).Bytes;
+        var original = legacyLogo ? ContractPdfOfficialReadTests.ReadFixture(ContractPdfOfficialReadTests.LegacySingle)
+            : generator.Generate(terms).Bytes;
         var originalSnapshot = original.ToArray();
         var adminOriginal = generator.Generate(ContractDocumentGeneratorTests.V3Contract(true)).Bytes;
         var approvedCandidate = ContractPdfFile(original, "owner-approval-pdf");
@@ -70,7 +79,8 @@ public sealed partial class MobileAuthPostgresTests
         }
 
         var storage = new Mock<IMinioService>(MockBehavior.Strict);
-        storage.Setup(value => value.GetFileAsync(approvedCandidate.Token)).ReturnsAsync(() => new GetFileResponse(original, "application/pdf"));
+        var storedResponse = new GetFileResponse(original, "application/pdf");
+        storage.Setup(value => value.GetFileAsync(approvedCandidate.Token)).ReturnsAsync(storedResponse);
         storage.Setup(value => value.GetFileAsync(adminOnly.Token)).ReturnsAsync(() => new GetFileResponse(adminOriginal, "application/pdf"));
         using var processor = new ImageProcessingManager(new ConfigurationBuilder().Build());
         await using var app = await PanoramaHostAsync(fixture, processor, configure: services =>
@@ -120,7 +130,10 @@ public sealed partial class MobileAuthPostgresTests
         using var pendingView = await client.GetAsync(fileRoute + "/view");
         Assert.True(pendingView.IsSuccessStatusCode, await pendingView.Content.ReadAsStringAsync());
         var pendingBytes = await pendingView.Content.ReadAsByteArrayAsync();
-        Assert.Equal(originalSnapshot, pendingBytes);
+        if (legacyLogo)
+            ContractPdfOfficialReadTests.AssertCurrentLogo(pendingBytes, 1);
+        else
+            Assert.Equal(originalSnapshot, pendingBytes);
         Assert.True(pendingView.Headers.CacheControl is { Private: true, NoStore: true });
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/v1/files/{adminOnly.Id}/view")).StatusCode);
 
@@ -128,6 +141,7 @@ public sealed partial class MobileAuthPostgresTests
         using var approval = await client.PostAsJsonAsync(approveRoute, acceptance);
         Assert.True(approval.IsSuccessStatusCode, await approval.Content.ReadAsStringAsync());
         DateTime approvedAt;
+        string beforeRead;
         await using (var db = fixture.Context())
         {
             var persisted = await db.RestaurantContracts.SingleAsync(row => row.Id == pending.Id);
@@ -136,41 +150,95 @@ public sealed partial class MobileAuthPostgresTests
             Assert.Equal(1006, persisted.SignedByUserId);
             approvedAt = Assert.IsType<DateTime>(persisted.SignedAt);
             Assert.InRange(approvedAt, beforeApprovalUtc, DateTime.UtcNow);
+            beforeRead = await ReadOfficialDocumentStateAsync(db, pending.Id);
         }
 
         using var ownerView = await client.GetAsync(fileRoute + "/view");
         ownerView.EnsureSuccessStatusCode();
         Assert.True(ownerView.Headers.CacheControl is { Private: true, NoStore: true });
+        Assert.Equal("inline", ownerView.Content.Headers.ContentDisposition?.DispositionType);
         var stamped = await ownerView.Content.ReadAsByteArrayAsync();
         Assert.False(stamped.SequenceEqual(originalSnapshot));
         FeedbackHttpActor(client, 1005);
         using var adminDownload = await client.GetAsync(fileRoute + "/download");
         adminDownload.EnsureSuccessStatusCode();
+        Assert.Equal("attachment", adminDownload.Content.Headers.ContentDisposition?.DispositionType);
         var downloaded = await adminDownload.Content.ReadAsByteArrayAsync();
         Assert.False(downloaded.SequenceEqual(originalSnapshot));
+        ContractPdfOfficialReadTests.AssertSamePageContent(stamped, downloaded);
         foreach (var bytes in new[] { stamped, downloaded })
         {
             using var pdf = PdfReader.Open(new MemoryStream(bytes), PdfDocumentOpenMode.Import);
             Assert.Equal(1, pdf.PageCount);
+            if (legacyLogo)
+            {
+                ContractPdfOfficialReadTests.AssertCurrentLogo(bytes, 1);
+                Assert.True(pdf.Pages[0].Contents.Elements.Count > 1);
+            }
         }
         Assert.Equal(originalSnapshot, original);
+        Assert.Same(original, storedResponse.Bytes);
+        Assert.Null(storedResponse.FileName);
 
         await using (var db = fixture.Context())
         {
+            Assert.Equal(beforeRead, await ReadOfficialDocumentStateAsync(db, pending.Id));
             var persisted = await db.RestaurantContracts.SingleAsync(row => row.Id == pending.Id);
             persisted.OwnerApprovedDocumentFileId = adminOnly.Id;
             await db.SaveChangesAsync();
         }
-        Assert.Equal(originalSnapshot, await client.GetByteArrayAsync(fileRoute + "/download"));
+        var withoutApproval = await client.GetByteArrayAsync(fileRoute + "/download");
+        if (legacyLogo)
+        {
+            ContractPdfOfficialReadTests.AssertCurrentLogo(withoutApproval, 1);
+            using var pdf = PdfReader.Open(new MemoryStream(withoutApproval), PdfDocumentOpenMode.Import);
+            Assert.Single(pdf.Pages[0].Contents.Elements);
+        }
+        else
+            Assert.Equal(originalSnapshot, withoutApproval);
+
+        if (legacyLogo)
+        {
+            storage.Setup(value => value.GetFileAsync(approvedCandidate.Token)).Returns(async () =>
+            {
+                await using var db = fixture.Context();
+                var persisted = await db.RestaurantContracts.SingleAsync(row => row.Id == pending.Id);
+                persisted.FileId = null;
+                await db.SaveChangesAsync();
+                return storedResponse;
+            });
+            using var detachedRead = await client.GetAsync(fileRoute + "/view");
+            Assert.Equal(HttpStatusCode.NotFound, detachedRead.StatusCode);
+        }
 
         var directory = Environment.GetEnvironmentVariable("ECAFE_OWNER_APPROVAL_PREVIEW_DIRECTORY");
         if (!string.IsNullOrWhiteSpace(directory))
         {
-            await System.IO.File.WriteAllBytesAsync(Path.Combine(directory, "contract-v3-pending.pdf"), pendingBytes);
-            await System.IO.File.WriteAllBytesAsync(Path.Combine(directory, "contract-v3-approved.pdf"), stamped);
-            await System.IO.File.WriteAllTextAsync(Path.Combine(directory, "approval-evidence.json"),
+            var prefix = legacyLogo ? "official-legacy" : "contract-v3";
+            await System.IO.File.WriteAllBytesAsync(Path.Combine(directory, $"{prefix}-pending.pdf"), pendingBytes);
+            await System.IO.File.WriteAllBytesAsync(Path.Combine(directory, $"{prefix}-approved.pdf"), stamped);
+            if (legacyLogo)
+                await System.IO.File.WriteAllBytesAsync(Path.Combine(directory, $"{prefix}-download.pdf"), downloaded);
+            var evidence = legacyLogo ? "official-legacy-evidence.json" : "approval-evidence.json";
+            await System.IO.File.WriteAllTextAsync(Path.Combine(directory, evidence),
                 JsonSerializer.Serialize(new { terms.ContractNumber, ApprovedAtUtc = approvedAt }));
         }
+    }
+
+    /// <summary>Faylın oxunmasından əvvəl və sonra müqavilə və audit vəziyyətini eyni ölçüdə müqayisə etmək üçündür.</summary>
+    private static async Task<string> ReadOfficialDocumentStateAsync(ECafeDbContext db, int contractId)
+    {
+        var state = await db.RestaurantContracts.AsNoTracking().Where(value => value.Id == contractId).Select(value => new
+        {
+            value.RestaurantId, value.ContractNumber, value.FileId, value.OwnerApprovedDocumentFileId,
+            value.Amount, value.PackageFee, value.PanoramaCaptureFee, value.CommissionPercent,
+            value.StartDate, value.EndDate, value.StatusId, value.SignedAt, value.SignedByUserId,
+            value.PackageVersionId, value.PackageNameSnapshot
+        }).SingleAsync();
+        return JsonSerializer.Serialize(new
+        {
+            state, files = await db.Set<StoredFile>().CountAsync(), audit = await db.AuditLogs.CountAsync()
+        });
     }
 
     /// <summary>Yalnız sintetik testdə normal sahibkar iş axınına aid qaydanı və məxfi fayl tipini təmin edir.</summary>

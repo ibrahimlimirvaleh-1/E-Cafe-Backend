@@ -8,6 +8,7 @@ using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
+using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 using PdfTable = MigraDoc.DocumentObjectModel.Tables.Table;
 
@@ -44,18 +45,58 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
 
     /// <summary>Yalnız sistemin A4 müqaviləsindəki boş başlıq sahəsinə təsdiq nişanı çəkir; orijinal baytları saxlayır.</summary>
     public byte[] CreateOwnerApprovedCopy(byte[] original, string contractNumber, DateTime approvedAtUtc)
+        => RenderExistingDocument(original, contractNumber, approvedAtUtc, refreshLogo: false);
+
+    /// <summary>Rəsmi baxış və endirmə üçün yalnız tanınmış köhnə loqonu və bağlı sahibkar ştampını yaddaşda tətbiq edir.</summary>
+    public byte[] PrepareOfficialRead(byte[] original, string contractNumber, DateTime? approvedAtUtc)
+        => RenderExistingDocument(original, contractNumber, approvedAtUtc, refreshLogo: true);
+
+    /// <summary>Qorunan sənədi dəyişmir; uyğun sənədi şərtləri yaratmadan açır və yalnız cavab baytlarını yazır.</summary>
+    private static byte[] RenderExistingDocument(byte[] original, string contractNumber, DateTime? approvedAtUtc, bool refreshLogo)
+    {
+        if (!ContractPdfReadSafety.CanInspect(original))
+            return original;
+        using var source = new MemoryStream(original, writable: false);
+        try
+        {
+            using var pdf = ContractPdfReadSafety.OpenUnsigned(source, DocumentTitle(contractNumber));
+            if (pdf is null)
+                return original;
+            var modified = refreshLogo && LegacyContractLogo.TryReplace(pdf, Logo);
+            if (approvedAtUtc.HasValue && ContractPdfReadSafety.IsA4Portrait(pdf.Pages[0]))
+            {
+                AddApprovalStamp(pdf.Pages[0], contractNumber, approvedAtUtc.Value);
+                modified = true;
+            }
+            if (!modified)
+                return original;
+
+            PreserveStoredDocumentMetadata(pdf, original);
+            using var output = new MemoryStream();
+            pdf.Save(output, false);
+            return output.ToArray();
+        }
+        catch (Exception error) when (ContractPdfReadSafety.IsUnsupportedPdfError(error))
+        {
+            return original;
+        }
+    }
+
+    /// <summary>PDFsharp-ın oxuma zamanı dəyişdirdiyi sənədin tarixi metadata-sını bərpa edir.</summary>
+    private static void PreserveStoredDocumentMetadata(PdfDocument pdf, byte[] original)
+    {
+        using var input = new MemoryStream(original, writable: false);
+        using var stored = PdfReader.Open(input, PdfDocumentOpenMode.Import);
+        if (stored.Info.Elements["/ModDate"] is { } modificationDate)
+            pdf.Info.Elements["/ModDate"] = modificationDate.Clone();
+        else
+            pdf.Info.Elements.Remove("/ModDate");
+    }
+
+    /// <summary>Saxlanmış sahibkar təsdiqinin vaxtını və nömrəsini mövcud başlıq sahəsində göstərir.</summary>
+    private static void AddApprovalStamp(PdfPage page, string contractNumber, DateTime approvedAtUtc)
     {
         EnsureFontsRegistered();
-        using var source = new MemoryStream(original, writable: false);
-        using var pdf = PdfReader.Open(source, PdfDocumentOpenMode.Modify);
-        if (pdf.PageCount == 0 || pdf.Internals.Catalog.Elements.ContainsKey("/AcroForm") || pdf.Info.Author != "E-Cafe" ||
-            pdf.Info.Title != DocumentTitle(contractNumber))
-            return original;
-
-        var page = pdf.Pages[0];
-        if (Math.Abs(page.Width.Point - 595.28) > 1 || Math.Abs(page.Height.Point - 841.89) > 1)
-            return original;
-
         var local = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(approvedAtUtc, DateTimeKind.Utc),
             TimeZoneInfo.FindSystemTimeZoneById(RestaurantDefaults.TimeZone));
         using (var graphics = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append))
@@ -75,10 +116,6 @@ public sealed class ContractDocumentGenerator : IContractDocumentGenerator
             graphics.DrawString($"{local.ToString("dd.MM.yyyy HH:mm:ss", Azerbaijani)} (Bakı vaxtı)", detail, ink,
                 new XRect(left + 8, top + 28, width - 16, 11), XStringFormats.TopLeft);
         }
-
-        using var output = new MemoryStream();
-        pdf.Save(output, false);
-        return output.ToArray();
     }
 
     /// <summary>Sənəd və PDF rəsminin rəng palitrasını eyni saxlayır.</summary>

@@ -46,29 +46,32 @@ namespace ECafe.Application.Features.Queries.File
             var response = await _minioService.GetFileAsync(storageToken);
             if (panorama)
                 await EnsurePanoramaStillReadableAsync(file.Id, storageToken, cancellationToken);
+            var bytes = response.Bytes;
             if (file.FileTypeId == (int)FileTypeCode.ContractDocument && file.FileType is { IsPublic: false } &&
                 file.RestaurantContracts.Count == 1 && response.ContentType == "application/pdf")
-                response.Bytes = await ApplyContractApprovalAsync(file, response.Bytes, cancellationToken);
-            response.FileName = $"{file.Name}{file.Extension}";
-            return response;
+                bytes = await PrepareContractReadAsync(file, bytes, cancellationToken);
+            return new GetFileResponse(bytes, response.ContentType, $"{file.Name}{file.Extension}", response.Url);
         }
 
-        /// <summary>Storage cavabından sonra yalnız eyni, sahibkarın təsdiqlədiyi müqavilə faylı üçün ötəri ştamplı nüsxə hazırlayır.</summary>
-        private async Task<byte[]> ApplyContractApprovalAsync(Domain.Entities.File file, byte[] original, CancellationToken token)
+        /// <summary>Storage oxunuşundan sonra eyni məxfi müqaviləni və canlı icazəni yoxlayır, PDF cavabını yazısız hazırlayır.</summary>
+        private async Task<byte[]> PrepareContractReadAsync(Domain.Entities.File file, byte[] original, CancellationToken token)
         {
             var contract = file.RestaurantContracts.Single();
-            var approval = await _fileRepository.Query(value => value.Id == file.Id && value.Token == file.Token)
+            var current = await _fileRepository.Query(value => value.Id == file.Id && value.Token == file.Token &&
+                    value.FileTypeId == (int)FileTypeCode.ContractDocument && !value.FileType!.IsPublic)
                 .SelectMany(value => value.RestaurantContracts)
-                .Where(value => value.Id == contract.Id && value.RestaurantId == contract.RestaurantId &&
-                    value.OwnerApprovedDocumentFileId == file.Id && value.SignedAt.HasValue && value.SignedByUserId.HasValue)
-                .Select(value => new { value.ContractNumber, ApprovedAt = value.SignedAt!.Value })
-                .SingleOrDefaultAsync(token);
-            if (approval is null)
-                return original;
+                .Select(value => new
+                {
+                    value.Id, value.RestaurantId, value.ContractNumber,
+                    ApprovedAt = value.OwnerApprovedDocumentFileId == file.Id && value.SignedByUserId.HasValue ? value.SignedAt : null
+                })
+                .Take(2).ToListAsync(token);
+            if (current.Count != 1 || current[0].Id != contract.Id || current[0].RestaurantId != contract.RestaurantId)
+                throw new NotFoundException(ErrorCode.FileNotFound);
 
             await _fileAccessPolicy.EnsureCurrentUserCanAccessAsync(file);
             token.ThrowIfCancellationRequested();
-            return _contractDocuments.CreateOwnerApprovedCopy(original, approval.ContractNumber, approval.ApprovedAt);
+            return _contractDocuments.PrepareOfficialRead(original, current[0].ContractNumber, current[0].ApprovedAt);
         }
 
         /// <summary>Storage gözləməsindən sonra private panoramanın cari fayl kimliyini, bağlanmamasını və canlı admin hüququnu yenidən yoxlayır; storage üçün DB kilidi saxlamır.</summary>
