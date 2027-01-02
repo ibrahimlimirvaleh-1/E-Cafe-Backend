@@ -16,6 +16,7 @@ namespace ECafe.Infrastructure.Services.MinIO
 {
     public class MinioManager : BaseManager, IMinioService
     {
+        private const int MaxBufferedDownloadBytes = 32 * 1024 * 1024;
         private readonly IMinioClient _minioClient;
         private readonly string _bucket;
         private readonly string? _publicBaseUrl;
@@ -51,24 +52,42 @@ namespace ECafe.Infrastructure.Services.MinIO
 
 
 
+        /// <summary>Obyektin ölçüsünü əvvəl yoxlayır və onu ikinci tam nüsxə yaratmadan məhdud buferə oxuyur.</summary>
         public async Task<GetFileResponse> GetFileAsync(string token)
         {
             ValidateFileToken(token);
+            var cancellationToken = HttpContextAccessor.HttpContext?.RequestAborted ?? CancellationToken.None;
 
             return await ExecuteMinioAsync("download file", async () =>
             {
-                await EnsureBucketExistsAsync();
+                await EnsureBucketExistsAsync(cancellationToken);
 
-                var contentType = await GetFileContentTypeAsync(token);
-                var destination = new MemoryStream();
+                var status = await _minioClient.StatObjectAsync(new StatObjectArgs()
+                    .WithBucket(_bucket)
+                    .WithObject(token), cancellationToken);
+                if (status is null)
+                    throw new NotFoundException(ErrorCode.FileNotFound);
+                if (status.Size is < 0 or > MaxBufferedDownloadBytes)
+                    throw new ServiceUnavailableException(ErrorCode.FileStorageUnavailable);
+
+                byte[]? contents = null;
                 var getObjectArgs = new GetObjectArgs()
                     .WithBucket(_bucket)
                     .WithObject(token)
-                    .WithCallbackStream(stream => stream.CopyTo(destination));
+                    .WithCallbackStream(async (stream, readToken) =>
+                    {
+                        var buffer = GC.AllocateUninitializedArray<byte>((int)status.Size);
+                        await stream.ReadExactlyAsync(buffer.AsMemory(), readToken);
+                        if (await stream.ReadAsync(new byte[1].AsMemory(), readToken) != 0)
+                            throw new IOException("Stored object exceeded its declared size.");
+                        contents = buffer;
+                    });
 
-                await _minioClient.GetObjectAsync(getObjectArgs);
-
-                return new GetFileResponse(destination.ToArray(), contentType);
+                await _minioClient.GetObjectAsync(getObjectArgs, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (contents is null)
+                    throw new IOException("Stored object content was not read.");
+                return new GetFileResponse(contents, status.ContentType);
             }, token);
         }
 
@@ -176,29 +195,30 @@ namespace ECafe.Infrastructure.Services.MinIO
             }, token);
         }
 
-        private async Task EnsureBucketExistsAsync()
+        /// <summary>Anbar hazır olduqdan sonra əlavə yoxlamanı buraxır və ləğv olunan endirməni gözlətmir.</summary>
+        private async Task EnsureBucketExistsAsync(CancellationToken cancellationToken = default)
         {
             if (_bucketExists)
                 return;
 
-            await _bucketLock.WaitAsync();
+            await _bucketLock.WaitAsync(cancellationToken);
             try
             {
                 if (_bucketExists)
                     return;
 
-                if (!await IsBucketExists(_bucket))
+                if (!await IsBucketExists(_bucket, cancellationToken))
                 {
                     var makeBucketArgs = new MakeBucketArgs()
                         .WithBucket(_bucket);
 
                     try
                     {
-                        await _minioClient.MakeBucketAsync(makeBucketArgs);
+                        await _minioClient.MakeBucketAsync(makeBucketArgs, cancellationToken);
                     }
-                    catch
+                    catch when (!cancellationToken.IsCancellationRequested)
                     {
-                        if (!await IsBucketExists(_bucket))
+                        if (!await IsBucketExists(_bucket, cancellationToken))
                             throw;
                     }
                 }
@@ -211,24 +231,12 @@ namespace ECafe.Infrastructure.Services.MinIO
             }
         }
 
-        private async Task<bool> IsBucketExists(string bucketName)
+        /// <summary>MinIO anbarının mövcudluğunu sorğunun ləğv siqnalı ilə yoxlayır.</summary>
+        private async Task<bool> IsBucketExists(string bucketName, CancellationToken cancellationToken)
         {
             var bucketExistsArgs = new BucketExistsArgs().WithBucket(bucketName);
-            bool doesBucketExist = await _minioClient.BucketExistsAsync(bucketExistsArgs);
+            bool doesBucketExist = await _minioClient.BucketExistsAsync(bucketExistsArgs, cancellationToken);
             return doesBucketExist;
-        }
-
-        private async Task<string> GetFileContentTypeAsync(string token)
-        {
-            var statObjectArgs = new StatObjectArgs()
-                .WithBucket(_bucket)
-                .WithObject(token);
-
-            var status = await _minioClient.StatObjectAsync(statObjectArgs);
-            if (status == null)
-                throw new NotFoundException(ErrorCode.FileNotFound);
-
-            return status.ContentType;
         }
 
         private async Task ExecuteMinioAsync(

@@ -15,6 +15,7 @@ namespace ECafe.Api.Controllers;
 public sealed class ProductAnnouncementController(IProductAnnouncementService service) : BaseController
 {
     [HttpGet(ApiRoutes.ProductAnnouncements.Image)]
+    [BufferedFileDownload]
     public async Task<IActionResult> Image([FromRoute] int id, [FromQuery] int version, CancellationToken cancellationToken)
     {
         var image = await service.ImageAsync(id, version, false, cancellationToken);

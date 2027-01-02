@@ -12,6 +12,8 @@ namespace ECafe.Application.Repositories.File
 
         Task<Domain.Entities.File?> GetWithUsageByIdAsync(int fileId);
 
+        Task<Domain.Entities.File?> GetCurrentDownloadUsageAsync(int fileId, CancellationToken token);
+
         Task<Domain.Entities.File?> GetWithUsageByTokenAsync(string token);
 
         Task<Domain.Entities.File?> GetPublicByTokenAsync(string token);

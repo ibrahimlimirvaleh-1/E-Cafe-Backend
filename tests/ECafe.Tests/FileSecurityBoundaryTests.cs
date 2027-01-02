@@ -50,17 +50,63 @@ public sealed class FileSecurityBoundaryTests
         var file = ContractFile();
         var repository = new Mock<IFileRepository>();
         repository.Setup(value => value.GetWithUsageByIdAsync(10)).ReturnsAsync(file);
+        repository.Setup(value => value.GetCurrentDownloadUsageAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(file);
         var storage = new Mock<IMinioService>();
         storage.Setup(value => value.GetFileAsync(file.Token)).ReturnsAsync(new GetFileResponse(new byte[] { 1 }, "application/pdf"));
-        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy, Mock.Of<IContractDocumentGenerator>());
+        var documents = new Mock<IContractDocumentGenerator>();
+        documents.Setup(value => value.PrepareOfficialRead(It.IsAny<byte[]>(), It.IsAny<string>(), null)).Returns(new byte[] { 2 });
+        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy, documents.Object);
         if (allowed)
         {
             var response = await handler.Handle(new DownloadFileQuery { FileId = 10 }, default);
             Assert.Equal("contract.pdf", response.FileName);
+            Assert.Equal(new byte[] { 2 }, response.Bytes);
         }
         else
             await Assert.ThrowsAsync<ForbiddenException>(() => handler.Handle(new DownloadFileQuery { FileId = 10 }, default));
         storage.Verify(value => value.GetFileAsync(It.IsAny<string>()), allowed ? Times.Once() : Times.Never());
+    }
+
+    [Fact]
+    public async Task ContractOfficeDocumentDoesNotReturnAfterMembershipIsRevokedDuringDownload()
+    {
+        using var services = Services(RoleCode.Owner, out var context);
+        var policy = new FileAccessPolicy(new HttpContextAccessor { HttpContext = context }, services.GetRequiredService<IAuthorizationService>());
+        var access = Mock.Get(services.GetRequiredService<IUserRestaurantAccessCache>());
+        var file = ContractFile(".docx");
+        var repository = new Mock<IFileRepository>();
+        repository.Setup(value => value.GetWithUsageByIdAsync(10)).ReturnsAsync(file);
+        repository.Setup(value => value.GetCurrentDownloadUsageAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(ContractFile(".docx"));
+        var storage = new Mock<IMinioService>();
+        storage.Setup(value => value.GetFileAsync(file.Token)).ReturnsAsync(() =>
+        {
+            access.Setup(value => value.GetActiveRoleIdAsync(5, 1)).ReturnsAsync((int?)null);
+            return new GetFileResponse([1], "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        });
+        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy, Mock.Of<IContractDocumentGenerator>());
+
+        await Assert.ThrowsAsync<ForbiddenException>(() => handler.Handle(new DownloadFileQuery { FileId = 10 }, default));
+        storage.Verify(value => value.GetFileAsync(file.Token), Times.Once);
+    }
+
+    [Fact]
+    public async Task ContractIsNotReturnedWhenItsRestaurantChangesDuringStorageRead()
+    {
+        using var services = Services(RoleCode.Owner, out var context);
+        var policy = new FileAccessPolicy(new HttpContextAccessor { HttpContext = context }, services.GetRequiredService<IAuthorizationService>());
+        var file = ContractFile(".docx");
+        var current = ContractFile(".docx");
+        current.RestaurantContracts.Single().RestaurantId = 2;
+        var repository = new Mock<IFileRepository>();
+        repository.Setup(value => value.GetWithUsageByIdAsync(10)).ReturnsAsync(file);
+        repository.Setup(value => value.GetCurrentDownloadUsageAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(current);
+        var storage = new Mock<IMinioService>();
+        storage.Setup(value => value.GetFileAsync(file.Token))
+            .ReturnsAsync(new GetFileResponse([1], "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+        var handler = new DownloadFileQueryHandler(repository.Object, storage.Object, policy, Mock.Of<IContractDocumentGenerator>());
+
+        await Assert.ThrowsAsync<NotFoundException>(() => handler.Handle(new DownloadFileQuery { FileId = 10 }, default));
+        storage.Verify(value => value.GetFileAsync(file.Token), Times.Once);
     }
 
     [Fact]
@@ -112,9 +158,10 @@ public sealed class FileSecurityBoundaryTests
     }
 
     /// <summary>Heç bir real sənəd və ya storage ünvanı olmayan məxfi test müqaviləsi yaradır.</summary>
-    private static StoredFile ContractFile() => new()
+    private static StoredFile ContractFile(string extension = ".pdf") => new()
     {
-        Id = 10, Name = "contract", Extension = ".pdf", Token = "synthetic-contract", FileTypeId = (int)FileTypeCode.ContractDocument,
-        RestaurantContracts = new List<RestaurantContract> { new() { RestaurantId = 1 } }
+        Id = 10, Name = "contract", Extension = extension, Token = "synthetic-contract", FileTypeId = (int)FileTypeCode.ContractDocument,
+        FileType = new FileType { Id = (int)FileTypeCode.ContractDocument, IsPublic = false },
+        RestaurantContracts = new List<RestaurantContract> { new() { Id = 10, RestaurantId = 1, ContractNumber = "test-contract" } }
     };
 }

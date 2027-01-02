@@ -36,6 +36,7 @@ public sealed class FeedbackOversightController(ICustomerFeedbackService service
         => Ok(await service.EntriesAsync(new("oversight", restaurantId), id, afterSequence, token));
 
     [HttpGet(FeedbackRoutes.OversightImage)]
+    [BufferedFileDownload]
     public async Task<IActionResult> Image(int id, int entryId, CancellationToken token, [FromQuery] int? restaurantId = null)
     {
         var image = await service.ImageAsync(new("oversight", restaurantId), id, entryId, token);

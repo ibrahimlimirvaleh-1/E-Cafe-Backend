@@ -19,23 +19,38 @@ public static class RateLimitingServiceCollectionExtensions
         var publicWindow = configuration.GetValue("RateLimiting:PublicRead:WindowSeconds", 60);
         var aggregatePublicLimit = configuration.GetValue<int?>("RateLimiting:PublicRead:AggregateIpPermitLimit")
             ?? configuration.GetValue("RateLimiting:PublicRead:PermitLimit", 60);
+        var concurrentDownloads = configuration.GetValue("RateLimiting:FileDownload:MaxConcurrentRequests", 8);
+        var queuedDownloads = configuration.GetValue("RateLimiting:FileDownload:MaxQueuedRequests", 24);
         if (publicWindow <= 0 || aggregatePublicLimit <= 0)
             throw new InvalidOperationException("Public read window and aggregate IP limit must be positive.");
+        if (concurrentDownloads is < 1 or > 64 || queuedDownloads is < 0 or > 128)
+            throw new InvalidOperationException("File download concurrency must be between 1 and 64 and queue size between 0 and 128.");
         services.AddRateLimiter(options =>
         {
             // İctimai sorğuların ümumi IP büdcəsi saxlanır; ayrıca istifadəçi büdcəsi shared Wi-Fi üçün tənzimlənə bilər.
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-            {
-                var policy = context.GetEndpoint()?.Metadata.GetOrderedMetadata<EnableRateLimitingAttribute>().LastOrDefault()?.PolicyName;
-                if (policy != RateLimitPolicyNames.PublicRead) return RateLimitPartition.GetNoLimiter("not-public");
-                return RateLimitPartition.GetFixedWindowLimiter(GetPartitionKey(context, false), _ => new FixedWindowRateLimiterOptions
+            options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+                PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 {
-                    PermitLimit = aggregatePublicLimit,
-                    Window = TimeSpan.FromSeconds(publicWindow),
-                    QueueLimit = 0,
-                    AutoReplenishment = true
-                });
-            });
+                    if (GetEndpointPolicy(context) != RateLimitPolicyNames.PublicRead)
+                        return RateLimitPartition.GetNoLimiter("not-public");
+                    return RateLimitPartition.GetFixedWindowLimiter(GetPartitionKey(context, false), _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = aggregatePublicLimit,
+                        Window = TimeSpan.FromSeconds(publicWindow),
+                        QueueLimit = 0,
+                        AutoReplenishment = true
+                    });
+                }),
+                PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                    GetEndpointPolicy(context) == RateLimitPolicyNames.FileDownload ||
+                    context.GetEndpoint()?.Metadata.GetMetadata<BufferedFileDownloadAttribute>() is not null
+                        ? RateLimitPartition.GetConcurrencyLimiter("buffered-download", _ => new ConcurrencyLimiterOptions
+                        {
+                            PermitLimit = concurrentDownloads,
+                            QueueLimit = queuedDownloads,
+                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                        })
+                        : RateLimitPartition.GetNoLimiter("not-a-download")));
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (context, cancellationToken) =>
             {
@@ -146,6 +161,18 @@ public static class RateLimitingServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>Seçilmiş kontent və fayl limitlərini sessiyanın DB yoxlamasından qabaq tətbiq edir; giriş və hesablaşma siyasətləri köhnə ardıcıllıqda qalır.</summary>
+    public static bool ShouldLimitBeforeSession(HttpContext context) => GetEndpointPolicy(context) is
+        RateLimitPolicyNames.PublicRead or RateLimitPolicyNames.FileDownload or RateLimitPolicyNames.FileUpload
+        or RateLimitPolicyNames.FeedbackRead or RateLimitPolicyNames.FeedbackWrite or RateLimitPolicyNames.ProductAnnouncements
+        or RateLimitPolicyNames.EmailChangeRequest or RateLimitPolicyNames.EmailChangeConfirm
+        or RateLimitPolicyNames.CustomerAccountDeletion or RateLimitPolicyNames.MobileRelease;
+
+    /// <summary>Action səviyyəsindəki limit sinif səviyyəsindəki limitdən üstündür; qərar route metadata-sından verilir.</summary>
+    private static string? GetEndpointPolicy(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetOrderedMetadata<EnableRateLimitingAttribute>().LastOrDefault()?.PolicyName;
+
+    /// <summary>Mövcud adlı limit üçün konfiqurasiyadakı büdcəni və eyni partition qaydasını tətbiq edir.</summary>
     private static void AddFixedWindowPolicy(
         RateLimiterOptions options,
         IConfiguration configuration,

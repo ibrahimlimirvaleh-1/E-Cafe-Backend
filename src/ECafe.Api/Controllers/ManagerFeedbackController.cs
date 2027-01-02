@@ -37,6 +37,7 @@ public sealed class ManagerFeedbackController(ICustomerFeedbackService service) 
         => Ok(await service.EntriesAsync(new("manager", restaurantId), id, afterSequence, token));
 
     [HttpGet(FeedbackRoutes.ManagerImage)]
+    [BufferedFileDownload]
     public async Task<IActionResult> Image(int restaurantId, int id, int entryId, CancellationToken token)
     {
         var image = await service.ImageAsync(new("manager", restaurantId), id, entryId, token);
